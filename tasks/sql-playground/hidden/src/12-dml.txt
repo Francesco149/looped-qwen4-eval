@@ -1,0 +1,202 @@
+# CREATE / DROP TABLE, INSERT, UPDATE, DELETE.
+
+== p insert-one-row
+x CREATE TABLE t (id INTEGER, name TEXT)
+x INSERT INTO t VALUES (1, 'a')
+q SELECT id, name FROM t
+
+== p insert-several-rows
+x CREATE TABLE t (id INTEGER, name TEXT)
+x INSERT INTO t VALUES (1, 'a'), (2, 'b'), (3, 'c')
+q SELECT id, name FROM t
+
+== p insert-with-a-column-list
+x CREATE TABLE t (id INTEGER, name TEXT, city TEXT)
+x INSERT INTO t (id, name, city) VALUES (1, 'a', 'x')
+q SELECT id, name, city FROM t
+
+== p update-with-where
+x CREATE TABLE t (id INTEGER, name TEXT); INSERT INTO t VALUES (1, 'a'), (2, 'b')
+x UPDATE t SET name = 'z' WHERE id = 2
+q SELECT id, name FROM t
+
+== p delete-with-where
+x CREATE TABLE t (id INTEGER, name TEXT); INSERT INTO t VALUES (1, 'a'), (2, 'b'), (3, 'c')
+x DELETE FROM t WHERE id = 2
+q SELECT id, name FROM t
+
+== p insert-select
+x CREATE TABLE src (id INTEGER, name TEXT); INSERT INTO src VALUES (1, 'a'), (2, 'b')
+x CREATE TABLE dst (id INTEGER, name TEXT)
+x INSERT INTO dst SELECT id, name FROM src
+q SELECT id, name FROM dst
+
+== p drop-table
+x CREATE TABLE t (id INTEGER); INSERT INTO t VALUES (1)
+x CREATE TABLE keep (id INTEGER); INSERT INTO keep VALUES (2)
+x DROP TABLE t
+f SELECT * FROM t
+q SELECT id FROM keep
+
+== p update-every-row
+x CREATE TABLE t (id INTEGER, n INTEGER); INSERT INTO t VALUES (1, 10), (2, 20)
+x UPDATE t SET n = n + 1
+q SELECT id, n FROM t
+
+== p delete-every-row
+x CREATE TABLE t (id INTEGER); INSERT INTO t VALUES (1), (2)
+x DELETE FROM t
+q SELECT COUNT(*) AS c FROM t
+
+== c column-list-in-another-order
+x CREATE TABLE t (id INTEGER, name TEXT, city TEXT)
+x INSERT INTO t (city, id, name) VALUES ('x', 1, 'a'), ('y', 2, 'b')
+qo SELECT id, name, city FROM t ORDER BY id
+q SELECT * FROM t WHERE id = 1
+
+== c omitted-columns-are-null
+x CREATE TABLE t (id INTEGER, name TEXT, city TEXT)
+x INSERT INTO t (name) VALUES ('a')
+x INSERT INTO t (city, id) VALUES ('x', 2)
+q SELECT id, name, city FROM t
+
+== c insert-expressions
+x CREATE TABLE t (n INTEGER, s TEXT)
+x INSERT INTO t VALUES (2 * 3 + 1, UPPER('ab') || 'c'), (-4, NULL), (ABS(-9), 'it''s')
+q SELECT n, s FROM t
+
+== c insert-select-with-a-column-list-and-expressions
+x CREATE TABLE src (id INTEGER, price REAL, qty INTEGER); INSERT INTO src VALUES (1, 2.5, 4), (2, 10, 1), (3, 1, 1)
+x CREATE TABLE dst (total REAL, ref INTEGER, note TEXT)
+x INSERT INTO dst (ref, total) SELECT id, price * qty FROM src WHERE qty >= 1 AND id < 3
+qo SELECT ref, total, note FROM dst ORDER BY ref
+
+== c insert-select-from-the-same-table
+x CREATE TABLE t (n INTEGER); INSERT INTO t VALUES (1), (2), (3)
+x INSERT INTO t SELECT n + 10 FROM t
+qo SELECT n FROM t ORDER BY n
+x INSERT INTO t SELECT n FROM t WHERE n > 10
+q SELECT COUNT(*) AS c, SUM(n) AS s FROM t
+
+== c insert-select-with-aggregates-and-order
+x CREATE TABLE s (k TEXT, v INTEGER); INSERT INTO s VALUES ('a', 1), ('b', 5), ('a', 2), ('c', 9)
+x CREATE TABLE totals (k TEXT, total INTEGER)
+x INSERT INTO totals SELECT k, SUM(v) FROM s GROUP BY k
+qo SELECT k, total FROM totals ORDER BY k
+x CREATE TABLE winners (k TEXT)
+x INSERT INTO winners SELECT k FROM s ORDER BY v DESC LIMIT 2
+q SELECT k FROM winners
+
+== c update-several-columns
+x CREATE TABLE t (id INTEGER, a INTEGER, b TEXT); INSERT INTO t VALUES (1, 10, 'x'), (2, 20, 'y')
+x UPDATE t SET a = a * 2, b = b || '!' WHERE id = 1
+qo SELECT id, a, b FROM t ORDER BY id
+
+== c update-reads-the-old-values-of-the-row
+x CREATE TABLE t (a INTEGER, b INTEGER); INSERT INTO t VALUES (1, 2), (10, 20)
+x UPDATE t SET a = b, b = a
+q SELECT a, b FROM t
+x UPDATE t SET a = a + 1, b = a
+q SELECT a, b FROM t
+
+== c update-and-delete-that-match-nothing
+x CREATE TABLE t (id INTEGER, n INTEGER); INSERT INTO t VALUES (1, 10)
+x UPDATE t SET n = 0 WHERE id = 99
+x DELETE FROM t WHERE id = 99
+q SELECT id, n FROM t
+
+== c update-with-case-and-functions
+x CREATE TABLE t (name TEXT, score INTEGER, grade TEXT); INSERT INTO t VALUES ('ada', 90, NULL), ('ben', 40, NULL), ('cy', NULL, NULL)
+x UPDATE t SET grade = CASE WHEN score >= 50 THEN 'pass' WHEN score < 50 THEN 'fail' ELSE 'none' END, name = UPPER(SUBSTR(name, 1, 1)) || SUBSTR(name, 2)
+q SELECT name, grade FROM t
+
+== c update-with-a-condition-on-the-updated-column
+x CREATE TABLE t (n INTEGER); INSERT INTO t VALUES (1), (2), (3), (4)
+x UPDATE t SET n = n + 1 WHERE n < 3
+q SELECT n FROM t
+x UPDATE t SET n = n * 10 WHERE n IN (SELECT n FROM t WHERE n >= 3)
+q SELECT n FROM t
+
+== c update-from-an-aggregate-of-the-same-table
+x CREATE TABLE t (n INTEGER, peak INTEGER); INSERT INTO t VALUES (1, 0), (5, 0), (3, 0)
+x UPDATE t SET peak = (SELECT MAX(n) FROM t), n = n - (SELECT MIN(n) FROM t)
+q SELECT n, peak FROM t
+
+== c delete-with-a-compound-condition
+x CREATE TABLE t (id INTEGER, k TEXT, n INTEGER); INSERT INTO t VALUES (1, 'a', 5), (2, 'b', 50), (3, 'a', 500), (4, NULL, 1)
+x DELETE FROM t WHERE k = 'a' AND n > 10 OR k IS NULL
+q SELECT id FROM t
+
+== c delete-compared-with-an-aggregate-of-the-same-table
+x CREATE TABLE t (n INTEGER); INSERT INTO t VALUES (1), (2), (3), (10)
+x DELETE FROM t WHERE n > (SELECT AVG(n) FROM t)
+q SELECT n FROM t
+
+== c wrong-number-of-values-is-an-error
+x CREATE TABLE t (a INTEGER, b TEXT); INSERT INTO t VALUES (1, 'x')
+f INSERT INTO t VALUES (2)
+f INSERT INTO t VALUES (2, 'y', 3)
+f INSERT INTO t (a) VALUES (2, 'y')
+f INSERT INTO t VALUES (3, 'z'), (4)
+q SELECT a, b FROM t
+
+== c unknown-table-or-column-in-a-change-is-an-error
+x CREATE TABLE t (a INTEGER, b TEXT); INSERT INTO t VALUES (1, 'x')
+f INSERT INTO nope VALUES (1)
+f INSERT INTO t (a, c) VALUES (1, 2)
+f UPDATE t SET c = 1
+f UPDATE t SET a = 2 WHERE c = 1
+f DELETE FROM t WHERE c = 1
+f UPDATE nope SET a = 1
+f DELETE FROM nope
+q SELECT a, b FROM t
+
+== c create-an-existing-table-is-an-error
+x CREATE TABLE t (a INTEGER); INSERT INTO t VALUES (1)
+f CREATE TABLE t (b TEXT)
+f CREATE TABLE T (b TEXT)
+q SELECT a FROM t
+
+== c drop-a-missing-table-is-an-error
+x CREATE TABLE t (a INTEGER)
+f DROP TABLE nope
+x DROP TABLE t
+f DROP TABLE t
+f INSERT INTO t VALUES (1)
+
+== c a-dropped-table-can-be-created-again
+x CREATE TABLE t (a INTEGER); INSERT INTO t VALUES (1), (2)
+x DROP TABLE t
+x CREATE TABLE t (b TEXT, c INTEGER)
+q SELECT * FROM t
+x INSERT INTO t VALUES ('x', 9)
+q SELECT * FROM t
+
+== c if-exists-and-if-not-exists
+x DROP TABLE IF EXISTS t
+x CREATE TABLE IF NOT EXISTS t (a INTEGER)
+x INSERT INTO t VALUES (1)
+x CREATE TABLE IF NOT EXISTS t (b TEXT, c TEXT)
+q SELECT * FROM t
+x DROP TABLE IF EXISTS t
+x DROP TABLE IF EXISTS t
+f SELECT * FROM t
+
+== c duplicate-column-in-create-is-an-error
+f CREATE TABLE t (a INTEGER, a TEXT)
+f CREATE TABLE t (a INTEGER, A TEXT)
+x CREATE TABLE t (a INTEGER, b TEXT)
+q SELECT * FROM t
+
+== c rows-with-the-same-values-are-separate-rows
+x CREATE TABLE t (n INTEGER, s TEXT); INSERT INTO t VALUES (1, 'x'), (1, 'x'), (1, 'x')
+x DELETE FROM t WHERE n = 1 AND s = 'y'
+q SELECT COUNT(*) AS c FROM t
+x UPDATE t SET s = 'z'
+q SELECT DISTINCT s FROM t
+
+== c values-with-quotes-commas-and-brackets-in-text
+x CREATE TABLE t (id INTEGER, s TEXT)
+x INSERT INTO t VALUES (1, 'a, b'), (2, '(c)'), (3, 'd''e, (f)'), (4, 'x = 1; y')
+qo SELECT s FROM t ORDER BY id
+q SELECT id FROM t WHERE s = 'a, b'

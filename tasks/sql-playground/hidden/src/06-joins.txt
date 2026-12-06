@@ -1,0 +1,177 @@
+# Inner, left and cross joins.
+
+== p inner-join
+x CREATE TABLE c (id INTEGER, name TEXT); INSERT INTO c VALUES (1, 'Ada'), (2, 'Ben')
+x CREATE TABLE o (id INTEGER, cid INTEGER, item TEXT); INSERT INTO o VALUES (10, 1, 'tea'), (11, 2, 'mug'), (12, 1, 'jam')
+q SELECT c.name, o.item FROM c JOIN o ON o.cid = c.id
+
+== p inner-join-keyword
+x CREATE TABLE c (id INTEGER, name TEXT); INSERT INTO c VALUES (1, 'Ada'), (2, 'Ben')
+x CREATE TABLE o (id INTEGER, cid INTEGER, item TEXT); INSERT INTO o VALUES (10, 1, 'tea'), (11, 2, 'mug')
+q SELECT c.name, o.item FROM c INNER JOIN o ON o.cid = c.id
+
+== p left-join-keeps-unmatched-rows
+x CREATE TABLE c (id INTEGER, name TEXT); INSERT INTO c VALUES (1, 'Ada'), (2, 'Ben'), (3, 'Cy')
+x CREATE TABLE o (id INTEGER, cid INTEGER, item TEXT); INSERT INTO o VALUES (10, 1, 'tea')
+q SELECT c.name, o.item FROM c LEFT JOIN o ON o.cid = c.id
+
+== p join-with-where
+x CREATE TABLE c (id INTEGER, name TEXT); INSERT INTO c VALUES (1, 'Ada'), (2, 'Ben')
+x CREATE TABLE o (id INTEGER, cid INTEGER, total INTEGER); INSERT INTO o VALUES (10, 1, 5), (11, 2, 50), (12, 1, 70)
+q SELECT c.name, o.total FROM c JOIN o ON o.cid = c.id WHERE o.total > 20
+
+== p cross-join
+x CREATE TABLE a (x INTEGER); INSERT INTO a VALUES (1), (2)
+x CREATE TABLE b (y TEXT); INSERT INTO b VALUES ('p'), ('q'), ('r')
+q SELECT x, y FROM a CROSS JOIN b
+
+== p three-tables
+x CREATE TABLE c (id INTEGER, name TEXT); INSERT INTO c VALUES (1, 'Ada'), (2, 'Ben')
+x CREATE TABLE p (id INTEGER, title TEXT); INSERT INTO p VALUES (7, 'tea'), (8, 'mug')
+x CREATE TABLE o (cid INTEGER, pid INTEGER); INSERT INTO o VALUES (1, 7), (1, 8), (2, 8)
+q SELECT c.name, p.title FROM o JOIN c ON c.id = o.cid JOIN p ON p.id = o.pid
+
+== c inner-join-drops-unmatched-rows-of-both-sides
+x CREATE TABLE a (id INTEGER, x TEXT); INSERT INTO a VALUES (1, 'a1'), (2, 'a2'), (3, 'a3')
+x CREATE TABLE b (aid INTEGER, y TEXT); INSERT INTO b VALUES (2, 'b2'), (3, 'b3'), (4, 'b4')
+q SELECT a.x, b.y FROM a JOIN b ON b.aid = a.id
+
+== c join-multiplies-matching-rows
+x CREATE TABLE a (k INTEGER, x TEXT); INSERT INTO a VALUES (1, 'a1'), (1, 'a2'), (2, 'a3')
+x CREATE TABLE b (k INTEGER, y TEXT); INSERT INTO b VALUES (1, 'b1'), (1, 'b2'), (1, 'b3'), (3, 'b4')
+q SELECT a.x, b.y FROM a JOIN b ON a.k = b.k
+q SELECT COUNT(*) AS n FROM a LEFT JOIN b ON a.k = b.k
+
+== c comma-join
+x CREATE TABLE a (id INTEGER, x TEXT); INSERT INTO a VALUES (1, 'a1'), (2, 'a2')
+x CREATE TABLE b (aid INTEGER, y TEXT); INSERT INTO b VALUES (1, 'b1'), (2, 'b2'), (2, 'b3')
+q SELECT a.x, b.y FROM a, b WHERE a.id = b.aid
+q SELECT COUNT(*) AS n FROM a, b
+
+== c left-outer-join-keyword
+x CREATE TABLE a (id INTEGER, x TEXT); INSERT INTO a VALUES (1, 'a1'), (2, 'a2')
+x CREATE TABLE b (aid INTEGER, y TEXT); INSERT INTO b VALUES (1, 'b1')
+q SELECT a.x, b.y FROM a LEFT OUTER JOIN b ON b.aid = a.id
+
+== c left-join-filter-in-on-keeps-the-left-row
+x CREATE TABLE c (id INTEGER, name TEXT); INSERT INTO c VALUES (1, 'Ada'), (2, 'Ben'), (3, 'Cy')
+x CREATE TABLE o (cid INTEGER, total INTEGER); INSERT INTO o VALUES (1, 5), (1, 50), (2, 7)
+q SELECT c.name, o.total FROM c LEFT JOIN o ON o.cid = c.id AND o.total > 10
+
+== c left-join-filter-in-where-drops-the-left-row
+x CREATE TABLE c (id INTEGER, name TEXT); INSERT INTO c VALUES (1, 'Ada'), (2, 'Ben'), (3, 'Cy')
+x CREATE TABLE o (cid INTEGER, total INTEGER); INSERT INTO o VALUES (1, 5), (1, 50), (2, 7)
+q SELECT c.name, o.total FROM c LEFT JOIN o ON o.cid = c.id WHERE o.total > 10
+
+== c left-join-on-condition-about-the-left-table
+x CREATE TABLE c (id INTEGER, name TEXT, vip INTEGER); INSERT INTO c VALUES (1, 'Ada', 1), (2, 'Ben', 0)
+x CREATE TABLE o (cid INTEGER, total INTEGER); INSERT INTO o VALUES (1, 5), (2, 7)
+q SELECT c.name, o.total FROM c LEFT JOIN o ON o.cid = c.id AND c.vip = 1
+
+== c left-join-find-the-unmatched
+x CREATE TABLE c (id INTEGER, name TEXT); INSERT INTO c VALUES (1, 'Ada'), (2, 'Ben'), (3, 'Cy')
+x CREATE TABLE o (cid INTEGER, total INTEGER); INSERT INTO o VALUES (1, 5), (1, 50)
+q SELECT c.name FROM c LEFT JOIN o ON o.cid = c.id WHERE o.cid IS NULL
+
+== c left-join-count-of-the-right-side
+x CREATE TABLE c (id INTEGER, name TEXT); INSERT INTO c VALUES (1, 'Ada'), (2, 'Ben'), (3, 'Cy')
+x CREATE TABLE o (cid INTEGER, total INTEGER); INSERT INTO o VALUES (1, 5), (1, 50), (2, 7)
+q SELECT c.name, COUNT(o.cid) AS orders, COUNT(*) AS n, SUM(o.total) AS total FROM c LEFT JOIN o ON o.cid = c.id GROUP BY c.id, c.name
+
+== c left-join-against-an-empty-table
+x CREATE TABLE a (id INTEGER, x TEXT); INSERT INTO a VALUES (1, 'a1'), (2, 'a2')
+x CREATE TABLE b (aid INTEGER, y TEXT)
+q SELECT a.x, b.y FROM a LEFT JOIN b ON b.aid = a.id
+q SELECT a.x, b.y FROM a JOIN b ON b.aid = a.id
+q SELECT COUNT(*) AS n FROM a CROSS JOIN b
+
+== c left-join-from-an-empty-table
+x CREATE TABLE a (id INTEGER, x TEXT)
+x CREATE TABLE b (aid INTEGER, y TEXT); INSERT INTO b VALUES (1, 'b1')
+q SELECT a.x, b.y FROM a LEFT JOIN b ON b.aid = a.id
+
+== c two-left-joins-in-a-row
+x CREATE TABLE c (id INTEGER, name TEXT); INSERT INTO c VALUES (1, 'Ada'), (2, 'Ben'), (3, 'Cy')
+x CREATE TABLE o (id INTEGER, cid INTEGER); INSERT INTO o VALUES (10, 1), (11, 2)
+x CREATE TABLE pay (oid INTEGER, amount INTEGER); INSERT INTO pay VALUES (10, 99)
+q SELECT c.name, o.id, pay.amount FROM c LEFT JOIN o ON o.cid = c.id LEFT JOIN pay ON pay.oid = o.id
+
+== c inner-join-after-a-left-join
+x CREATE TABLE c (id INTEGER, name TEXT); INSERT INTO c VALUES (1, 'Ada'), (2, 'Ben'), (3, 'Cy')
+x CREATE TABLE o (id INTEGER, cid INTEGER); INSERT INTO o VALUES (10, 1), (11, 2)
+x CREATE TABLE pay (oid INTEGER, amount INTEGER); INSERT INTO pay VALUES (10, 99)
+q SELECT c.name, pay.amount FROM c LEFT JOIN o ON o.cid = c.id JOIN pay ON pay.oid = o.id
+
+== c self-join-with-aliases
+x CREATE TABLE emp (id INTEGER, name TEXT, boss INTEGER); INSERT INTO emp VALUES (1, 'Ann', NULL), (2, 'Bo', 1), (3, 'Cal', 1), (4, 'Di', 2)
+q SELECT e.name, b.name AS boss FROM emp e JOIN emp b ON b.id = e.boss
+q SELECT e.name, b.name AS boss FROM emp e LEFT JOIN emp b ON b.id = e.boss
+
+== c self-join-pairs
+x CREATE TABLE t (n INTEGER); INSERT INTO t VALUES (1), (2), (3)
+q SELECT a.n AS x, b.n AS y FROM t a JOIN t b ON a.n < b.n
+q SELECT COUNT(*) AS c FROM t a, t b WHERE a.n <> b.n
+
+== c join-on-an-inequality-and-expression
+x CREATE TABLE band (name TEXT, low INTEGER, high INTEGER); INSERT INTO band VALUES ('low', 0, 9), ('mid', 10, 19), ('high', 20, 99)
+x CREATE TABLE s (who TEXT, score INTEGER); INSERT INTO s VALUES ('a', 5), ('b', 10), ('c', 19), ('d', 50), ('e', 100)
+q SELECT s.who, band.name FROM s JOIN band ON s.score BETWEEN band.low AND band.high
+q SELECT s.who, band.name FROM s LEFT JOIN band ON s.score >= band.low AND s.score <= band.high
+
+== c join-on-two-columns
+x CREATE TABLE a (x INTEGER, y INTEGER, v TEXT); INSERT INTO a VALUES (1, 1, 'a11'), (1, 2, 'a12'), (2, 1, 'a21')
+x CREATE TABLE b (x INTEGER, y INTEGER, w TEXT); INSERT INTO b VALUES (1, 2, 'b12'), (2, 1, 'b21'), (2, 2, 'b22')
+q SELECT a.v, b.w FROM a JOIN b ON a.x = b.x AND a.y = b.y
+
+== c select-star-over-a-join
+x CREATE TABLE a (id INTEGER, x TEXT); INSERT INTO a VALUES (1, 'a1')
+x CREATE TABLE b (id INTEGER, aid INTEGER, y TEXT); INSERT INTO b VALUES (7, 1, 'b7')
+q SELECT * FROM a JOIN b ON b.aid = a.id
+q SELECT b.*, a.x FROM a JOIN b ON b.aid = a.id
+q SELECT * FROM a LEFT JOIN b ON b.aid = 99
+
+== c unqualified-columns-in-a-join
+x CREATE TABLE a (id INTEGER, x TEXT); INSERT INTO a VALUES (1, 'a1'), (2, 'a2')
+x CREATE TABLE b (aid INTEGER, y TEXT); INSERT INTO b VALUES (1, 'b1')
+q SELECT x, y FROM a JOIN b ON aid = id
+
+== c ambiguous-column-is-an-error
+x CREATE TABLE a (id INTEGER, x TEXT); INSERT INTO a VALUES (1, 'a1')
+x CREATE TABLE b (id INTEGER, y TEXT); INSERT INTO b VALUES (1, 'b1')
+f SELECT id FROM a JOIN b ON a.id = b.id
+f SELECT x FROM a JOIN b ON a.id = b.id WHERE id = 1
+q SELECT a.id, y FROM a JOIN b ON a.id = b.id
+
+== c unknown-alias-or-column-in-a-join-is-an-error
+x CREATE TABLE a (id INTEGER, x TEXT); INSERT INTO a VALUES (1, 'a1')
+x CREATE TABLE b (id INTEGER, y TEXT); INSERT INTO b VALUES (1, 'b1')
+f SELECT c.x FROM a JOIN b ON a.id = b.id
+f SELECT a.y FROM a JOIN b ON a.id = b.id
+f SELECT a.x FROM a AS p JOIN b ON p.id = b.id
+
+== c cross-join-with-where
+x CREATE TABLE a (x INTEGER); INSERT INTO a VALUES (1), (2), (3)
+x CREATE TABLE b (y INTEGER); INSERT INTO b VALUES (2), (3)
+q SELECT x, y FROM a CROSS JOIN b WHERE x + y = 5
+q SELECT x, y FROM a JOIN b WHERE x = y
+
+== c join-with-aggregate-per-group
+x CREATE TABLE c (id INTEGER, city TEXT); INSERT INTO c VALUES (1, 'Leeds'), (2, 'York'), (3, 'Leeds')
+x CREATE TABLE o (cid INTEGER, total INTEGER); INSERT INTO o VALUES (1, 5), (1, 50), (2, 7), (3, 1)
+q SELECT c.city, SUM(o.total) AS total, COUNT(*) AS n FROM c JOIN o ON o.cid = c.id GROUP BY c.city
+
+== c join-order-by-columns-of-both-tables
+x CREATE TABLE c (id INTEGER, name TEXT); INSERT INTO c VALUES (1, 'Ben'), (2, 'Ada')
+x CREATE TABLE o (cid INTEGER, total INTEGER); INSERT INTO o VALUES (1, 5), (1, 50), (2, 7), (2, 70)
+qo SELECT c.name, o.total FROM c JOIN o ON o.cid = c.id ORDER BY c.name, o.total DESC
+
+== c where-on-the-left-table-of-a-left-join
+x CREATE TABLE c (id INTEGER, name TEXT); INSERT INTO c VALUES (1, 'Ada'), (2, 'Ben'), (3, 'Cy')
+x CREATE TABLE o (cid INTEGER, total INTEGER); INSERT INTO o VALUES (1, 5)
+q SELECT c.name, o.total FROM c LEFT JOIN o ON o.cid = c.id WHERE c.id > 1
+q SELECT c.name, COALESCE(o.total, 0) AS total FROM c LEFT JOIN o ON o.cid = c.id
+
+== c the-table-name-still-works-next-to-another-alias
+x CREATE TABLE a (id INTEGER, x TEXT); INSERT INTO a VALUES (1, 'a1')
+x CREATE TABLE b (aid INTEGER, y TEXT); INSERT INTO b VALUES (1, 'b1')
+q SELECT a.x, k.y FROM a JOIN b AS k ON k.aid = a.id

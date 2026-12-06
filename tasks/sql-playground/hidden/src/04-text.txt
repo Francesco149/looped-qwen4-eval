@@ -1,0 +1,165 @@
+# Text: quoting, LENGTH UPPER LOWER SUBSTR TRIM LTRIM RTRIM REPLACE INSTR, LIKE.
+
+== p upper-lower-length
+q SELECT UPPER('Hello') AS a, LOWER('Hello') AS b, LENGTH('Hello') AS c
+
+== p substr-with-start-and-length
+q SELECT SUBSTR('playground', 1, 4) AS a, SUBSTR('playground', 5, 3) AS b
+
+== p trim-blanks
+q SELECT TRIM('  hi  ') AS a, LTRIM('  hi  ') AS b, RTRIM('  hi  ') AS c
+
+== p replace
+q SELECT REPLACE('a-b-c', '-', '+') AS a, REPLACE('hello', 'l', 'L') AS b
+
+== p like-with-percent
+x CREATE TABLE t (name TEXT); INSERT INTO t VALUES ('apple'), ('apricot'), ('banana'), ('grape')
+q SELECT name FROM t WHERE name LIKE 'ap%'
+q SELECT name FROM t WHERE name LIKE '%e'
+q SELECT name FROM t WHERE name LIKE '%an%'
+
+== p functions-over-columns
+x CREATE TABLE t (name TEXT); INSERT INTO t VALUES ('ada'), ('Grace')
+q SELECT UPPER(name) AS u, LENGTH(name) AS l, SUBSTR(name, 1, 1) AS i FROM t
+
+== c doubled-quote-inside-a-string
+x CREATE TABLE t (s TEXT); INSERT INTO t VALUES ('it''s'), ('say ''hi'''), ('''')
+q SELECT s, LENGTH(s) AS l FROM t
+q SELECT s FROM t WHERE s = 'it''s'
+q SELECT 'a''b' || '''' AS a
+
+== c double-quotes-inside-a-string-are-plain-characters
+q SELECT 'say "hi"' AS a, LENGTH('"') AS b
+
+== c strings-keep-their-blanks-and-case
+q SELECT '  two  spaces ' AS a, 'MiXed' AS b, LENGTH('  x ') AS c
+
+== c strings-may-hold-sql
+q SELECT 'SELECT * FROM t; -- not a comment' AS a, 'a /* b */ c' AS b
+
+== c like-underscore
+x CREATE TABLE t (code TEXT); INSERT INTO t VALUES ('a1'), ('a22'), ('b1'), ('a')
+q SELECT code FROM t WHERE code LIKE 'a_'
+q SELECT code FROM t WHERE code LIKE '_1'
+q SELECT code FROM t WHERE code LIKE 'a__'
+q SELECT code FROM t WHERE code LIKE '_%'
+
+== c like-without-wildcards-matches-the-whole-text
+x CREATE TABLE t (name TEXT); INSERT INTO t VALUES ('ann'), ('anna'), ('joann')
+q SELECT name FROM t WHERE name LIKE 'ann'
+q SELECT name FROM t WHERE name LIKE 'ann%'
+q SELECT name FROM t WHERE name LIKE '%ann'
+
+== c like-treats-other-characters-literally
+x CREATE TABLE t (s TEXT); INSERT INTO t VALUES ('a.c'), ('abc'), ('a*c'), ('(x)'), ('a+c'), ('[a]c')
+q SELECT s FROM t WHERE s LIKE 'a.c'
+q SELECT s FROM t WHERE s LIKE '(%)'
+q SELECT s FROM t WHERE s LIKE 'a*c'
+q SELECT s FROM t WHERE s LIKE '[a]%'
+q SELECT s FROM t WHERE s LIKE 'a+c'
+
+== c not-like
+x CREATE TABLE t (name TEXT); INSERT INTO t VALUES ('apple'), ('banana'), ('avocado')
+q SELECT name FROM t WHERE name NOT LIKE 'a%'
+q SELECT name FROM t WHERE NOT name LIKE '%a'
+
+== c like-empty-and-percent-only
+q SELECT '' LIKE '%' AS a, '' LIKE '' AS b, 'x' LIKE '' AS c, 'abc' LIKE '%%' AS d, '' LIKE '_' AS e
+
+== c like-across-several-wildcards
+q SELECT 'mississippi' LIKE 'm%ss%pp_' AS a, 'mississippi' LIKE '%ss%ss%ss%' AS b, 'abc' LIKE 'a%b%c%' AS c, 'ac' LIKE 'a_c' AS d, 'aXbXc' LIKE '%b_c' AS e
+
+== s like-ignores-ascii-case
+x CREATE TABLE t (name TEXT); INSERT INTO t VALUES ('Apple'), ('APRICOT'), ('banana')
+q SELECT name FROM t WHERE name LIKE 'ap%'
+q SELECT name FROM t WHERE name LIKE '%A'
+q SELECT 'ABC' LIKE 'abc' AS a, 'abc' LIKE 'A_C' AS b
+
+== s like-on-a-number
+x CREATE TABLE t (n INTEGER); INSERT INTO t VALUES (120), (125), (312)
+q SELECT n FROM t WHERE n LIKE '12%'
+q SELECT n FROM t WHERE n LIKE '%12'
+
+== c length-counts-characters
+q SELECT LENGTH('héllo') AS a, LENGTH('日本語') AS b, LENGTH(' ') AS c, LENGTH('') AS d
+
+== s length-of-a-number
+q SELECT LENGTH(12345) AS a, LENGTH(-7) AS b, LENGTH(2.5) AS c
+
+== c substr-without-a-length
+q SELECT SUBSTR('playground', 5) AS a, SUBSTR('abc', 1) AS b, SUBSTR('abc', 3) AS c
+
+== c substr-past-the-end
+q SELECT SUBSTR('abc', 2, 100) AS a, SUBSTR('abc', 4) AS b, SUBSTR('abc', 10, 2) AS c, SUBSTR('abc', 1, 0) AS d
+
+== s substr-from-the-end
+q SELECT SUBSTR('playground', -6) AS a, SUBSTR('playground', -6, 2) AS b, SUBSTR('abc', -1) AS c
+
+== s substr-start-zero
+q SELECT SUBSTR('hello', 0, 3) AS a, SUBSTR('hello', 0) AS b
+
+== c substr-of-unicode
+q SELECT SUBSTR('héllo wörld', 2, 4) AS a, SUBSTR('日本語', 2) AS b
+
+== s substr-of-a-number
+q SELECT SUBSTR(20261110, 1, 4) AS y, SUBSTR(20261110, 5, 2) AS m
+
+== c trim-leaves-inner-blanks
+q SELECT TRIM('  a  b  ') AS a, LENGTH(TRIM('   ')) AS b, TRIM('x') AS c
+
+== s trim-with-characters
+q SELECT TRIM('xxhixx', 'x') AS a, LTRIM('007', '0') AS b, RTRIM('1.500', '0') AS c, TRIM('--a-b--', '-') AS d, TRIM('abcba', 'ab') AS e
+
+== c replace-all-occurrences
+q SELECT REPLACE('aaa', 'a', 'bb') AS a, REPLACE('banana', 'an', '') AS b, REPLACE('abc', 'x', 'y') AS c, REPLACE('a.b.c', '.', '') AS d
+
+== c replace-is-case-sensitive-and-not-a-pattern
+q SELECT REPLACE('Hello hello', 'hello', 'bye') AS a, REPLACE('a.b', '.', '-') AS b, REPLACE('a%b', '%', ' percent ') AS c, REPLACE('1+1', '+', '$&') AS d
+
+== s replace-with-an-empty-search-changes-nothing
+q SELECT REPLACE('abc', '', 'x') AS a
+
+== c instr
+q SELECT INSTR('playground', 'ground') AS a, INSTR('playground', 'x') AS b, INSTR('banana', 'an') AS c, INSTR('abc', 'a') AS d, INSTR('abc', '') AS e
+
+== c instr-is-case-sensitive
+q SELECT INSTR('Hello', 'h') AS a, INSTR('Hello', 'H') AS b, INSTR('a.b', '.') AS c
+
+== c upper-lower-leave-other-characters
+q SELECT UPPER('abc-123 x_y') AS a, LOWER('ABC-123 X_Y') AS b
+
+== c functions-nest
+q SELECT UPPER(SUBSTR('playground', 1, 1)) || LOWER(SUBSTR('PLAYGROUND', 2)) AS a, LENGTH(TRIM('  ab ') || 'c') AS b, SUBSTR('a,b', 1, INSTR('a,b', ',') - 1) AS c
+
+== c function-names-in-any-case
+q SELECT upper('a') AS a, Length('abc') AS b, coalesce(NULL, 'x') AS c, Substr('abc', 2) AS d
+
+== c text-in-where-with-functions
+x CREATE TABLE t (name TEXT); INSERT INTO t VALUES ('  Ada '), ('BOB'), ('cy')
+q SELECT TRIM(name) AS n FROM t WHERE LENGTH(TRIM(name)) = 3
+q SELECT name FROM t WHERE LOWER(name) = 'bob'
+q SELECT name FROM t WHERE UPPER(name) LIKE 'C%'
+
+== c quotes-in-update-where-and-like
+x CREATE TABLE t (id INTEGER, s TEXT); INSERT INTO t VALUES (1, 'plain'), (2, 'O''Brien')
+x UPDATE t SET s = 'it''s' WHERE id = 1
+q SELECT id FROM t WHERE s LIKE '%''%'
+q SELECT id FROM t WHERE s = 'O''Brien'
+q SELECT s || '''s' AS p FROM t WHERE id = 2
+x DELETE FROM t WHERE s = 'it''s'
+q SELECT COUNT(*) AS c FROM t
+
+== c like-with-regex-characters-in-the-data
+x CREATE TABLE t (s TEXT); INSERT INTO t VALUES ('50%'), ('a.b'), ('axb'), ('c++'), ('(1)'), ('x^2'), ('a|b'), ('path\file'), ('$5')
+q SELECT s FROM t WHERE s LIKE 'c++'
+q SELECT s FROM t WHERE s LIKE '%^%'
+q SELECT s FROM t WHERE s LIKE 'a|b'
+q SELECT s FROM t WHERE s LIKE '$_'
+q SELECT s FROM t WHERE s LIKE '%\%'
+q SELECT s FROM t WHERE s LIKE 'a.b'
+
+== s like-case-and-equality-case-side-by-side
+x CREATE TABLE t (name TEXT); INSERT INTO t VALUES ('Ada'), ('ADA'), ('ada'), ('adam')
+q SELECT name FROM t WHERE name LIKE 'ada'
+q SELECT name FROM t WHERE name = 'ada'
+q SELECT COUNT(*) AS c FROM t WHERE name LIKE 'A%' AND name <> 'ADA'

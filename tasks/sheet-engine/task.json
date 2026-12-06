@@ -1,0 +1,12 @@
+{
+  "name": "sheet-engine",
+  "title": "Build a spreadsheet from scratch; the engine is run against checks nobody spelled out",
+  "language": "javascript",
+  "timeout_s": 5400,
+  "summary": "A from-scratch build with implied requirements. The workspace holds a README, a one-page API document (how the engine is called, never how it behaves), a sample CSV and a three-assertion smoke script. The agent builds a browser spreadsheet whose calculation engine is a plain ES module (formulas like Excel / Google Sheets, 40 named functions, copy/cut/paste, insert/delete rows and columns, sort, undo/redo, CSV, save/load). Only the engine is graded: 238 hidden checks in 15 groups (447 single behaviours) drive it headless under bun and test behaviour every spreadsheet has and Excel, Google Sheets and LibreOffice Calc agree on, none of which the prompt mentions.",
+  "protected": [
+    "docs/**",
+    "samples/**",
+    "scripts/smoke.js"
+  ]
+}

@@ -1,0 +1,234 @@
+# Error values: where they come from, how they travel, what catches them.
+
+== 1 division-by-zero-travels
+set A1 =1/0
+set B1 =A1+1
+set C1 =B1*2
+set D1 =-A1
+vals A1:D1 ["#DIV/0!", "#DIV/0!", "#DIV/0!", "#DIV/0!"]
+
+== 1 unknown-function
+set A1 =FOO(1)
+set A2 =NOSUCHFN()
+val A1 "#NAME?"
+val A2 "#NAME?"
+
+== 2 unknown-name
+set A1 =foo+1
+set A2 =SUM(1,bar)
+val A1 "#NAME?"
+val A2 "#NAME?"
+
+== 2 error-through-concat-and-comparison
+set A1 abc
+set B1 =A1+1
+set C1 =B1&"x"
+set C2 =B1=1
+set C3 =B1>0
+vals C1:C3 ["#VALUE!", "#VALUE!", "#VALUE!"]
+
+== 2 error-inside-a-range
+set A1 1
+set A2 =1/0
+set A3 3
+set B1 =SUM(A1:A3)
+set B2 =AVERAGE(A1:A3)
+set B3 =MAX(A1:A3)
+set B4 =MIN(A1:A3)
+set B5 =PRODUCT(A1:A3)
+vals B1:B5 ["#DIV/0!", "#DIV/0!", "#DIV/0!", "#DIV/0!", "#DIV/0!"]
+
+== 3 count-skips-errors-counta-counts-them
+set A1 1
+set A2 =1/0
+set A3 x
+set B1 =COUNT(A1:A4)
+set B2 =COUNTA(A1:A4)
+val B1 1
+val B2 3
+
+== 1 iferror
+set A1 =IFERROR(1/0,"oops")
+set A2 =IFERROR(10/2,"oops")
+set A3 =IFERROR(1/0,0)+5
+val A1 "oops"
+val A2 5
+val A3 5
+
+== 2 iferror-catches-every-kind
+set A1 x
+set B1 =IFERROR(MATCH("q",A1:A3,0),"na")
+set B2 =IFERROR(FOO(),"name")
+set B3 =IFERROR(A1*2,"value")
+set B4 =IFERROR(INDEX(A1:A3,9),"ref")
+set B5 =IFERROR(SQRT(-1),"num")
+vals B1:B5 ["na", "name", "value", "ref", "num"]
+
+== 1 iferror-on-a-cell
+set A1 =1/0
+set A2 12
+set B1 =IFERROR(A1,0)
+set B2 =IFERROR(A2,0)
+val B1 0
+val B2 12
+
+== 2 iferror-fallback-can-fail-too
+set A1 =IFERROR(1/0,FOO())
+val A1 "#NAME?"
+
+== 2 iferror-around-arithmetic-on-a-failed-match
+set A1 a
+set B1 =IFERROR(MATCH("q",A1:A2,0)+1,-1)
+val B1 -1
+
+== 1 iserror
+set A1 =1/0
+set A2 5
+set A3 text
+set B1 =ISERROR(A1)
+set B2 =ISERROR(A2)
+set B3 =ISERROR(A3)
+set B4 =ISERROR(1/0)
+set B5 =ISERROR(A4)
+vals B1:B5 [true, false, false, true, false]
+
+== 1 failed-lookup-is-na
+set A1 a
+set A2 b
+set B1 1
+set B2 2
+set C1 =MATCH("z",A1:A2,0)
+set C2 =VLOOKUP("z",A1:B2,2,FALSE)
+val C1 "#N/A"
+val C2 "#N/A"
+
+== 2 na-travels
+set A1 a
+set C1 =MATCH("z",A1:A2,0)
+set D1 =C1+1
+set D2 =SUM(C1,1)
+set D3 =IF(C1>0,1,2)
+vals D1:D3 ["#N/A", "#N/A", "#N/A"]
+
+== 2 error-in-if-condition
+set A1 =IF(1/0,1,2)
+set A2 =IF(FOO()>1,1,2)
+val A1 "#DIV/0!"
+val A2 "#NAME?"
+
+== 2 untaken-if-branch-does-not-matter
+set A1 0
+set B1 =IF(TRUE,1,1/0)
+set B2 =IF(FALSE,1/0,2)
+set B3 =IF(A1=0,"n/a",10/A1)
+val B1 1
+val B2 2
+val B3 "n/a"
+
+== 2 error-in-a-function-argument
+set A1 =ABS(1/0)
+set A2 =LEN(1/0)
+set A3 =ROUND(FOO(),1)
+set A4 =UPPER(1/0)
+set A5 =LEFT(1/0,1)
+vals A1:A5 ["#DIV/0!", "#DIV/0!", "#NAME?", "#DIV/0!", "#DIV/0!"]
+
+== 2 text-in-sum-versus-plus
+set A1 5
+set B1 abc
+set C1 =SUM(A1:B1)
+set C2 =A1+B1
+val C1 5
+val C2 "#VALUE!"
+
+== 2 average-of-nothing
+set B1 text
+set C1 =AVERAGE(A1:A3)
+set C2 =AVERAGE(B1:B3)
+val C1 "#DIV/0!"
+val C2 "#DIV/0!"
+
+== 2 error-in-and-or-not
+set A1 =AND(TRUE,1/0)
+set A2 =OR(FALSE,FOO())
+set A3 =NOT(1/0)
+vals A1:A3 ["#DIV/0!", "#NAME?", "#DIV/0!"]
+
+== 1 error-goes-away-when-fixed
+set A1 =1/B1
+set C1 =A1*2
+val A1 "#DIV/0!"
+val C1 "#DIV/0!"
+set B1 4
+val A1 0.25
+val C1 0.5
+
+== 2 error-through-nested-calls
+set A1 =SUM(1,IF(TRUE,MAX(1,1/0),0))
+set A2 =ROUND(ABS(SQRT(1/0)),2)
+val A1 "#DIV/0!"
+val A2 "#DIV/0!"
+
+== 1 iferror-column-then-sum
+set A1 10
+set A2 0
+set A3 5
+set B1 =IFERROR(100/A1,0)
+set B2 =IFERROR(100/A2,0)
+set B3 =IFERROR(100/A3,0)
+set B4 =SUM(B1:B3)
+val B4 30
+
+== 2 lookup-returns-the-error-it-finds
+set A1 k
+set B1 =1/0
+set C1 =VLOOKUP("k",A1:B1,2,FALSE)
+set C2 =INDEX(A1:B1,1,2)
+val C1 "#DIV/0!"
+val C2 "#DIV/0!"
+
+== 3 an-error-is-neither-text-nor-number
+set A1 =1/0
+set B1 =ISTEXT(A1)
+set B2 =ISNUMBER(A1)
+set B3 =A1&""
+set B4 =LEN(A1)
+val B1 false
+val B2 false
+val B3 "#DIV/0!"
+val B4 "#DIV/0!"
+
+== 2 wrong-kind-of-argument
+set A1 =ROUND("abc",1)
+set A2 =LEFT("abc","x")
+set A3 =SQRT("x")
+vals A1:A3 ["#VALUE!", "#VALUE!", "#VALUE!"]
+
+== 1 iferror-around-a-lookup
+set A1 a
+set B1 1
+set C1 =IFERROR(VLOOKUP("zz",A1:B1,2,FALSE),"none")
+set C2 =IFERROR(VLOOKUP("a",A1:B1,2,FALSE),"none")
+val C1 "none"
+val C2 1
+
+== 2 not-a-number-never-leaks
+set A1 =SQRT(-4)
+set A2 =A1+1
+set A3 =POWER(-8,0.5)
+err A1
+err A2
+err A3
+
+== 3 overflow-is-an-error
+set A1 =10^400
+set A2 =POWER(10,400)*2
+err A1
+err A2
+
+== 2 index-outside-its-range
+set A1 1
+set B1 =INDEX(A1:A2,5)
+set B2 =B1+1
+err B1
+err B2

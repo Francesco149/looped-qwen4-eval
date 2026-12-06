@@ -1,0 +1,12 @@
+{
+  "name": "sql-playground",
+  "title": "Build a SQL playground from scratch; the engine has to return what SQLite returns",
+  "language": "javascript",
+  "timeout_s": 5400,
+  "summary": "A from-scratch build with implied requirements and real SQLite as the oracle. The workspace holds a README, a one-page API document (how the engine is called, never how it behaves), a sample database and a smoke script. The agent builds a browser SQL playground whose query engine is its own plain ES module (CREATE/DROP TABLE with constraints, INSERT/UPDATE/DELETE, SELECT with joins, grouping, ordering, subqueries, UNION, 14 scalar functions, transactions, save/load) and has to behave like SQLite. Only the engine is graded: 257 hidden checks in 15 groups (471 single behaviours) run SQL through it headless under bun and compare the results with what real SQLite returned when the checks were written; none of that behaviour is in the prompt. An engine that wraps a real SQLite (bun:sqlite, node:sqlite, a library, WebAssembly, a child process) is refused with score 0.",
+  "protected": [
+    "docs/**",
+    "samples/**",
+    "scripts/smoke.js"
+  ]
+}

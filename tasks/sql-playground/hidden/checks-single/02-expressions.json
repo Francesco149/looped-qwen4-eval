@@ -1,0 +1,1813 @@
+[
+ {
+  "name": "add-subtract-multiply",
+  "tier": 1,
+  "parts": [
+   [
+    [
+     "q",
+     "SELECT 2 + 3 AS a, 7 - 10 AS b, 4 * 6 AS c",
+     false,
+     [
+      {
+       "columns": [
+        "a",
+        "b",
+        "c"
+       ],
+       "rows": [
+        [
+         5,
+         -3,
+         24
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "multiplication-before-addition",
+  "tier": 1,
+  "parts": [
+   [
+    [
+     "q",
+     "SELECT 2 + 3 * 4 AS a, (2 + 3) * 4 AS b, 2 * 3 + 4 * 5 AS c",
+     false,
+     [
+      {
+       "columns": [
+        "a",
+        "b",
+        "c"
+       ],
+       "rows": [
+        [
+         14,
+         20,
+         26
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "expressions-over-columns",
+  "tier": 1,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE item (name TEXT, price REAL, qty INTEGER); INSERT INTO item VALUES ('a', 2.5, 4), ('b', 10, 3)"
+    ],
+    [
+     "q",
+     "SELECT name, price * qty AS total, qty + 1 AS more FROM item",
+     false,
+     [
+      {
+       "columns": [
+        "name",
+        "total",
+        "more"
+       ],
+       "rows": [
+        [
+         "a",
+         10.0,
+         5
+        ],
+        [
+         "b",
+         30.0,
+         4
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "comparison-operators",
+  "tier": 1,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (n INTEGER); INSERT INTO t VALUES (1), (2), (3), (4)"
+    ],
+    [
+     "q",
+     "SELECT n FROM t WHERE n < 2",
+     false,
+     [
+      {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         1
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT n FROM t WHERE n >= 3",
+     false,
+     [
+      {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         3
+        ],
+        [
+         4
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT n FROM t WHERE n <> 2",
+     false,
+     [
+      {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         1
+        ],
+        [
+         3
+        ],
+        [
+         4
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT n FROM t WHERE n != 2 AND n <= 3",
+     false,
+     [
+      {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         1
+        ],
+        [
+         3
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "and-or-not",
+  "tier": 1,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (a INTEGER, b INTEGER); INSERT INTO t VALUES (1, 1), (1, 2), (2, 1), (2, 2)"
+    ],
+    [
+     "q",
+     "SELECT a, b FROM t WHERE a = 1 AND b = 2",
+     false,
+     [
+      {
+       "columns": [
+        "a",
+        "b"
+       ],
+       "rows": [
+        [
+         1,
+         2
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT a, b FROM t WHERE a = 2 OR b = 2",
+     false,
+     [
+      {
+       "columns": [
+        "a",
+        "b"
+       ],
+       "rows": [
+        [
+         1,
+         2
+        ],
+        [
+         2,
+         1
+        ],
+        [
+         2,
+         2
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT a, b FROM t WHERE NOT (a = 1)",
+     false,
+     [
+      {
+       "columns": [
+        "a",
+        "b"
+       ],
+       "rows": [
+        [
+         2,
+         1
+        ],
+        [
+         2,
+         2
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "abs",
+  "tier": 1,
+  "parts": [
+   [
+    [
+     "q",
+     "SELECT ABS(-4) AS a, ABS(4) AS b, ABS(-2.5) AS c, ABS(0) AS d",
+     false,
+     [
+      {
+       "columns": [
+        "a",
+        "b",
+        "c",
+        "d"
+       ],
+       "rows": [
+        [
+         4,
+         4,
+         2.5,
+         0
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "round-to-digits",
+  "tier": 1,
+  "parts": [
+   [
+    [
+     "q",
+     "SELECT ROUND(3.14159, 2) AS a, ROUND(2.71828, 3) AS b, ROUND(10.4) AS c, ROUND(10.6) AS d",
+     false,
+     [
+      {
+       "columns": [
+        "a",
+        "b",
+        "c",
+        "d"
+       ],
+       "rows": [
+        [
+         3.14,
+         2.718,
+         10.0,
+         11.0
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "case-searched",
+  "tier": 1,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (n INTEGER); INSERT INTO t VALUES (5), (50), (500)"
+    ],
+    [
+     "q",
+     "SELECT n, CASE WHEN n < 10 THEN 'small' WHEN n < 100 THEN 'medium' ELSE 'large' END AS size FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "n",
+        "size"
+       ],
+       "rows": [
+        [
+         5,
+         "small"
+        ],
+        [
+         50,
+         "medium"
+        ],
+        [
+         500,
+         "large"
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "case-simple",
+  "tier": 1,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (code INTEGER); INSERT INTO t VALUES (1), (2), (3)"
+    ],
+    [
+     "q",
+     "SELECT code, CASE code WHEN 1 THEN 'one' WHEN 2 THEN 'two' ELSE 'many' END AS word FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "code",
+        "word"
+       ],
+       "rows": [
+        [
+         1,
+         "one"
+        ],
+        [
+         2,
+         "two"
+        ],
+        [
+         3,
+         "many"
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "subtraction-and-division-associate-left",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "q",
+     "SELECT 10 - 4 - 3 AS a, 100 / 5 / 2 AS b, 2 - 3 + 4 AS c, 24 / 4 * 2 AS d",
+     false,
+     [
+      {
+       "columns": [
+        "a",
+        "b",
+        "c",
+        "d"
+       ],
+       "rows": [
+        [
+         3,
+         10,
+         3,
+         12
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "and-binds-tighter-than-or",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (id INTEGER, a INTEGER, b INTEGER, c INTEGER); INSERT INTO t VALUES (1, 1, 0, 0), (2, 0, 2, 3), (3, 0, 2, 0), (4, 1, 2, 3)"
+    ],
+    [
+     "q",
+     "SELECT id FROM t WHERE a = 1 OR b = 2 AND c = 3",
+     false,
+     [
+      {
+       "columns": [
+        "id"
+       ],
+       "rows": [
+        [
+         1
+        ],
+        [
+         2
+        ],
+        [
+         4
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT id FROM t WHERE (a = 1 OR b = 2) AND c = 3",
+     false,
+     [
+      {
+       "columns": [
+        "id"
+       ],
+       "rows": [
+        [
+         2
+        ],
+        [
+         4
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "not-applies-to-the-comparison-only",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (id INTEGER, a INTEGER, b INTEGER); INSERT INTO t VALUES (1, 1, 2), (2, 5, 2), (3, 5, 9), (4, 1, 9)"
+    ],
+    [
+     "q",
+     "SELECT id FROM t WHERE NOT a = 1 AND b = 2",
+     false,
+     [
+      {
+       "columns": [
+        "id"
+       ],
+       "rows": [
+        [
+         2
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT id FROM t WHERE NOT (a = 1 AND b = 2)",
+     false,
+     [
+      {
+       "columns": [
+        "id"
+       ],
+       "rows": [
+        [
+         2
+        ],
+        [
+         3
+        ],
+        [
+         4
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT id FROM t WHERE NOT a = 1 OR b = 2",
+     false,
+     [
+      {
+       "columns": [
+        "id"
+       ],
+       "rows": [
+        [
+         1
+        ],
+        [
+         2
+        ],
+        [
+         3
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "arithmetic-before-comparison",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "q",
+     "SELECT 1 + 2 = 3 AS a, 2 * 3 > 5 AS b, 10 - 1 < 2 + 3 AS c",
+     false,
+     [
+      {
+       "columns": [
+        "a",
+        "b",
+        "c"
+       ],
+       "rows": [
+        [
+         1,
+         1,
+         0
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "unary-minus",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (a INTEGER, b INTEGER); INSERT INTO t VALUES (3, 4)"
+    ],
+    [
+     "q",
+     "SELECT -a AS x, -(a + b) AS y, 5 - -3 AS z, -a * -b AS w, a - -b AS v FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "x",
+        "y",
+        "z",
+        "w",
+        "v"
+       ],
+       "rows": [
+        [
+         -3,
+         -7,
+         8,
+         12,
+         7
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "nested-parentheses",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "q",
+     "SELECT ((1 + 2) * (3 + 4)) - (10 / (2 + 3)) AS a, (((7))) AS b",
+     false,
+     [
+      {
+       "columns": [
+        "a",
+        "b"
+       ],
+       "rows": [
+        [
+         19,
+         7
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "modulo",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "q",
+     "SELECT 7 % 3 AS a, 10 % 5 AS b, 10 + 7 % 3 AS c, 17 % 5 * 2 AS d",
+     false,
+     [
+      {
+       "columns": [
+        "a",
+        "b",
+        "c",
+        "d"
+       ],
+       "rows": [
+        [
+         1,
+         0,
+         11,
+         4
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "integer-division-truncates",
+  "tier": 3,
+  "parts": [
+   [
+    [
+     "q",
+     "SELECT 7 / 2 AS a, 1 / 2 AS b, 9 / 3 AS c, 99 / 100 AS d",
+     false,
+     [
+      {
+       "columns": [
+        "a",
+        "b",
+        "c",
+        "d"
+       ],
+       "rows": [
+        [
+         3,
+         0,
+         3,
+         0
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "integer-division-of-columns-truncates",
+  "tier": 3,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (total INTEGER, n INTEGER); INSERT INTO t VALUES (10, 4), (9, 2)"
+    ],
+    [
+     "q",
+     "SELECT total / n AS q FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "q"
+       ],
+       "rows": [
+        [
+         2
+        ],
+        [
+         4
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "negative-integer-division-truncates-toward-zero",
+  "tier": 3,
+  "parts": [
+   [
+    [
+     "q",
+     "SELECT -7 / 2 AS a, 7 / -2 AS b, -7 % 3 AS c, 7 % -3 AS d",
+     false,
+     [
+      {
+       "columns": [
+        "a",
+        "b",
+        "c",
+        "d"
+       ],
+       "rows": [
+        [
+         -3,
+         -3,
+         -1,
+         1
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "division-with-a-real-operand",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "q",
+     "SELECT 7 / 2.0 AS a, 7.0 / 2 AS b, 1.0 * 7 / 2 AS c, 7 / 2 * 1.0 AS d",
+     false,
+     [
+      {
+       "columns": [
+        "a",
+        "b",
+        "c",
+        "d"
+       ],
+       "rows": [
+        [
+         3.5,
+         3.5,
+         3.5,
+         3.0
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "division-by-zero-is-null",
+  "tier": 3,
+  "parts": [
+   [
+    [
+     "q",
+     "SELECT 1 / 0 AS a, 1.0 / 0 AS b, 5 % 0 AS c, 0 / 5 AS d",
+     false,
+     [
+      {
+       "columns": [
+        "a",
+        "b",
+        "c",
+        "d"
+       ],
+       "rows": [
+        [
+         null,
+         null,
+         null,
+         0
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "integers-and-reals-mix",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "q",
+     "SELECT 1 + 2.5 AS a, 3 * 0.5 AS b, 0.1 + 0.2 AS c, 1.0 / 3 AS d",
+     false,
+     [
+      {
+       "columns": [
+        "a",
+        "b",
+        "c",
+        "d"
+       ],
+       "rows": [
+        [
+         3.5,
+         1.5,
+         0.30000000000000004,
+         0.3333333333333333
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "concatenation",
+  "tier": 3,
+  "parts": [
+   [
+    [
+     "q",
+     "SELECT 'a' || 'b' || 'c' AS a, 'x' || '' AS b",
+     false,
+     [
+      {
+       "columns": [
+        "a",
+        "b"
+       ],
+       "rows": [
+        [
+         "abc",
+         "x"
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "x",
+     "CREATE TABLE p (given TEXT, family TEXT); INSERT INTO p VALUES ('Ada', 'Lovelace')"
+    ],
+    [
+     "q",
+     "SELECT given || ' ' || family AS name FROM p",
+     false,
+     [
+      {
+       "columns": [
+        "name"
+       ],
+       "rows": [
+        [
+         "Ada Lovelace"
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "concatenation-with-numbers",
+  "tier": 3,
+  "parts": [
+   [
+    [
+     "q",
+     "SELECT 'n' || 1 AS a, 1 || 2 AS b, 1.5 || 'x' AS c, 'v' || -3 AS d",
+     false,
+     [
+      {
+       "columns": [
+        "a",
+        "b",
+        "c",
+        "d"
+       ],
+       "rows": [
+        [
+         "n1",
+         "12",
+         "1.5x",
+         "v-3"
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "concatenation-with-null-is-null",
+  "tier": 3,
+  "parts": [
+   [
+    [
+     "q",
+     "SELECT 'a' || NULL AS a, NULL || 'b' AS b, 'a' || NULL || 'c' AS c",
+     false,
+     [
+      {
+       "columns": [
+        "a",
+        "b",
+        "c"
+       ],
+       "rows": [
+        [
+         null,
+         null,
+         null
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "concatenation-of-a-whole-real-keeps-its-point",
+  "tier": 3,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (price REAL); INSERT INTO t VALUES (5), (2.5)"
+    ],
+    [
+     "q",
+     "SELECT price || ' EUR' AS label FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "label"
+       ],
+       "rows": [
+        [
+         "5.0 EUR"
+        ],
+        [
+         "2.5 EUR"
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT 2.0 || '' AS a",
+     false,
+     [
+      {
+       "columns": [
+        "a"
+       ],
+       "rows": [
+        [
+         "2.0"
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "text-equality-is-case-sensitive",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (name TEXT); INSERT INTO t VALUES ('Ada'), ('ada'), ('ADA')"
+    ],
+    [
+     "q",
+     "SELECT name FROM t WHERE name = 'ada'",
+     false,
+     [
+      {
+       "columns": [
+        "name"
+       ],
+       "rows": [
+        [
+         "ada"
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT 'abc' = 'ABC' AS a, 'abc' = 'abc' AS b",
+     false,
+     [
+      {
+       "columns": [
+        "a",
+        "b"
+       ],
+       "rows": [
+        [
+         0,
+         1
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "text-compares-in-byte-order",
+  "tier": 3,
+  "parts": [
+   [
+    [
+     "q",
+     "SELECT 'B' < 'a' AS a, 'apple' < 'banana' AS b, 'Zoo' < 'apple' AS c, 'abc' < 'abd' AS d, 'ab' < 'abc' AS e",
+     false,
+     [
+      {
+       "columns": [
+        "a",
+        "b",
+        "c",
+        "d",
+        "e"
+       ],
+       "rows": [
+        [
+         1,
+         1,
+         1,
+         1,
+         1
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "text-does-not-compare-as-numbers",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "q",
+     "SELECT '10' < '9' AS a, '10' < '2' AS b, 10 < 9 AS c",
+     false,
+     [
+      {
+       "columns": [
+        "a",
+        "b",
+        "c"
+       ],
+       "rows": [
+        [
+         1,
+         1,
+         0
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "text-in-arithmetic-counts-as-its-number",
+  "tier": 3,
+  "parts": [
+   [
+    [
+     "q",
+     "SELECT '3' + 4 AS a, '2.5' * 2 AS b, 10 - '4' AS c",
+     false,
+     [
+      {
+       "columns": [
+        "a",
+        "b",
+        "c"
+       ],
+       "rows": [
+        [
+         7,
+         5.0,
+         6
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "a-comparison-can-be-added-up",
+  "tier": 3,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (score INTEGER); INSERT INTO t VALUES (40), (55), (70), (90)"
+    ],
+    [
+     "q",
+     "SELECT SUM(score >= 50) AS passed, SUM(score < 50) AS failed FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "passed",
+        "failed"
+       ],
+       "rows": [
+        [
+         3,
+         1
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT (2 > 1) + (3 > 1) + (0 > 1) AS n",
+     false,
+     [
+      {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         2
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "round-gives-a-real",
+  "tier": 3,
+  "parts": [
+   [
+    [
+     "q",
+     "SELECT ROUND(7) / 2 AS a, ROUND(7.6) / 2 AS b",
+     false,
+     [
+      {
+       "columns": [
+        "a",
+        "b"
+       ],
+       "rows": [
+        [
+         3.5,
+         4.0
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "round-halves-go-away-from-zero",
+  "tier": 3,
+  "parts": [
+   [
+    [
+     "q",
+     "SELECT ROUND(2.5) AS a, ROUND(-2.5) AS b, ROUND(0.5) AS c, ROUND(-0.4) AS d, ROUND(1.25, 1) AS e",
+     false,
+     [
+      {
+       "columns": [
+        "a",
+        "b",
+        "c",
+        "d",
+        "e"
+       ],
+       "rows": [
+        [
+         3.0,
+         -3.0,
+         1.0,
+         0.0,
+         1.3
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "round-of-null-and-negative",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "q",
+     "SELECT ROUND(NULL) AS a, ROUND(-3.7) AS b, ROUND(-3.14159, 2) AS c, ROUND(5, 2) AS d",
+     false,
+     [
+      {
+       "columns": [
+        "a",
+        "b",
+        "c",
+        "d"
+       ],
+       "rows": [
+        [
+         null,
+         -4.0,
+         -3.14,
+         5.0
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "abs-of-null-and-expressions",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (a INTEGER, b INTEGER); INSERT INTO t VALUES (3, 10), (10, 3), (NULL, 1)"
+    ],
+    [
+     "q",
+     "SELECT ABS(a - b) AS d FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "d"
+       ],
+       "rows": [
+        [
+         7
+        ],
+        [
+         7
+        ],
+        [
+         null
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "case-without-else-is-null",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (n INTEGER); INSERT INTO t VALUES (1), (2)"
+    ],
+    [
+     "q",
+     "SELECT n, CASE WHEN n = 1 THEN 'one' END AS w FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "n",
+        "w"
+       ],
+       "rows": [
+        [
+         1,
+         "one"
+        ],
+        [
+         2,
+         null
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "case-takes-the-first-match",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "q",
+     "SELECT CASE WHEN 5 > 1 THEN 'first' WHEN 5 > 2 THEN 'second' ELSE 'none' END AS a, CASE 2 WHEN 2 THEN 'x' WHEN 2 THEN 'y' END AS b",
+     false,
+     [
+      {
+       "columns": [
+        "a",
+        "b"
+       ],
+       "rows": [
+        [
+         "first",
+         "x"
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "case-with-null",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (id INTEGER, v INTEGER); INSERT INTO t VALUES (1, NULL), (2, 0), (3, 7)"
+    ],
+    [
+     "q",
+     "SELECT id, CASE WHEN v > 0 THEN 'pos' WHEN v = 0 THEN 'zero' ELSE 'other' END AS k FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "id",
+        "k"
+       ],
+       "rows": [
+        [
+         1,
+         "other"
+        ],
+        [
+         2,
+         "zero"
+        ],
+        [
+         3,
+         "pos"
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT id, CASE v WHEN NULL THEN 'null' WHEN 0 THEN 'zero' ELSE 'other' END AS k FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "id",
+        "k"
+       ],
+       "rows": [
+        [
+         1,
+         "other"
+        ],
+        [
+         2,
+         "zero"
+        ],
+        [
+         3,
+         "other"
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT id, CASE WHEN v IS NULL THEN 'missing' ELSE 'there' END AS k FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "id",
+        "k"
+       ],
+       "rows": [
+        [
+         1,
+         "missing"
+        ],
+        [
+         2,
+         "there"
+        ],
+        [
+         3,
+         "there"
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "case-inside-expressions-and-aggregates",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (kind TEXT, amount INTEGER); INSERT INTO t VALUES ('in', 10), ('out', 4), ('in', 5), ('out', 1)"
+    ],
+    [
+     "q",
+     "SELECT SUM(CASE WHEN kind = 'in' THEN amount ELSE -amount END) AS balance, SUM(CASE WHEN kind = 'out' THEN 1 ELSE 0 END) AS outs FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "balance",
+        "outs"
+       ],
+       "rows": [
+        [
+         10,
+         2
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT 10 * CASE WHEN 1 = 1 THEN 2 ELSE 3 END + 1 AS a",
+     false,
+     [
+      {
+       "columns": [
+        "a"
+       ],
+       "rows": [
+        [
+         21
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "case-results-of-different-types",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (n INTEGER); INSERT INTO t VALUES (1), (2), (3)"
+    ],
+    [
+     "q",
+     "SELECT CASE WHEN n = 1 THEN 'one' WHEN n = 2 THEN 2 ELSE 2.5 END AS v FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "v"
+       ],
+       "rows": [
+        [
+         "one"
+        ],
+        [
+         2
+        ],
+        [
+         2.5
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "nested-case",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (a INTEGER, b INTEGER); INSERT INTO t VALUES (1, 1), (1, 2), (2, 1)"
+    ],
+    [
+     "q",
+     "SELECT a, b, CASE WHEN a = 1 THEN CASE WHEN b = 1 THEN 'aa' ELSE 'ab' END ELSE 'b' END AS k FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "a",
+        "b",
+        "k"
+       ],
+       "rows": [
+        [
+         1,
+         1,
+         "aa"
+        ],
+        [
+         1,
+         2,
+         "ab"
+        ],
+        [
+         2,
+         1,
+         "b"
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "integer-division-in-where-and-update",
+  "tier": 3,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (id INTEGER, n INTEGER); INSERT INTO t VALUES (1, 2), (2, 3), (3, 5)"
+    ],
+    [
+     "q",
+     "SELECT id FROM t WHERE n / 2 = 1",
+     false,
+     [
+      {
+       "columns": [
+        "id"
+       ],
+       "rows": [
+        [
+         1
+        ],
+        [
+         2
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "x",
+     "UPDATE t SET n = n / 2"
+    ],
+    [
+     "q",
+     "SELECT n FROM t ORDER BY id",
+     true,
+     [
+      {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         1
+        ],
+        [
+         1
+        ],
+        [
+         2
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT SUM(n) AS s FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "s"
+       ],
+       "rows": [
+        [
+         4
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "percentages-need-a-real-operand",
+  "tier": 3,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (done INTEGER, total INTEGER); INSERT INTO t VALUES (1, 4), (3, 4), (4, 4)"
+    ],
+    [
+     "q",
+     "SELECT done * 100 / total AS pct, done / total * 100 AS wrong, done * 100.0 / total AS exact FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "pct",
+        "wrong",
+        "exact"
+       ],
+       "rows": [
+        [
+         25,
+         0,
+         25.0
+        ],
+        [
+         75,
+         0,
+         75.0
+        ],
+        [
+         100,
+         100,
+         100.0
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ }
+]

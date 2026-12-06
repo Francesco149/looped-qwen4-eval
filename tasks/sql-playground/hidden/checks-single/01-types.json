@@ -1,0 +1,1090 @@
+[
+ {
+  "name": "integer-real-and-text-literals",
+  "tier": 1,
+  "parts": [
+   [
+    [
+     "q",
+     "SELECT 42 AS i, 2.5 AS r, 'hi' AS t, NULL AS n",
+     false,
+     [
+      {
+       "columns": [
+        "i",
+        "r",
+        "t",
+        "n"
+       ],
+       "rows": [
+        [
+         42,
+         2.5,
+         "hi",
+         null
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "values-come-back-as-stored",
+  "tier": 1,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (i INTEGER, r REAL, s TEXT)"
+    ],
+    [
+     "x",
+     "INSERT INTO t VALUES (7, 1.25, 'seven')"
+    ],
+    [
+     "q",
+     "SELECT i, r, s FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "i",
+        "r",
+        "s"
+       ],
+       "rows": [
+        [
+         7,
+         1.25,
+         "seven"
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "negative-and-fractional-literals",
+  "tier": 1,
+  "parts": [
+   [
+    [
+     "q",
+     "SELECT -5 AS a, 0.5 AS b, -0.25 AS c, 1000000 AS d",
+     false,
+     [
+      {
+       "columns": [
+        "a",
+        "b",
+        "c",
+        "d"
+       ],
+       "rows": [
+        [
+         -5,
+         0.5,
+         -0.25,
+         1000000
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "exponent-literal",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "q",
+     "SELECT 1e3 AS a, 2.5e-2 AS b, 1.5E2 AS c",
+     false,
+     [
+      {
+       "columns": [
+        "a",
+        "b",
+        "c"
+       ],
+       "rows": [
+        [
+         1000.0,
+         0.025,
+         150.0
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "large-integers-stay-exact",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "q",
+     "SELECT 3000000000 * 2 AS a, 2147483647 + 1 AS b, 123456789 * 1000 AS c, 4294967296 / 2 AS d",
+     false,
+     [
+      {
+       "columns": [
+        "a",
+        "b",
+        "c",
+        "d"
+       ],
+       "rows": [
+        [
+         6000000000,
+         2147483648,
+         123456789000,
+         2147483648
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "empty-string-is-not-null",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (id INTEGER, s TEXT); INSERT INTO t VALUES (1, ''), (2, NULL), (3, 'x')"
+    ],
+    [
+     "q",
+     "SELECT id FROM t WHERE s IS NULL",
+     false,
+     [
+      {
+       "columns": [
+        "id"
+       ],
+       "rows": [
+        [
+         2
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT id FROM t WHERE s = ''",
+     false,
+     [
+      {
+       "columns": [
+        "id"
+       ],
+       "rows": [
+        [
+         1
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT '' IS NULL AS a, LENGTH('') AS b",
+     false,
+     [
+      {
+       "columns": [
+        "a",
+        "b"
+       ],
+       "rows": [
+        [
+         0,
+         0
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "numeric-text-into-an-integer-column-is-a-number",
+  "tier": 3,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (n INTEGER); INSERT INTO t VALUES ('12'), ('7'), ('100')"
+    ],
+    [
+     "q",
+     "SELECT n FROM t ORDER BY n",
+     true,
+     [
+      {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         7
+        ],
+        [
+         12
+        ],
+        [
+         100
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT SUM(n) AS s, MAX(n) AS m FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "s",
+        "m"
+       ],
+       "rows": [
+        [
+         119,
+         100
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT n + 1 AS m FROM t WHERE n = 12",
+     false,
+     [
+      {
+       "columns": [
+        "m"
+       ],
+       "rows": [
+        [
+         13
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "number-into-a-text-column-is-text",
+  "tier": 3,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (s TEXT); INSERT INTO t VALUES (12), (7), (100)"
+    ],
+    [
+     "q",
+     "SELECT s FROM t ORDER BY s",
+     true,
+     [
+      {
+       "columns": [
+        "s"
+       ],
+       "rows": [
+        [
+         "100"
+        ],
+        [
+         "12"
+        ],
+        [
+         "7"
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT s || '!' AS e, LENGTH(s) AS l FROM t WHERE s = '7'",
+     false,
+     [
+      {
+       "columns": [
+        "e",
+        "l"
+       ],
+       "rows": [
+        [
+         "7!",
+         1
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "real-into-a-text-column-is-text",
+  "tier": 3,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (s TEXT); INSERT INTO t VALUES (2.5)"
+    ],
+    [
+     "q",
+     "SELECT s, s || 'x' AS e FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "s",
+        "e"
+       ],
+       "rows": [
+        [
+         "2.5",
+         "2.5x"
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "integer-into-a-real-column-divides-as-real",
+  "tier": 3,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (r REAL); INSERT INTO t VALUES (3), (10)"
+    ],
+    [
+     "q",
+     "SELECT r / 4 AS q FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "q"
+       ],
+       "rows": [
+        [
+         0.75
+        ],
+        [
+         2.5
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "whole-real-into-an-integer-column-divides-as-integer",
+  "tier": 3,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (n INTEGER); INSERT INTO t VALUES (7.0), (9.0)"
+    ],
+    [
+     "q",
+     "SELECT n / 2 AS h FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "h"
+       ],
+       "rows": [
+        [
+         3
+        ],
+        [
+         4
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "fractional-real-stays-real-in-an-integer-column",
+  "tier": 3,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (n INTEGER); INSERT INTO t VALUES (2.5), (4)"
+    ],
+    [
+     "q",
+     "SELECT n, n * 2 AS d FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "n",
+        "d"
+       ],
+       "rows": [
+        [
+         2.5,
+         5.0
+        ],
+        [
+         4,
+         8
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "decimal-text-into-an-integer-column",
+  "tier": 3,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (n INTEGER); INSERT INTO t VALUES ('3.5'), ('4.0')"
+    ],
+    [
+     "q",
+     "SELECT n, n + 1 AS m FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "n",
+        "m"
+       ],
+       "rows": [
+        [
+         3.5,
+         4.5
+        ],
+        [
+         4,
+         5
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "numeric-text-into-a-real-column",
+  "tier": 3,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (r REAL); INSERT INTO t VALUES ('2.5'), ('3')"
+    ],
+    [
+     "q",
+     "SELECT r, r / 2 AS h FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "r",
+        "h"
+       ],
+       "rows": [
+        [
+         2.5,
+         1.25
+        ],
+        [
+         3.0,
+         1.5
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "other-text-stays-text-in-an-integer-column",
+  "tier": 3,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (n INTEGER); INSERT INTO t VALUES ('abc'), ('8')"
+    ],
+    [
+     "q",
+     "SELECT n FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         "abc"
+        ],
+        [
+         8
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT n FROM t WHERE n = 'abc'",
+     false,
+     [
+      {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         "abc"
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "integer-column-against-a-text-literal",
+  "tier": 3,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (id INTEGER, name TEXT); INSERT INTO t VALUES (5, 'five'), (12, 'twelve')"
+    ],
+    [
+     "q",
+     "SELECT name FROM t WHERE id = '12'",
+     false,
+     [
+      {
+       "columns": [
+        "name"
+       ],
+       "rows": [
+        [
+         "twelve"
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT name FROM t WHERE id < '6'",
+     false,
+     [
+      {
+       "columns": [
+        "name"
+       ],
+       "rows": [
+        [
+         "five"
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "text-column-against-a-number-literal",
+  "tier": 3,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (code TEXT, name TEXT); INSERT INTO t VALUES ('5', 'five'), ('12', 'twelve')"
+    ],
+    [
+     "q",
+     "SELECT name FROM t WHERE code = 12",
+     false,
+     [
+      {
+       "columns": [
+        "name"
+       ],
+       "rows": [
+        [
+         "twelve"
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "a-number-is-not-its-text",
+  "tier": 3,
+  "parts": [
+   [
+    [
+     "q",
+     "SELECT 12 = '12' AS a, '7' = 7 AS b, 1 = 1.0 AS c, '1' = '1.0' AS d",
+     false,
+     [
+      {
+       "columns": [
+        "a",
+        "b",
+        "c",
+        "d"
+       ],
+       "rows": [
+        [
+         0,
+         0,
+         1,
+         0
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "numbers-compare-below-text",
+  "tier": 3,
+  "parts": [
+   [
+    [
+     "q",
+     "SELECT 5 < 'a' AS a, 'a' > 100000 AS b, 99 < '1' AS c",
+     false,
+     [
+      {
+       "columns": [
+        "a",
+        "b",
+        "c"
+       ],
+       "rows": [
+        [
+         1,
+         1,
+         1
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "integer-and-real-compare-by-value",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (r REAL, n INTEGER); INSERT INTO t VALUES (2.0, 2), (2.5, 3)"
+    ],
+    [
+     "q",
+     "SELECT r FROM t WHERE r = 2",
+     false,
+     [
+      {
+       "columns": [
+        "r"
+       ],
+       "rows": [
+        [
+         2.0
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT n FROM t WHERE n > 2.5",
+     false,
+     [
+      {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         3
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT COUNT(*) AS c FROM t WHERE r = n",
+     false,
+     [
+      {
+       "columns": [
+        "c"
+       ],
+       "rows": [
+        [
+         1
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "affinity-applies-on-update",
+  "tier": 3,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (n INTEGER, s TEXT); INSERT INTO t VALUES (1, 'a')"
+    ],
+    [
+     "x",
+     "UPDATE t SET n = '15', s = 20"
+    ],
+    [
+     "q",
+     "SELECT n + 1 AS m, s || '0' AS e FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "m",
+        "e"
+       ],
+       "rows": [
+        [
+         16,
+         "200"
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "affinity-applies-in-insert-select",
+  "tier": 3,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE src (s TEXT, n INTEGER); INSERT INTO src VALUES ('5', 8)"
+    ],
+    [
+     "x",
+     "CREATE TABLE dst (n INTEGER, s TEXT); INSERT INTO dst SELECT s, n FROM src"
+    ],
+    [
+     "q",
+     "SELECT n * 2 AS d, s || s AS e FROM dst",
+     false,
+     [
+      {
+       "columns": [
+        "d",
+        "e"
+       ],
+       "rows": [
+        [
+         10,
+         "88"
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "comparisons-give-1-and-0",
+  "tier": 3,
+  "parts": [
+   [
+    [
+     "q",
+     "SELECT 1 < 2 AS a, 2 < 1 AS b, 'x' = 'x' AS c, 3 <> 3 AS d",
+     false,
+     [
+      {
+       "columns": [
+        "a",
+        "b",
+        "c",
+        "d"
+       ],
+       "rows": [
+        [
+         1,
+         0,
+         1,
+         0
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "a-number-is-a-condition",
+  "tier": 3,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (id INTEGER, flag INTEGER); INSERT INTO t VALUES (1, 1), (2, 0), (3, NULL), (4, 5)"
+    ],
+    [
+     "q",
+     "SELECT id FROM t WHERE flag",
+     false,
+     [
+      {
+       "columns": [
+        "id"
+       ],
+       "rows": [
+        [
+         1
+        ],
+        [
+         4
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT id FROM t WHERE NOT flag",
+     false,
+     [
+      {
+       "columns": [
+        "id"
+       ],
+       "rows": [
+        [
+         2
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT COUNT(*) AS c FROM t WHERE 1",
+     false,
+     [
+      {
+       "columns": [
+        "c"
+       ],
+       "rows": [
+        [
+         4
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "text-numbers-sort-as-text",
+  "tier": 3,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (s TEXT); INSERT INTO t VALUES ('10'), ('9'), ('100')"
+    ],
+    [
+     "q",
+     "SELECT s FROM t ORDER BY s",
+     true,
+     [
+      {
+       "columns": [
+        "s"
+       ],
+       "rows": [
+        [
+         "10"
+        ],
+        [
+         "100"
+        ],
+        [
+         "9"
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT MAX(s) AS m FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "m"
+       ],
+       "rows": [
+        [
+         "9"
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "join-of-an-integer-column-with-a-text-column",
+  "tier": 3,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE a (id INTEGER, name TEXT); INSERT INTO a VALUES (1, 'one'), (2, 'two')"
+    ],
+    [
+     "x",
+     "CREATE TABLE b (ref TEXT, note TEXT); INSERT INTO b VALUES ('2', 'second'), ('3', 'third')"
+    ],
+    [
+     "q",
+     "SELECT a.name, b.note FROM a JOIN b ON a.id = b.ref",
+     false,
+     [
+      {
+       "columns": [
+        "name",
+        "note"
+       ],
+       "rows": [
+        [
+         "two",
+         "second"
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ }
+]

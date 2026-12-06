@@ -1,0 +1,331 @@
+# Aggregates over ranges (SUM, AVERAGE, MIN, MAX, COUNT, COUNTA, PRODUCT) and the maths functions.
+
+== 1 sum-of-a-column
+set A1 1
+set A2 2
+set A3 3
+set A4 4
+set B1 =SUM(A1:A4)
+val B1 10
+
+== 1 sum-of-a-block
+set A1 1
+set B1 2
+set A2 3
+set B2 4
+set C1 =SUM(A1:B2)
+val C1 10
+
+== 1 sum-of-mixed-arguments
+set A1 1
+set A2 2
+set B5 30
+set C1 =SUM(A1:A2,B5,10)
+val C1 43
+
+== 1 sum-with-negatives-and-decimals
+set A1 -1.5
+set A2 2.25
+set A3 -0.75
+set B1 =SUM(A1:A3)
+val B1 0
+
+== 1 sum-of-an-empty-range
+set A1 =SUM(B1:B10)
+val A1 0
+
+== 2 sum-skips-text-and-blanks
+set A1 5
+set A2 abc
+set A3 '7
+set A5 2.5
+set B1 =SUM(A1:A5)
+val B1 7.5
+
+== 3 sum-of-literal-text-number-and-boolean
+set A1 =SUM("3",4)
+set A2 =SUM(TRUE,1)
+val A1 7
+val A2 2
+
+== 1 average
+set A1 2
+set A2 4
+set A3 9
+set B1 =AVERAGE(A1:A3)
+set B2 =AVERAGE(1,2,3,4)
+val B1 5
+val B2 2.5
+
+== 2 average-skips-text-and-blanks
+set A1 10
+set A2 n/a
+set A4 20
+set B1 =AVERAGE(A1:A4)
+val B1 15
+
+== 2 average-counts-a-zero
+set A1 0
+set A2 10
+set B1 =AVERAGE(A1:A2)
+val B1 5
+
+== 1 min-and-max
+set A1 4
+set A2 -2
+set A3 9
+set B1 =MIN(A1:A3)
+set B2 =MAX(A1:A3)
+set B3 =MAX(A1:A3,20)
+set B4 =MIN(5,3,8)
+vals B1:B4 [-2, 9, 20, 3]
+
+== 2 max-of-negatives-min-of-positives
+set A1 -5
+set A2 -2
+set A3 -9
+set B1 3
+set B2 5
+set C1 =MAX(A1:A3)
+set C2 =MIN(B1:B2)
+val C1 -2
+val C2 3
+
+== 2 min-and-max-skip-text
+set A1 5
+set A2 abc
+set A3 -2
+set A4 '99
+set B1 =MIN(A1:A4)
+set B2 =MAX(A1:A4)
+val B1 -2
+val B2 5
+
+== 3 min-and-max-of-nothing
+set B1 x
+set C1 =MIN(A1:A3)
+set C2 =MAX(A1:A3)
+set C3 =MAX(B1:B3)
+vals C1:C3 [0, 0, 0]
+
+== 1 count-and-counta
+set A1 1
+set A2 x
+set A4 2.5
+set A5 '3
+set B1 =COUNT(A1:A5)
+set B2 =COUNTA(A1:A5)
+val B1 2
+val B2 4
+
+== 3 counta-counts-empty-text
+set A1 =""
+set B1 =COUNTA(A1:A3)
+set B2 =COUNT(A1:A3)
+val B1 1
+val B2 0
+
+== 2 count-with-literal-arguments
+set A1 7
+set A2 txt
+set B1 =COUNT(1,2,"x")
+set B2 =COUNTA(1,"a")
+set B3 =COUNT(A1:A2,5)
+vals B1:B3 [2, 2, 2]
+
+== 1 product
+set A1 2
+set A2 3
+set A3 4
+set B1 =PRODUCT(A1:A3)
+set B2 =PRODUCT(2,5)
+val B1 24
+val B2 10
+
+== 2 product-skips-blanks-and-text
+set A1 2
+set A3 x
+set A4 5
+set B1 =PRODUCT(A1:A4)
+val B1 10
+
+== 1 aggregates-over-formula-cells
+set A1 =1+1
+set A2 =A1*3
+set A3 =A2-A1
+set B1 =SUM(A1:A3)
+set B2 =MAX(A1:A3)
+set B3 =COUNT(A1:A3)
+vals B1:B3 [12, 6, 3]
+
+== 2 text-result-of-a-formula-is-skipped
+set A1 ="5"
+set A2 3
+set A3 =A2&""
+set B1 =SUM(A1:A3)
+set B2 =COUNT(A1:A3)
+set B3 =COUNTA(A1:A3)
+vals B1:B3 [3, 1, 3]
+
+== 2 typed-percent-and-exponent-are-numbers
+set A1 50%
+set A2 1e2
+set B1 =SUM(A1:A2)
+set B2 =COUNT(A1:A2)
+val B1 100.5
+val B2 2
+
+== 2 column-sized-ranges
+set A1 1
+set A5000 2
+set A10000 3
+set B1 =SUM(A1:A10000)
+set B2 =COUNTA(A1:A10000)
+set B3 =MAX(A1:A10000)
+vals B1:B3 [6, 3, 3]
+
+== 2 two-ranges-in-one-call
+set A1 1
+set A2 2
+set C1 10
+set C2 20
+set E1 =SUM(A1:A2,C1:C2)
+set E2 =AVERAGE(A1:A2,C1:C2)
+set E3 =COUNT(A1:A2,C1:C3)
+vals E1:E3 [33, 8.25, 4]
+
+== 1 round
+set A1 =ROUND(3.14159,2)
+set A2 =ROUND(2.7,0)
+set A3 =ROUND(2.5,3)
+vals A1:A3 [3.14, 3, 2.5]
+
+== 1 round-half-up
+set A1 =ROUND(2.5,0)
+set A2 =ROUND(0.5,0)
+set A3 =ROUND(1.5,0)
+vals A1:A3 [3, 1, 2]
+
+== 2 round-half-away-from-zero
+set A1 =ROUND(-2.5,0)
+set A2 =ROUND(-0.5,0)
+set A3 =ROUND(-1.5,0)
+set A4 =ROUND(-2.4,0)
+vals A1:A4 [-3, -1, -2, -2]
+
+== 2 round-to-tens-and-hundreds
+set A1 =ROUND(1234.5,-2)
+set A2 =ROUND(1250,-2)
+set A3 =ROUND(-1250,-2)
+set A4 =ROUND(15,-1)
+vals A1:A4 [1200, 1300, -1300, 20]
+
+== 3 round-decimal-halves
+solo
+set A1 =ROUND(1.005,2)
+set A2 =ROUND(2.675,2)
+val A1 1.01
+val A2 2.68
+
+== 2 roundup-goes-away-from-zero
+set A1 =ROUNDUP(2.1,0)
+set A2 =ROUNDUP(-2.1,0)
+set A3 =ROUNDUP(2,0)
+set A4 =ROUNDUP(3.141,2)
+vals A1:A4 [3, -3, 2, 3.15]
+
+== 2 rounddown-goes-toward-zero
+set A1 =ROUNDDOWN(2.9,0)
+set A2 =ROUNDDOWN(-2.9,0)
+set A3 =ROUNDDOWN(3.149,2)
+vals A1:A3 [2, -2, 3.14]
+
+== 3 roundup-rounddown-to-hundreds
+set A1 =ROUNDUP(1201,-2)
+set A2 =ROUNDDOWN(1299,-2)
+set A3 =ROUNDUP(-1201,-2)
+vals A1:A3 [1300, 1200, -1300]
+
+== 1 int-of-positive
+set A1 =INT(2.9)
+set A2 =INT(5)
+val A1 2
+val A2 5
+
+== 2 int-goes-down
+set A1 =INT(-2.1)
+set A2 =INT(-3)
+set A3 =INT(-0.5)
+vals A1:A3 [-3, -3, -1]
+
+== 1 abs
+set A1 -4.5
+set B1 =ABS(A1)
+set B2 =ABS(3)
+set B3 =ABS(-A1)
+vals B1:B3 [4.5, 3, 4.5]
+
+== 1 mod
+set A1 =MOD(10,3)
+set A2 =MOD(9,3)
+set A3 =MOD(2,5)
+vals A1:A3 [1, 0, 2]
+
+== 2 mod-takes-the-sign-of-the-divisor
+set A1 =MOD(-7,3)
+set A2 =MOD(7,-3)
+set A3 =MOD(-7,-3)
+vals A1:A3 [2, -2, -1]
+
+== 2 mod-by-zero
+set A1 =MOD(5,0)
+val A1 "#DIV/0!"
+
+== 2 mod-of-decimals
+set A1 =MOD(5.5,2)
+set A2 =MOD(7.25,0.5)
+val A1 1.5
+val A2 0.25
+
+== 1 sqrt
+set A1 =SQRT(16)
+set A2 =SQRT(2)
+set A3 =SQRT(0)
+vals A1:A3 [4, 1.4142135623730951, 0]
+
+== 2 sqrt-of-a-negative
+set A1 -9
+set B1 =SQRT(A1)
+set B2 =SQRT(-1)
+err B1
+err B2
+
+== 1 power
+set A1 =POWER(2,10)
+set A2 =POWER(9,0.5)
+set A3 =POWER(2,-1)
+set A4 =POWER(5,0)
+vals A1:A4 [1024, 3, 0.5, 1]
+
+== 2 numeric-text-arguments
+set A1 =ROUND("2.567",1)
+set A2 =ABS("-3")
+set A3 =SQRT("16")
+vals A1:A3 [2.6, 3, 4]
+
+== 2 empty-cell-arguments
+set B1 =ABS(A1)
+set B2 =ROUND(A1,2)
+set B3 =SQRT(A1)
+set B4 =INT(A1)
+vals B1:B4 [0, 0, 0, 0]
+
+== 1 math-on-cells
+set A1 -4.6
+set A2 3.14159
+set A3 3
+set B1 =INT(A1)
+set B2 =ROUND(A1,0)
+set B3 =ROUND(A2,A3)
+set B4 =ROUND(SQRT(ABS(-50)),3)
+vals B1:B4 [-5, -5, 3.142, 7.071]

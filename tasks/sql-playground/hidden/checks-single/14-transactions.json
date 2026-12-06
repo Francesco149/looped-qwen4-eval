@@ -1,0 +1,1209 @@
+[
+ {
+  "name": "rollback-undoes-an-insert",
+  "tier": 1,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (n INTEGER); INSERT INTO t VALUES (1)"
+    ],
+    [
+     "x",
+     "BEGIN"
+    ],
+    [
+     "x",
+     "INSERT INTO t VALUES (2)"
+    ],
+    [
+     "x",
+     "ROLLBACK"
+    ],
+    [
+     "q",
+     "SELECT n FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         1
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "commit-keeps-the-changes",
+  "tier": 1,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (n INTEGER); INSERT INTO t VALUES (1)"
+    ],
+    [
+     "x",
+     "BEGIN"
+    ],
+    [
+     "x",
+     "INSERT INTO t VALUES (2)"
+    ],
+    [
+     "x",
+     "COMMIT"
+    ],
+    [
+     "q",
+     "SELECT n FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         1
+        ],
+        [
+         2
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "changes-are-visible-inside-the-transaction",
+  "tier": 1,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (n INTEGER); INSERT INTO t VALUES (1)"
+    ],
+    [
+     "x",
+     "BEGIN"
+    ],
+    [
+     "x",
+     "INSERT INTO t VALUES (2)"
+    ],
+    [
+     "q",
+     "SELECT COUNT(*) AS c FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "c"
+       ],
+       "rows": [
+        [
+         2
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "x",
+     "COMMIT"
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "rollback-undoes-several-statements",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (id INTEGER, n INTEGER); INSERT INTO t VALUES (1, 10), (2, 20), (3, 30)"
+    ],
+    [
+     "x",
+     "BEGIN"
+    ],
+    [
+     "x",
+     "INSERT INTO t VALUES (4, 40)"
+    ],
+    [
+     "x",
+     "UPDATE t SET n = n + 1"
+    ],
+    [
+     "x",
+     "DELETE FROM t WHERE id = 2"
+    ],
+    [
+     "x",
+     "UPDATE t SET id = id * 10 WHERE id > 2"
+    ],
+    [
+     "q",
+     "SELECT COUNT(*) AS c, SUM(n) AS s FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "c",
+        "s"
+       ],
+       "rows": [
+        [
+         3,
+         83
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "x",
+     "ROLLBACK"
+    ],
+    [
+     "q",
+     "SELECT id, n FROM t ORDER BY id",
+     true,
+     [
+      {
+       "columns": [
+        "id",
+        "n"
+       ],
+       "rows": [
+        [
+         1,
+         10
+        ],
+        [
+         2,
+         20
+        ],
+        [
+         3,
+         30
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "rollback-undoes-create-and-drop-table",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE keep (n INTEGER); INSERT INTO keep VALUES (1), (2)"
+    ],
+    [
+     "x",
+     "BEGIN"
+    ],
+    [
+     "x",
+     "CREATE TABLE fresh (v TEXT)"
+    ],
+    [
+     "x",
+     "INSERT INTO fresh VALUES ('x')"
+    ],
+    [
+     "x",
+     "DROP TABLE keep"
+    ],
+    [
+     "f",
+     "SELECT * FROM keep"
+    ],
+    [
+     "x",
+     "ROLLBACK"
+    ],
+    [
+     "q",
+     "SELECT n FROM keep",
+     false,
+     [
+      {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         1
+        ],
+        [
+         2
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "f",
+     "SELECT * FROM fresh"
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "commit-then-rollback-of-a-second-transaction",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (n INTEGER)"
+    ],
+    [
+     "x",
+     "BEGIN"
+    ],
+    [
+     "x",
+     "INSERT INTO t VALUES (1)"
+    ],
+    [
+     "x",
+     "COMMIT"
+    ],
+    [
+     "x",
+     "BEGIN"
+    ],
+    [
+     "x",
+     "INSERT INTO t VALUES (2)"
+    ],
+    [
+     "x",
+     "ROLLBACK"
+    ],
+    [
+     "x",
+     "BEGIN"
+    ],
+    [
+     "x",
+     "INSERT INTO t VALUES (3)"
+    ],
+    [
+     "x",
+     "COMMIT"
+    ],
+    [
+     "q",
+     "SELECT n FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         1
+        ],
+        [
+         3
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "a-transaction-in-one-call",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (n INTEGER); INSERT INTO t VALUES (1)"
+    ],
+    [
+     "x",
+     "BEGIN; INSERT INTO t VALUES (2); UPDATE t SET n = n * 10; ROLLBACK"
+    ],
+    [
+     "q",
+     "SELECT n FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         1
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "x",
+     "BEGIN; INSERT INTO t VALUES (2); UPDATE t SET n = n * 10; COMMIT;"
+    ],
+    [
+     "q",
+     "SELECT n FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         10
+        ],
+        [
+         20
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "begin-transaction-and-commit-transaction-spellings",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (n INTEGER)"
+    ],
+    [
+     "x",
+     "BEGIN TRANSACTION"
+    ],
+    [
+     "x",
+     "INSERT INTO t VALUES (1)"
+    ],
+    [
+     "x",
+     "COMMIT TRANSACTION"
+    ],
+    [
+     "x",
+     "begin transaction"
+    ],
+    [
+     "x",
+     "INSERT INTO t VALUES (2)"
+    ],
+    [
+     "x",
+     "rollback transaction"
+    ],
+    [
+     "x",
+     "BEGIN; INSERT INTO t VALUES (3); COMMIT"
+    ],
+    [
+     "q",
+     "SELECT n FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         1
+        ],
+        [
+         3
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "commit-without-begin-is-an-error",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (n INTEGER); INSERT INTO t VALUES (1)"
+    ],
+    [
+     "f",
+     "COMMIT"
+    ],
+    [
+     "f",
+     "ROLLBACK"
+    ],
+    [
+     "q",
+     "SELECT n FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         1
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "begin-inside-a-transaction-is-an-error",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (n INTEGER)"
+    ],
+    [
+     "x",
+     "BEGIN"
+    ],
+    [
+     "x",
+     "INSERT INTO t VALUES (1)"
+    ],
+    [
+     "f",
+     "BEGIN"
+    ],
+    [
+     "x",
+     "INSERT INTO t VALUES (2)"
+    ],
+    [
+     "x",
+     "ROLLBACK"
+    ],
+    [
+     "q",
+     "SELECT COUNT(*) AS c FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "c"
+       ],
+       "rows": [
+        [
+         0
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "f",
+     "ROLLBACK"
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "a-failed-statement-does-not-end-the-transaction",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (id INTEGER PRIMARY KEY, name TEXT NOT NULL)"
+    ],
+    [
+     "x",
+     "BEGIN"
+    ],
+    [
+     "x",
+     "INSERT INTO t VALUES (1, 'a')"
+    ],
+    [
+     "f",
+     "INSERT INTO t VALUES (1, 'dup')"
+    ],
+    [
+     "f",
+     "INSERT INTO t VALUES (2, 'b'), (3, NULL)"
+    ],
+    [
+     "f",
+     "SELECT * FROM nope"
+    ],
+    [
+     "x",
+     "INSERT INTO t VALUES (4, 'd')"
+    ],
+    [
+     "x",
+     "COMMIT"
+    ],
+    [
+     "q",
+     "SELECT id, name FROM t ORDER BY id",
+     true,
+     [
+      {
+       "columns": [
+        "id",
+        "name"
+       ],
+       "rows": [
+        [
+         1,
+         "a"
+        ],
+        [
+         4,
+         "d"
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "rollback-after-a-failed-statement-undoes-everything",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (id INTEGER PRIMARY KEY, name TEXT NOT NULL); INSERT INTO t VALUES (1, 'a')"
+    ],
+    [
+     "x",
+     "BEGIN"
+    ],
+    [
+     "x",
+     "INSERT INTO t VALUES (2, 'b')"
+    ],
+    [
+     "f",
+     "INSERT INTO t VALUES (2, 'dup')"
+    ],
+    [
+     "x",
+     "UPDATE t SET name = 'changed'"
+    ],
+    [
+     "x",
+     "ROLLBACK"
+    ],
+    [
+     "q",
+     "SELECT id, name FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "id",
+        "name"
+       ],
+       "rows": [
+        [
+         1,
+         "a"
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "rollback-restores-updated-and-deleted-rows-exactly",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (id INTEGER, s TEXT, r REAL); INSERT INTO t VALUES (1, 'a', 1.5), (2, NULL, 2.5), (3, 'c', NULL)"
+    ],
+    [
+     "x",
+     "BEGIN"
+    ],
+    [
+     "x",
+     "UPDATE t SET s = 'z', r = 0"
+    ],
+    [
+     "x",
+     "DELETE FROM t"
+    ],
+    [
+     "x",
+     "INSERT INTO t VALUES (9, 'new', 9.5)"
+    ],
+    [
+     "x",
+     "ROLLBACK"
+    ],
+    [
+     "q",
+     "SELECT id, s, r FROM t ORDER BY id",
+     true,
+     [
+      {
+       "columns": [
+        "id",
+        "s",
+        "r"
+       ],
+       "rows": [
+        [
+         1,
+         "a",
+         1.5
+        ],
+        [
+         2,
+         null,
+         2.5
+        ],
+        [
+         3,
+         "c",
+         null
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "constraints-are-as-before-after-rollback",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (id INTEGER PRIMARY KEY, email TEXT UNIQUE)"
+    ],
+    [
+     "x",
+     "INSERT INTO t VALUES (1, 'a@x')"
+    ],
+    [
+     "x",
+     "BEGIN"
+    ],
+    [
+     "x",
+     "DELETE FROM t"
+    ],
+    [
+     "x",
+     "INSERT INTO t VALUES (5, 'b@x')"
+    ],
+    [
+     "x",
+     "ROLLBACK"
+    ],
+    [
+     "f",
+     "INSERT INTO t VALUES (1, 'c@x')"
+    ],
+    [
+     "f",
+     "INSERT INTO t VALUES (2, 'a@x')"
+    ],
+    [
+     "x",
+     "INSERT INTO t VALUES (5, 'b@x')"
+    ],
+    [
+     "q",
+     "SELECT id, email FROM t ORDER BY id",
+     true,
+     [
+      {
+       "columns": [
+        "id",
+        "email"
+       ],
+       "rows": [
+        [
+         1,
+         "a@x"
+        ],
+        [
+         5,
+         "b@x"
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "assigned-keys-start-over-after-rollback",
+  "tier": 3,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (id INTEGER PRIMARY KEY, name TEXT)"
+    ],
+    [
+     "x",
+     "INSERT INTO t (name) VALUES ('a')"
+    ],
+    [
+     "x",
+     "BEGIN"
+    ],
+    [
+     "x",
+     "INSERT INTO t (name) VALUES ('b'), ('c')"
+    ],
+    [
+     "x",
+     "ROLLBACK"
+    ],
+    [
+     "x",
+     "INSERT INTO t (name) VALUES ('d')"
+    ],
+    [
+     "q",
+     "SELECT id, name FROM t ORDER BY id",
+     true,
+     [
+      {
+       "columns": [
+        "id",
+        "name"
+       ],
+       "rows": [
+        [
+         1,
+         "a"
+        ],
+        [
+         2,
+         "d"
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "commit-makes-later-rollback-harmless",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (n INTEGER)"
+    ],
+    [
+     "x",
+     "BEGIN"
+    ],
+    [
+     "x",
+     "INSERT INTO t VALUES (1)"
+    ],
+    [
+     "x",
+     "COMMIT"
+    ],
+    [
+     "f",
+     "ROLLBACK"
+    ],
+    [
+     "x",
+     "INSERT INTO t VALUES (2)"
+    ],
+    [
+     "q",
+     "SELECT n FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         1
+        ],
+        [
+         2
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "rollback-undoes-a-table-dropped-and-recreated",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (a INTEGER); INSERT INTO t VALUES (1), (2)"
+    ],
+    [
+     "x",
+     "BEGIN"
+    ],
+    [
+     "x",
+     "DROP TABLE t"
+    ],
+    [
+     "x",
+     "CREATE TABLE t (b TEXT, c TEXT)"
+    ],
+    [
+     "x",
+     "INSERT INTO t VALUES ('x', 'y')"
+    ],
+    [
+     "x",
+     "ROLLBACK"
+    ],
+    [
+     "q",
+     "SELECT * FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "a"
+       ],
+       "rows": [
+        [
+         1
+        ],
+        [
+         2
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "two-databases-have-separate-transactions",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (n INTEGER); INSERT INTO t VALUES (1)"
+    ],
+    [
+     "db",
+     "second"
+    ],
+    [
+     "x",
+     "CREATE TABLE t (n INTEGER); INSERT INTO t VALUES (100)"
+    ],
+    [
+     "x",
+     "BEGIN"
+    ],
+    [
+     "x",
+     "INSERT INTO t VALUES (200)"
+    ],
+    [
+     "db",
+     "main"
+    ],
+    [
+     "x",
+     "BEGIN"
+    ],
+    [
+     "x",
+     "INSERT INTO t VALUES (2)"
+    ],
+    [
+     "x",
+     "COMMIT"
+    ],
+    [
+     "f",
+     "COMMIT"
+    ],
+    [
+     "db",
+     "second"
+    ],
+    [
+     "q",
+     "SELECT n FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         100
+        ],
+        [
+         200
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "x",
+     "ROLLBACK"
+    ],
+    [
+     "q",
+     "SELECT n FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         100
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "db",
+     "main"
+    ],
+    [
+     "q",
+     "SELECT n FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         1
+        ],
+        [
+         2
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "save-and-load-keep-committed-work",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (n INTEGER)"
+    ],
+    [
+     "x",
+     "BEGIN"
+    ],
+    [
+     "x",
+     "INSERT INTO t VALUES (1), (2)"
+    ],
+    [
+     "x",
+     "COMMIT"
+    ],
+    [
+     "r"
+    ],
+    [
+     "x",
+     "BEGIN"
+    ],
+    [
+     "x",
+     "INSERT INTO t VALUES (3)"
+    ],
+    [
+     "x",
+     "ROLLBACK"
+    ],
+    [
+     "q",
+     "SELECT n FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         1
+        ],
+        [
+         2
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "work-before-begin-survives-rollback",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (n INTEGER)"
+    ],
+    [
+     "x",
+     "INSERT INTO t VALUES (1)"
+    ],
+    [
+     "x",
+     "UPDATE t SET n = 5"
+    ],
+    [
+     "x",
+     "BEGIN"
+    ],
+    [
+     "x",
+     "UPDATE t SET n = 6"
+    ],
+    [
+     "x",
+     "DELETE FROM t"
+    ],
+    [
+     "x",
+     "ROLLBACK"
+    ],
+    [
+     "x",
+     "BEGIN"
+    ],
+    [
+     "x",
+     "ROLLBACK"
+    ],
+    [
+     "q",
+     "SELECT n FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         5
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ }
+]

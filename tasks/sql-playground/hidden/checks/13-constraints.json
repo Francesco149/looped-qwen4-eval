@@ -1,0 +1,1413 @@
+[
+ {
+  "name": "not-null-rejects-null+unique-rejects-a-duplicate+primary-key-rejects-a-duplicate",
+  "tier": 1,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (id INTEGER, name TEXT NOT NULL)"
+    ],
+    [
+     "x",
+     "INSERT INTO t VALUES (1, 'a')"
+    ],
+    [
+     "f",
+     "INSERT INTO t VALUES (2, NULL)"
+    ],
+    [
+     "q",
+     "SELECT id, name FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "id",
+        "name"
+       ],
+       "rows": [
+        [
+         1,
+         "a"
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ],
+   [
+    [
+     "x",
+     "CREATE TABLE t (id INTEGER, email TEXT UNIQUE)"
+    ],
+    [
+     "x",
+     "INSERT INTO t VALUES (1, 'a@x')"
+    ],
+    [
+     "f",
+     "INSERT INTO t VALUES (2, 'a@x')"
+    ],
+    [
+     "q",
+     "SELECT id, email FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "id",
+        "email"
+       ],
+       "rows": [
+        [
+         1,
+         "a@x"
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ],
+   [
+    [
+     "x",
+     "CREATE TABLE t (id INTEGER PRIMARY KEY, name TEXT)"
+    ],
+    [
+     "x",
+     "INSERT INTO t VALUES (1, 'a')"
+    ],
+    [
+     "f",
+     "INSERT INTO t VALUES (1, 'b')"
+    ],
+    [
+     "q",
+     "SELECT id, name FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "id",
+        "name"
+       ],
+       "rows": [
+        [
+         1,
+         "a"
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "default-fills-an-omitted-column+constraints-let-good-rows-through+text-primary-key",
+  "tier": 1,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (id INTEGER, qty INTEGER DEFAULT 1, note TEXT DEFAULT 'none')"
+    ],
+    [
+     "x",
+     "INSERT INTO t (id) VALUES (7)"
+    ],
+    [
+     "q",
+     "SELECT id, qty, note FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "id",
+        "qty",
+        "note"
+       ],
+       "rows": [
+        [
+         7,
+         1,
+         "none"
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ],
+   [
+    [
+     "x",
+     "CREATE TABLE t (id INTEGER PRIMARY KEY, email TEXT NOT NULL UNIQUE, n INTEGER DEFAULT 0)"
+    ],
+    [
+     "x",
+     "INSERT INTO t VALUES (1, 'a@x', 5), (2, 'b@x', 6)"
+    ],
+    [
+     "q",
+     "SELECT id, email, n FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "id",
+        "email",
+        "n"
+       ],
+       "rows": [
+        [
+         1,
+         "a@x",
+         5
+        ],
+        [
+         2,
+         "b@x",
+         6
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ],
+   [
+    [
+     "x",
+     "CREATE TABLE t (code TEXT PRIMARY KEY, name TEXT)"
+    ],
+    [
+     "x",
+     "INSERT INTO t VALUES ('uk', 'Britain'), ('fr', 'France')"
+    ],
+    [
+     "f",
+     "INSERT INTO t VALUES ('uk', 'again')"
+    ],
+    [
+     "q",
+     "SELECT code, name FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "code",
+        "name"
+       ],
+       "rows": [
+        [
+         "uk",
+         "Britain"
+        ],
+        [
+         "fr",
+         "France"
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "omitted-not-null-column-is-an-error+unique-on-text-is-case-sensitive+a-value-is-free-again-after-delete-or-update",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (id INTEGER, name TEXT NOT NULL)"
+    ],
+    [
+     "f",
+     "INSERT INTO t (id) VALUES (1)"
+    ],
+    [
+     "q",
+     "SELECT COUNT(*) AS c FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "c"
+       ],
+       "rows": [
+        [
+         0
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ],
+   [
+    [
+     "x",
+     "CREATE TABLE t (name TEXT UNIQUE)"
+    ],
+    [
+     "x",
+     "INSERT INTO t VALUES ('ada'), ('Ada'), ('ADA'), ('ada ')"
+    ],
+    [
+     "f",
+     "INSERT INTO t VALUES ('Ada')"
+    ],
+    [
+     "q",
+     "SELECT COUNT(*) AS c FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "c"
+       ],
+       "rows": [
+        [
+         4
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ],
+   [
+    [
+     "x",
+     "CREATE TABLE t (id INTEGER PRIMARY KEY, email TEXT UNIQUE); INSERT INTO t VALUES (1, 'a@x'), (2, 'b@x')"
+    ],
+    [
+     "x",
+     "DELETE FROM t WHERE id = 1"
+    ],
+    [
+     "x",
+     "INSERT INTO t VALUES (1, 'a@x')"
+    ],
+    [
+     "x",
+     "UPDATE t SET email = 'z@x' WHERE id = 2"
+    ],
+    [
+     "x",
+     "INSERT INTO t VALUES (3, 'b@x')"
+    ],
+    [
+     "q",
+     "SELECT id, email FROM t ORDER BY id",
+     true,
+     [
+      {
+       "columns": [
+        "id",
+        "email"
+       ],
+       "rows": [
+        [
+         1,
+         "a@x"
+        ],
+        [
+         2,
+         "z@x"
+        ],
+        [
+         3,
+         "b@x"
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "the-database-works-after-a-failed-statement+explicit-null-is-not-replaced-by-the-default+not-null-with-default",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (id INTEGER PRIMARY KEY, name TEXT NOT NULL)"
+    ],
+    [
+     "f",
+     "INSERT INTO t VALUES (1, NULL)"
+    ],
+    [
+     "x",
+     "INSERT INTO t VALUES (1, 'a')"
+    ],
+    [
+     "f",
+     "INSERT INTO t VALUES (1, 'b')"
+    ],
+    [
+     "x",
+     "INSERT INTO t VALUES (2, 'b')"
+    ],
+    [
+     "q",
+     "SELECT id, name FROM t ORDER BY id",
+     true,
+     [
+      {
+       "columns": [
+        "id",
+        "name"
+       ],
+       "rows": [
+        [
+         1,
+         "a"
+        ],
+        [
+         2,
+         "b"
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ],
+   [
+    [
+     "x",
+     "CREATE TABLE t (id INTEGER, qty INTEGER DEFAULT 1)"
+    ],
+    [
+     "x",
+     "INSERT INTO t VALUES (1, NULL)"
+    ],
+    [
+     "x",
+     "INSERT INTO t (id, qty) VALUES (2, NULL)"
+    ],
+    [
+     "x",
+     "INSERT INTO t (id) VALUES (3)"
+    ],
+    [
+     "q",
+     "SELECT id, qty FROM t ORDER BY id",
+     true,
+     [
+      {
+       "columns": [
+        "id",
+        "qty"
+       ],
+       "rows": [
+        [
+         1,
+         null
+        ],
+        [
+         2,
+         null
+        ],
+        [
+         3,
+         1
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ],
+   [
+    [
+     "x",
+     "CREATE TABLE t (id INTEGER, qty INTEGER NOT NULL DEFAULT 1)"
+    ],
+    [
+     "x",
+     "INSERT INTO t (id) VALUES (1)"
+    ],
+    [
+     "f",
+     "INSERT INTO t (id, qty) VALUES (2, NULL)"
+    ],
+    [
+     "q",
+     "SELECT id, qty FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "id",
+        "qty"
+       ],
+       "rows": [
+        [
+         1,
+         1
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "default-in-a-multi-row-insert-and-insert-select+several-constraints-on-one-table+updating-a-row-to-its-own-values-is-fine+constraints-in-any-case-and-order",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (id INTEGER, state TEXT DEFAULT 'new')"
+    ],
+    [
+     "x",
+     "INSERT INTO t (id) VALUES (1), (2)"
+    ],
+    [
+     "x",
+     "INSERT INTO t (id) SELECT id + 10 FROM t"
+    ],
+    [
+     "x",
+     "INSERT INTO t VALUES (99, 'old')"
+    ],
+    [
+     "q",
+     "SELECT id, state FROM t ORDER BY id",
+     true,
+     [
+      {
+       "columns": [
+        "id",
+        "state"
+       ],
+       "rows": [
+        [
+         1,
+         "new"
+        ],
+        [
+         2,
+         "new"
+        ],
+        [
+         11,
+         "new"
+        ],
+        [
+         12,
+         "new"
+        ],
+        [
+         99,
+         "old"
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ],
+   [
+    [
+     "x",
+     "CREATE TABLE t (id INTEGER PRIMARY KEY, code TEXT NOT NULL UNIQUE, label TEXT UNIQUE, n INTEGER NOT NULL DEFAULT 0)"
+    ],
+    [
+     "x",
+     "INSERT INTO t (id, code) VALUES (1, 'a')"
+    ],
+    [
+     "f",
+     "INSERT INTO t (id, code, label) VALUES (2, 'a', 'x')"
+    ],
+    [
+     "f",
+     "INSERT INTO t (id, label) VALUES (2, 'x')"
+    ],
+    [
+     "x",
+     "INSERT INTO t (id, code, label) VALUES (2, 'b', 'x')"
+    ],
+    [
+     "f",
+     "INSERT INTO t (id, code, label) VALUES (3, 'c', 'x')"
+    ],
+    [
+     "q",
+     "SELECT id, code, label, n FROM t ORDER BY id",
+     true,
+     [
+      {
+       "columns": [
+        "id",
+        "code",
+        "label",
+        "n"
+       ],
+       "rows": [
+        [
+         1,
+         "a",
+         null,
+         0
+        ],
+        [
+         2,
+         "b",
+         "x",
+         0
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ],
+   [
+    [
+     "x",
+     "CREATE TABLE t (id INTEGER PRIMARY KEY, email TEXT UNIQUE NOT NULL); INSERT INTO t VALUES (1, 'a@x'), (2, 'b@x')"
+    ],
+    [
+     "x",
+     "UPDATE t SET id = id, email = email"
+    ],
+    [
+     "x",
+     "UPDATE t SET email = 'a@x' WHERE id = 1"
+    ],
+    [
+     "q",
+     "SELECT id, email FROM t ORDER BY id",
+     true,
+     [
+      {
+       "columns": [
+        "id",
+        "email"
+       ],
+       "rows": [
+        [
+         1,
+         "a@x"
+        ],
+        [
+         2,
+         "b@x"
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ],
+   [
+    [
+     "x",
+     "create table t (id integer primary key, a text unique not null, b text default 'x' not null)"
+    ],
+    [
+     "x",
+     "INSERT INTO t (id, a) VALUES (1, 'p')"
+    ],
+    [
+     "f",
+     "INSERT INTO t (id, a) VALUES (2, 'p')"
+    ],
+    [
+     "f",
+     "INSERT INTO t (id, a, b) VALUES (2, 'q', NULL)"
+    ],
+    [
+     "q",
+     "SELECT id, a, b FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "id",
+        "a",
+        "b"
+       ],
+       "rows": [
+        [
+         1,
+         "p",
+         "x"
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "update-to-null-in-a-not-null-column-is-an-error",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (id INTEGER, name TEXT NOT NULL); INSERT INTO t VALUES (1, 'a'), (2, 'b')"
+    ],
+    [
+     "f",
+     "UPDATE t SET name = NULL WHERE id = 2"
+    ],
+    [
+     "f",
+     "UPDATE t SET name = NULL"
+    ],
+    [
+     "q",
+     "SELECT id, name FROM t ORDER BY id",
+     true,
+     [
+      {
+       "columns": [
+        "id",
+        "name"
+       ],
+       "rows": [
+        [
+         1,
+         "a"
+        ],
+        [
+         2,
+         "b"
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "unique-allows-several-nulls",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (id INTEGER, email TEXT UNIQUE)"
+    ],
+    [
+     "x",
+     "INSERT INTO t VALUES (1, NULL), (2, NULL), (3, 'a@x')"
+    ],
+    [
+     "x",
+     "INSERT INTO t (id) VALUES (4)"
+    ],
+    [
+     "q",
+     "SELECT COUNT(*) AS c, COUNT(email) AS e FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "c",
+        "e"
+       ],
+       "rows": [
+        [
+         4,
+         1
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "update-into-a-duplicate-is-an-error",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (id INTEGER PRIMARY KEY, email TEXT UNIQUE); INSERT INTO t VALUES (1, 'a@x'), (2, 'b@x')"
+    ],
+    [
+     "f",
+     "UPDATE t SET email = 'a@x' WHERE id = 2"
+    ],
+    [
+     "f",
+     "UPDATE t SET id = 1 WHERE id = 2"
+    ],
+    [
+     "x",
+     "UPDATE t SET email = 'a@x' WHERE id = 1"
+    ],
+    [
+     "x",
+     "UPDATE t SET email = 'c@x', id = 3 WHERE id = 2"
+    ],
+    [
+     "q",
+     "SELECT id, email FROM t ORDER BY id",
+     true,
+     [
+      {
+       "columns": [
+        "id",
+        "email"
+       ],
+       "rows": [
+        [
+         1,
+         "a@x"
+        ],
+        [
+         3,
+         "c@x"
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "failed-multi-row-insert-inserts-nothing",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (id INTEGER PRIMARY KEY, name TEXT NOT NULL); INSERT INTO t VALUES (1, 'a')"
+    ],
+    [
+     "f",
+     "INSERT INTO t VALUES (2, 'b'), (3, 'c'), (1, 'dup')"
+    ],
+    [
+     "f",
+     "INSERT INTO t VALUES (4, 'd'), (5, NULL)"
+    ],
+    [
+     "f",
+     "INSERT INTO t VALUES (6, 'f'), (6, 'g')"
+    ],
+    [
+     "q",
+     "SELECT id, name FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "id",
+        "name"
+       ],
+       "rows": [
+        [
+         1,
+         "a"
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "failed-update-changes-nothing",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (id INTEGER PRIMARY KEY, n INTEGER UNIQUE); INSERT INTO t VALUES (1, 10), (2, 20), (3, 30)"
+    ],
+    [
+     "f",
+     "UPDATE t SET n = 30 WHERE id < 3"
+    ],
+    [
+     "f",
+     "UPDATE t SET n = 5"
+    ],
+    [
+     "q",
+     "SELECT id, n FROM t ORDER BY id",
+     true,
+     [
+      {
+       "columns": [
+        "id",
+        "n"
+       ],
+       "rows": [
+        [
+         1,
+         10
+        ],
+        [
+         2,
+         20
+        ],
+        [
+         3,
+         30
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "failed-insert-select-inserts-nothing",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE src (n INTEGER); INSERT INTO src VALUES (1), (2), (2), (3)"
+    ],
+    [
+     "x",
+     "CREATE TABLE dst (n INTEGER UNIQUE); INSERT INTO dst VALUES (9)"
+    ],
+    [
+     "f",
+     "INSERT INTO dst SELECT n FROM src"
+    ],
+    [
+     "q",
+     "SELECT n FROM dst",
+     false,
+     [
+      {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         9
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "x",
+     "INSERT INTO dst SELECT DISTINCT n FROM src"
+    ],
+    [
+     "q",
+     "SELECT COUNT(*) AS c FROM dst",
+     false,
+     [
+      {
+       "columns": [
+        "c"
+       ],
+       "rows": [
+        [
+         4
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "default-values-of-each-type",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (id INTEGER, a INTEGER DEFAULT -1, b REAL DEFAULT 0.5, c TEXT DEFAULT 'it''s', d TEXT DEFAULT '', e INTEGER DEFAULT NULL, f INTEGER)"
+    ],
+    [
+     "x",
+     "INSERT INTO t (id) VALUES (1)"
+    ],
+    [
+     "q",
+     "SELECT id, a, b, c, d, e, f FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "id",
+        "a",
+        "b",
+        "c",
+        "d",
+        "e",
+        "f"
+       ],
+       "rows": [
+        [
+         1,
+         -1,
+         0.5,
+         "it's",
+         "",
+         null,
+         null
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "table-level-primary-key-on-two-columns",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (a INTEGER, b INTEGER, v TEXT, PRIMARY KEY (a, b))"
+    ],
+    [
+     "x",
+     "INSERT INTO t VALUES (1, 1, 'x'), (1, 2, 'y'), (2, 1, 'z')"
+    ],
+    [
+     "f",
+     "INSERT INTO t VALUES (1, 2, 'dup')"
+    ],
+    [
+     "q",
+     "SELECT COUNT(*) AS c FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "c"
+       ],
+       "rows": [
+        [
+         3
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "table-level-unique-on-two-columns",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (a INTEGER, b TEXT, UNIQUE (a, b))"
+    ],
+    [
+     "x",
+     "INSERT INTO t VALUES (1, 'x'), (1, 'y'), (2, 'x'), (1, NULL), (1, NULL)"
+    ],
+    [
+     "f",
+     "INSERT INTO t VALUES (2, 'x')"
+    ],
+    [
+     "f",
+     "UPDATE t SET b = 'x' WHERE b = 'y'"
+    ],
+    [
+     "q",
+     "SELECT COUNT(*) AS c FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "c"
+       ],
+       "rows": [
+        [
+         5
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "failed-update-on-not-null-changes-nothing",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (id INTEGER, name TEXT NOT NULL, n INTEGER); INSERT INTO t VALUES (1, 'a', 1), (2, 'b', 2), (3, 'c', 3)"
+    ],
+    [
+     "f",
+     "UPDATE t SET n = n + 10, name = CASE WHEN id = 3 THEN NULL ELSE name END"
+    ],
+    [
+     "q",
+     "SELECT id, name, n FROM t ORDER BY id",
+     true,
+     [
+      {
+       "columns": [
+        "id",
+        "name",
+        "n"
+       ],
+       "rows": [
+        [
+         1,
+         "a",
+         1
+        ],
+        [
+         2,
+         "b",
+         2
+        ],
+        [
+         3,
+         "c",
+         3
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "unique-is-checked-on-update-of-several-rows",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (id INTEGER PRIMARY KEY, code TEXT UNIQUE); INSERT INTO t VALUES (1, 'a'), (2, 'b'), (3, 'c')"
+    ],
+    [
+     "f",
+     "UPDATE t SET code = 'same'"
+    ],
+    [
+     "x",
+     "UPDATE t SET code = code || id"
+    ],
+    [
+     "q",
+     "SELECT code FROM t ORDER BY id",
+     true,
+     [
+      {
+       "columns": [
+        "code"
+       ],
+       "rows": [
+        [
+         "a1"
+        ],
+        [
+         "b2"
+        ],
+        [
+         "c3"
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "integer-primary-key-is-assigned-when-omitted",
+  "tier": 3,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (id INTEGER PRIMARY KEY, name TEXT)"
+    ],
+    [
+     "x",
+     "INSERT INTO t (name) VALUES ('a'), ('b')"
+    ],
+    [
+     "x",
+     "INSERT INTO t (name) VALUES ('c')"
+    ],
+    [
+     "q",
+     "SELECT id, name FROM t ORDER BY id",
+     true,
+     [
+      {
+       "columns": [
+        "id",
+        "name"
+       ],
+       "rows": [
+        [
+         1,
+         "a"
+        ],
+        [
+         2,
+         "b"
+        ],
+        [
+         3,
+         "c"
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "integer-primary-key-is-assigned-for-null",
+  "tier": 3,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (id INTEGER PRIMARY KEY, name TEXT)"
+    ],
+    [
+     "x",
+     "INSERT INTO t VALUES (NULL, 'a'), (NULL, 'b')"
+    ],
+    [
+     "q",
+     "SELECT id, name FROM t ORDER BY id",
+     true,
+     [
+      {
+       "columns": [
+        "id",
+        "name"
+       ],
+       "rows": [
+        [
+         1,
+         "a"
+        ],
+        [
+         2,
+         "b"
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "assigned-key-continues-after-the-largest",
+  "tier": 3,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (id INTEGER PRIMARY KEY, name TEXT)"
+    ],
+    [
+     "x",
+     "INSERT INTO t VALUES (10, 'a'), (3, 'b')"
+    ],
+    [
+     "x",
+     "INSERT INTO t (name) VALUES ('c')"
+    ],
+    [
+     "x",
+     "INSERT INTO t VALUES (NULL, 'd'), (50, 'e'), (NULL, 'f')"
+    ],
+    [
+     "q",
+     "SELECT id, name FROM t ORDER BY id",
+     true,
+     [
+      {
+       "columns": [
+        "id",
+        "name"
+       ],
+       "rows": [
+        [
+         3,
+         "b"
+        ],
+        [
+         10,
+         "a"
+        ],
+        [
+         11,
+         "c"
+        ],
+        [
+         12,
+         "d"
+        ],
+        [
+         50,
+         "e"
+        ],
+        [
+         51,
+         "f"
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "assigned-key-with-insert-select",
+  "tier": 3,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE src (name TEXT); INSERT INTO src VALUES ('a'), ('b'), ('c')"
+    ],
+    [
+     "x",
+     "CREATE TABLE t (id INTEGER PRIMARY KEY, name TEXT)"
+    ],
+    [
+     "x",
+     "INSERT INTO t (name) SELECT name FROM src ORDER BY name"
+    ],
+    [
+     "q",
+     "SELECT id, name FROM t ORDER BY id",
+     true,
+     [
+      {
+       "columns": [
+        "id",
+        "name"
+       ],
+       "rows": [
+        [
+         1,
+         "a"
+        ],
+        [
+         2,
+         "b"
+        ],
+        [
+         3,
+         "c"
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "unique-compares-after-the-column-type",
+  "tier": 3,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (n INTEGER UNIQUE)"
+    ],
+    [
+     "x",
+     "INSERT INTO t VALUES (1)"
+    ],
+    [
+     "f",
+     "INSERT INTO t VALUES ('1')"
+    ],
+    [
+     "f",
+     "INSERT INTO t VALUES (1.0)"
+    ],
+    [
+     "q",
+     "SELECT COUNT(*) AS c FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "c"
+       ],
+       "rows": [
+        [
+         1
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ }
+]

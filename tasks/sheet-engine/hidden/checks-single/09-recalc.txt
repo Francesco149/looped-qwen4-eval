@@ -1,0 +1,286 @@
+# Recalculation: order, sharing, long chains, circular references.
+
+== 1 dependent-updates
+set A1 1
+set B1 =A1*2
+val B1 2
+set A1 5
+val B1 10
+
+== 1 formula-before-its-input
+set B1 =A1+1
+val B1 1
+set A1 41
+val B1 42
+
+== 1 text-dependents-update
+set A1 Ada
+set B1 ="Hello, "&A1
+set C1 =LEN(B1)
+val C1 10
+set A1 Grace
+val B1 "Hello, Grace"
+val C1 12
+
+== 2 entered-in-reverse-order
+set D1 =C1*2
+set C1 =B1+1
+set B1 =A1+1
+set A1 1
+vals A1:D1 [1, 2, 3, 6]
+
+== 1 diamond
+set A1 2
+set B1 =A1+1
+set C1 =A1*2
+set D1 =B1+C1
+val D1 7
+set A1 10
+val D1 31
+
+== 2 change-arrives-by-two-paths
+set A1 1
+set B1 =A1+1
+set C1 =B1+1
+set D1 =A1+C1
+val D1 4
+set A1 10
+val D1 22
+val C1 12
+
+== 2 range-formula-sees-new-and-cleared-cells
+set B1 =SUM(A1:A5)
+set B2 =COUNTA(A1:A5)
+val B1 0
+set A3 7
+val B1 7
+set A5 3
+val B1 10
+val B2 2
+set A3
+val B1 3
+val B2 1
+
+== 2 lookup-follows-table-edits
+set A1 a
+set B1 1
+set A2 b
+set B2 2
+set C1 =VLOOKUP("b",A1:B2,2,FALSE)
+val C1 2
+set B2 20
+val C1 20
+set A2 z
+val C1 "#N/A"
+set A1 b
+val C1 1
+
+== 2 criteria-follow-data-edits
+set A1 5
+set A2 15
+set A3 25
+set C1 10
+set B1 =COUNTIF(A1:A3,">"&C1)
+set B2 =SUMIF(A1:A3,">"&C1)
+val B1 2
+set C1 20
+val B1 1
+set A1 50
+val B1 2
+val B2 75
+
+== 1 one-input-many-dependents
+set A1 2
+for r 1 100
+set B{r} =$A$1*{r}
+end
+val B100 200
+set A1 3
+val B1 3
+val B50 150
+val B100 300
+
+== 2 dependent-of-a-cleared-cell
+set A1 5
+set B1 =A1+1
+set C1 =A1&"!"
+set A1
+val B1 1
+val C1 "!"
+
+== 3 fibonacci-column
+set A1 1
+set A2 1
+for r 3 70
+set A{r} =A{r-1}+A{r-2}
+end
+val A70 190392490709135
+set A1 2
+val A70 263115950957276
+
+== 3 fibonacci-column-entered-backwards
+for r 70 3
+set A{r} =A{r-1}+A{r-2}
+end
+set A2 1
+set A1 1
+val A70 190392490709135
+val A40 102334155
+
+== 2 chain-of-5000
+budget 8
+set A1 1
+for r 2 5000
+set A{r} =A{r-1}+1
+end
+val A5000 5000
+set A1 10
+val A5000 5009
+val A2500 2509
+
+== 3 chain-of-5000-entered-backwards
+budget 8
+for r 5000 2
+set A{r} =A{r-1}+1
+end
+set A1 1
+val A5000 5000
+set A1 3
+val A5000 5002
+
+== 2 running-balance-of-2000-rows
+budget 8
+set A1 100
+for r 2 2000
+set B{r} {r}
+set A{r} =A{r-1}+B{r}
+end
+val A2000 2001099
+set B2 1002
+val A2000 2002099
+
+== 2 self-reference
+set A1 =A1+1
+val A1 "#CIRC!"
+
+== 2 two-cell-cycle
+set A1 =B1+1
+set B1 =A1+1
+val A1 "#CIRC!"
+val B1 "#CIRC!"
+
+== 2 three-cell-cycle-and-bystanders
+set A1 =C1+1
+set B1 =A1+1
+set C1 =B1+1
+set D1 =A1*2
+set E1 5
+set F1 =E1+1
+val A1 "#CIRC!"
+val C1 "#CIRC!"
+err D1
+val F1 6
+
+== 3 cycle-through-a-range
+set A1 1
+set A2 2
+set A3 =SUM(A1:A5)
+val A3 "#CIRC!"
+
+== 2 cycle-broken-values-return
+set A1 =B1+1
+set B1 =A1+1
+set C1 =A1*10
+val A1 "#CIRC!"
+set B1 5
+val A1 6
+val B1 5
+val C1 60
+
+== 2 cycle-broken-by-emptying-a-cell
+set A1 =B1+1
+set B1 =A1+1
+set B1
+val A1 1
+val B1 null
+
+== 3 ring-of-200-cells
+for r 1 199
+set A{r} =A{r+1}+1
+end
+set A200 =A1+1
+val A1 "#CIRC!"
+val A100 "#CIRC!"
+val A200 "#CIRC!"
+set A200 0
+val A1 199
+val A100 100
+
+== 3 shared-input-is-not-a-cycle
+set A1 5
+set B1 =A1
+set C1 =A1
+set D1 =B1+C1+A1+B1
+set E1 =D1+D1
+val D1 20
+val E1 40
+
+== 3 a-replaced-formula-leaves-no-trace
+set B1 =A1
+set B1 5
+set A1 =B1
+val A1 5
+val B1 5
+
+== 3 cycle-through-a-counting-range
+set A1 1
+set A2 =COUNTA(A1:A3)
+set B1 1
+set B2 =COUNT(B1:B3)
+set C1 1
+set C2 =COUNTIF(C1:C3,">0")
+set D1 =MAX(D1:D3)
+set E1 =COUNT(F1:F3)
+set F2 =E1+1
+val A2 "#CIRC!"
+val B2 "#CIRC!"
+val C2 "#CIRC!"
+val D1 "#CIRC!"
+val E1 "#CIRC!"
+val F2 "#CIRC!"
+set F2 5
+val E1 1
+
+== 3 twenty-thousand-cells-typed-one-by-one
+budget 10
+for r 1 10000
+set A{r} {r}
+set B{r} =A{r}*2
+end
+set C1 =SUM(B1:B10000)
+val C1 100010000
+set A1 0
+val C1 100009998
+val B10000 20000
+
+== 3 running-balance-of-10000-rows
+budget 10
+set A1 100
+for r 2 10000
+set B{r} 1
+set A{r} =A{r-1}+B{r}
+end
+val A10000 10099
+set B2 1001
+val A10000 11099
+val A5000 6099
+
+== 3 cycle-through-a-lookup-table
+set A1 k
+set B1 =VLOOKUP("k",A1:B2,2,FALSE)
+set D1 1
+set D2 =SUMIF(D1:D3,">0")
+val B1 "#CIRC!"
+val D2 "#CIRC!"
+set B1 7
+val B1 7

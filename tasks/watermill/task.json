@@ -1,0 +1,7 @@
+{
+  "name": "watermill",
+  "title": "3D cutaway watermill diorama (three.js): modeling detail, materials, lighting, coherent mechanism",
+  "tier": "build",
+  "timeout_s": 5400,
+  "summary": "One short open-ended visual prompt on a subject no common benchmark uses. What separates models is what nobody wrote down: the parts a real mill has, a drive chain that turns together, density of small details, night lighting, the close-ups it chooses."
+}

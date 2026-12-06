@@ -1,0 +1,143 @@
+# NULL: three-valued logic, comparisons, IS NULL, COALESCE / IFNULL / NULLIF.
+
+== p is-null-and-is-not-null
+x CREATE TABLE t (id INTEGER, v INTEGER); INSERT INTO t VALUES (1, 10), (2, NULL), (3, 30)
+q SELECT id FROM t WHERE v IS NULL
+q SELECT id FROM t WHERE v IS NOT NULL
+
+== p coalesce-and-ifnull
+x CREATE TABLE t (id INTEGER, v INTEGER); INSERT INTO t VALUES (1, 10), (2, NULL)
+q SELECT id, COALESCE(v, 0) AS a, IFNULL(v, -1) AS b FROM t
+
+== p nulls-come-back-as-null
+x CREATE TABLE t (a INTEGER, b TEXT, c REAL); INSERT INTO t VALUES (NULL, NULL, NULL), (1, 'x', 1.5)
+q SELECT a, b, c FROM t
+
+== c equals-null-matches-nothing
+x CREATE TABLE t (id INTEGER, v INTEGER); INSERT INTO t VALUES (1, 10), (2, NULL), (3, 30)
+q SELECT id FROM t WHERE v = NULL
+q SELECT id FROM t WHERE v <> NULL
+q SELECT id FROM t WHERE NULL
+
+== c not-equal-skips-null-rows
+x CREATE TABLE t (id INTEGER, v INTEGER); INSERT INTO t VALUES (1, 10), (2, NULL), (3, 30)
+q SELECT id FROM t WHERE v <> 10
+q SELECT id FROM t WHERE v > 5
+q SELECT id FROM t WHERE NOT (v = 10)
+
+== c comparison-with-null-is-null
+q SELECT 1 = NULL AS a, NULL = NULL AS b, NULL <> 1 AS c, NULL < 5 AS d, NULL IS NULL AS e, 5 IS NOT NULL AS f
+
+== c arithmetic-with-null-is-null
+q SELECT 1 + NULL AS a, NULL * 0 AS b, -NULL AS c, NULL / 2 AS d, 5 - NULL AS e
+
+== c null-and-false-is-false
+q SELECT NULL AND 0 AS a, 0 AND NULL AS b, NULL AND 1 AS c, 1 AND NULL AS d, NULL AND NULL AS e
+
+== c null-or-true-is-true
+q SELECT NULL OR 1 AS a, 1 OR NULL AS b, NULL OR 0 AS c, 0 OR NULL AS d, NULL OR NULL AS e
+
+== c not-null-is-null
+q SELECT NOT NULL AS a, NOT 1 AS b, NOT 0 AS c
+x CREATE TABLE t (id INTEGER, v INTEGER); INSERT INTO t VALUES (1, NULL), (2, 0), (3, 1)
+q SELECT id FROM t WHERE NOT v
+
+== c where-with-null-in-and-or
+x CREATE TABLE t (id INTEGER, a INTEGER, b INTEGER); INSERT INTO t VALUES (1, NULL, 1), (2, NULL, 0), (3, 1, NULL), (4, 0, NULL), (5, NULL, NULL)
+q SELECT id FROM t WHERE a = 1 OR b = 1
+q SELECT id FROM t WHERE a = 0 AND b IS NULL
+q SELECT id FROM t WHERE NOT (a = 1 AND b = 1)
+q SELECT id FROM t WHERE NOT (a = 1 OR b = 1)
+
+== c coalesce-takes-the-first-non-null
+q SELECT COALESCE(NULL, NULL, 3, 4) AS a, COALESCE(NULL, NULL) AS b, COALESCE('x', NULL) AS c, COALESCE(NULL, 0, 1) AS d
+
+== c coalesce-keeps-zero-and-empty-text
+q SELECT COALESCE(0, 5) AS a, COALESCE('', 'x') AS b, IFNULL(0, 9) AS c, IFNULL('', 'y') AS d
+
+== c nullif
+q SELECT NULLIF(5, 5) AS a, NULLIF(5, 6) AS b, NULLIF('a', 'a') AS c, NULLIF('a', 'b') AS d, NULLIF(NULL, 1) AS e, NULLIF(1, NULL) AS f
+
+== c nullif-guards-a-division
+x CREATE TABLE t (total INTEGER, n INTEGER); INSERT INTO t VALUES (10, 2), (5, 0)
+q SELECT total / NULLIF(n, 0) AS per FROM t
+q SELECT COALESCE(total / NULLIF(n, 0), -1) AS per FROM t
+
+== c functions-of-null-are-null
+q SELECT ABS(NULL) AS a, UPPER(NULL) AS b, LENGTH(NULL) AS c, SUBSTR(NULL, 1, 2) AS d, TRIM(NULL) AS e, REPLACE(NULL, 'a', 'b') AS f
+
+== c in-list-with-null
+q SELECT 1 IN (1, NULL) AS a, 2 IN (1, NULL) AS b, NULL IN (1, 2) AS c, 2 NOT IN (1, NULL) AS d, 1 NOT IN (1, NULL) AS e
+
+== c not-in-list-with-null-filters-everything-unknown
+x CREATE TABLE t (id INTEGER, v INTEGER); INSERT INTO t VALUES (1, 1), (2, 2), (3, NULL)
+q SELECT id FROM t WHERE v NOT IN (1, NULL)
+q SELECT id FROM t WHERE v IN (2, NULL)
+q SELECT id FROM t WHERE v NOT IN (1)
+
+== c between-with-null
+x CREATE TABLE t (id INTEGER, v INTEGER); INSERT INTO t VALUES (1, 5), (2, NULL), (3, 50)
+q SELECT id FROM t WHERE v BETWEEN 1 AND 10
+q SELECT id FROM t WHERE v NOT BETWEEN 1 AND 10
+q SELECT 5 BETWEEN NULL AND 10 AS a, 5 BETWEEN 6 AND NULL AS b, NULL BETWEEN 1 AND 2 AS c
+
+== c like-with-null
+x CREATE TABLE t (id INTEGER, s TEXT); INSERT INTO t VALUES (1, 'abc'), (2, NULL)
+q SELECT id FROM t WHERE s LIKE '%'
+q SELECT id FROM t WHERE s NOT LIKE 'x%'
+q SELECT NULL LIKE 'a' AS a, 'a' LIKE NULL AS b
+
+== c null-keys-do-not-join
+x CREATE TABLE a (k INTEGER, x TEXT); INSERT INTO a VALUES (1, 'a1'), (NULL, 'an')
+x CREATE TABLE b (k INTEGER, y TEXT); INSERT INTO b VALUES (1, 'b1'), (NULL, 'bn')
+q SELECT a.x, b.y FROM a JOIN b ON a.k = b.k
+q SELECT a.x, b.y FROM a LEFT JOIN b ON a.k = b.k
+
+== c case-when-null-condition
+q SELECT CASE WHEN NULL THEN 'yes' ELSE 'no' END AS a, CASE WHEN NULL = NULL THEN 'same' ELSE 'unknown' END AS b, CASE WHEN NOT NULL THEN 1 ELSE 2 END AS c
+
+== c update-and-delete-skip-null-comparisons
+x CREATE TABLE t (id INTEGER, v INTEGER); INSERT INTO t VALUES (1, 1), (2, NULL), (3, 3)
+x UPDATE t SET v = 100 WHERE v <> 1
+x DELETE FROM t WHERE v = NULL
+qo SELECT id, v FROM t ORDER BY id
+
+== c set-a-column-to-null
+x CREATE TABLE t (id INTEGER, v TEXT); INSERT INTO t VALUES (1, 'a'), (2, 'b')
+x UPDATE t SET v = NULL WHERE id = 1
+q SELECT id FROM t WHERE v IS NULL
+q SELECT COUNT(v) AS c FROM t
+
+== c null-does-not-match-null-in-a-self-join
+x CREATE TABLE t (id INTEGER, boss INTEGER); INSERT INTO t VALUES (1, NULL), (2, 1), (3, 1), (4, NULL)
+q SELECT COUNT(*) AS c FROM t x JOIN t y ON x.boss = y.boss AND x.id < y.id
+
+== c left-join-then-a-filter-on-the-right-side-drops-the-unmatched
+x CREATE TABLE c (id INTEGER, name TEXT); INSERT INTO c VALUES (1, 'Ada'), (2, 'Ben'), (3, 'Cy')
+x CREATE TABLE o (cid INTEGER, state TEXT); INSERT INTO o VALUES (1, 'paid'), (2, 'open')
+q SELECT c.name FROM c LEFT JOIN o ON o.cid = c.id WHERE o.state <> 'paid'
+q SELECT c.name FROM c LEFT JOIN o ON o.cid = c.id WHERE o.state <> 'paid' OR o.state IS NULL
+
+== c avg-of-a-column-against-avg-of-its-coalesce
+x CREATE TABLE t (v INTEGER); INSERT INTO t VALUES (10), (NULL), (20), (NULL)
+q SELECT AVG(v) AS known, AVG(COALESCE(v, 0)) AS all_rows, SUM(v) AS s, COUNT(v) AS c FROM t
+
+== c null-in-text-functions-and-concatenation-in-where
+x CREATE TABLE p (id INTEGER, given TEXT, family TEXT); INSERT INTO p VALUES (1, 'Ada', 'Low'), (2, NULL, 'Hop'), (3, 'Cy', NULL)
+q SELECT id, given || ' ' || family AS fullname FROM p
+q SELECT id FROM p WHERE given || family LIKE '%o%'
+q SELECT id, COALESCE(given, '?') || ' ' || COALESCE(family, '?') AS fullname, LENGTH(given) AS l FROM p
+
+== c comparing-two-columns-when-one-is-null
+x CREATE TABLE t (id INTEGER, a INTEGER, b INTEGER); INSERT INTO t VALUES (1, 1, 1), (2, 1, 2), (3, NULL, 1), (4, NULL, NULL)
+q SELECT id FROM t WHERE a = b
+q SELECT id FROM t WHERE a <> b
+q SELECT id FROM t WHERE a = b OR (a IS NULL AND b IS NULL)
+q SELECT id, a = b AS same FROM t
+
+== c max-of-nothing-in-a-comparison-finds-nothing
+x CREATE TABLE t (n INTEGER); INSERT INTO t VALUES (1), (2)
+x CREATE TABLE e (v INTEGER)
+q SELECT n FROM t WHERE n > (SELECT MAX(v) FROM e)
+q SELECT n FROM t WHERE n <= (SELECT MAX(v) FROM e)
+q SELECT n FROM t WHERE n > COALESCE((SELECT MAX(v) FROM e), 0)

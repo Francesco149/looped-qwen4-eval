@@ -1,0 +1,316 @@
+# CSV export and import, save and load.
+
+== 1 export-values+export-computed-values-not-formulas+export-keeps-gaps
+set A1 name
+set B1 qty
+set A2 bolt
+set B2 4
+csv [["name", "qty"], ["bolt", "4"]]
+new p2
+set A1 2
+set B1 3
+set C1 =A1*B1
+set A2 =SUM(A1:C1)
+set B2 ="a"&"b"
+csv [["2", "3", "6"], ["11", "ab"]]
+new p3
+set A1 a
+set C1 c
+set A3 x
+csv [["a", "", "c"], [], ["x"]]
+
+== 1 export-starts-at-a1+export-errors+export-an-empty-sheet
+set C3 v
+csv [[], [], ["", "", "v"]]
+new p2
+set A1 =1/0
+set B1 ok
+set A2 =FOO()
+csv [["#DIV/0!", "ok"], ["#NAME?"]]
+new p3
+csv []
+
+== 1 import-formulas+import-without-a-final-line-break+import-rows-of-different-lengths
+import "1,2,=A1+B1\n"
+val C1 3
+inp C1 =A1+B1
+set A1 10
+val C1 12
+new p2
+import "a,b\nc,d"
+vals A1:B3 ["a", "b", "c", "d", null, null]
+new p3
+import "a\nb,c,d\ne,f\n"
+vals A1:C3 ["a", null, null, "b", "c", "d", "e", "f", null]
+
+== 1 import-blank-line-in-the-middle+import-replaces-what-was-there+import-then-work-with-it
+import "a\n\nb\n"
+vals A1:A4 ["a", null, "b", null]
+new p2
+set A1 old
+set D9 old
+set B2 =A1&"!"
+import "new\n"
+val A1 "new"
+val D9 null
+val B2 null
+new p3
+import "item,price,qty\nbolt,0.5,10\nnut,0.25,20\n"
+set D2 =B2*C2
+set D3 =B3*C3
+set D4 =SUM(D2:D3)
+val D4 10
+set C3 40
+val D4 15
+
+== 1 save-gives-a-string+save-and-load-values+loaded-formulas-are-live
+set A1 1
+savetype
+new p2
+set A1 5
+set A2 text
+set A3 TRUE
+set A4 =A1*2
+reload t
+vals A1:A4 [5, "text", true, 10]
+new p3
+set A1 5
+set A4 =A1*2
+set B1 =SUM(A1:A4)
+reload t
+inp A4 =A1*2
+set A1 7
+val A4 14
+val B1 21
+
+== 1 load-keeps-awkward-text+load-keeps-far-cells+load-an-empty-sheet
+setj A1 "line1\nline2"
+set A2 say "hi", ok
+set A3 a;b|c\d
+set A4 null
+set A5 {"x":1}
+reload t
+val A1 "line1\nline2"
+val A2 "say \"hi\", ok"
+val A3 "a;b|c\\d"
+val A4 "null"
+val A5 "{\"x\":1}"
+new p2
+set ZZ10000 corner
+set AA1 27
+set A1 =AA1+1
+reload t
+val ZZ10000 "corner"
+val AA1 27
+val A1 28
+new p3
+reload t
+val A1 null
+set A1 1
+set B1 =A1+1
+val B1 2
+
+== 1 loaded-sheet-is-a-separate-sheet+load-after-structural-edits-and-paste+load-a-sheet-with-a-cycle
+set A1 1
+reload t
+set A1 2
+set B1 new
+use s
+val A1 1
+val B1 null
+set A1 3
+use t
+val A1 2
+new p2
+set A1 1
+set A2 2
+set B1 =SUM(A1:A2)
+do insertRows 2
+set A2 10
+do copy B1
+do paste C1
+reload t
+val B1 13
+inp B1 =SUM(A1:A3)
+inp C1 =SUM(B1:B3)
+val C1 13
+set A3 5
+val B1 16
+new p3
+set A1 =B1
+set B1 =A1
+set C1 5
+reload t
+val A1 "#CIRC!"
+val C1 5
+set B1 2
+val A1 2
+
+== 1 save-and-load-twice+load-keeps-errors-as-formulas+two-sheets-do-not-share-cells+save-after-undo-keeps-what-is-on-the-sheet
+set A1 1
+set A2 =A1+1
+reload t
+set A3 =A2+1
+reload u
+vals A1:A3 [1, 2, 3]
+inp A3 =A2+1
+new p2
+set A1 =1/B1
+set A2 =IFERROR(A1,"e")
+reload t
+val A1 "#DIV/0!"
+val A2 "e"
+set B1 2
+val A1 0.5
+new p3
+set A1 one
+new t
+val A1 null
+set A1 two
+set B1 =A1&"!"
+use p3
+val A1 "one"
+val B1 null
+new p4
+set A1 1
+set A1 2
+set B1 =A1+1
+do undo
+do undo
+reload t
+val A1 1
+val B1 null
+
+== 2 export-quotes-commas-and-quotes
+set A1 Smith, John
+set B1 say "hi"
+set C1 plain
+csv [["Smith, John", "say \"hi\"", "plain"]]
+
+== 2 export-quotes-a-line-break
+setj A1 "line1\nline2"
+set B1 x
+set A2 y
+csv [["line1\nline2", "x"], ["y"]]
+
+== 3 export-numbers
+set A1 1.5
+set A2 -3
+set A3 1000000
+set A4 =1/4
+set A5 =10/2
+set A6 50%
+csv [["1.5"], ["-3"], ["1000000"], ["0.25"], ["5"], ["0.5"]]
+
+== 3 import-types-as-typed
+import "x,10,2.5,TRUE,-3,50%\n"
+vals A1:F1 ["x", 10, 2.5, true, -3, 0.5]
+
+== 2 import-quoted-comma
+import "\"Smith, John\",42\nx,y\n"
+vals A1:B2 ["Smith, John", 42, "x", "y"]
+val C1 null
+
+== 2 import-doubled-quotes
+import "\"say \"\"hi\"\"\",x\n"
+val A1 "say \"hi\""
+val B1 "x"
+
+== 2 import-line-break-inside-quotes
+import "\"line1\nline2\",x\ny,z\n"
+val A1 "line1\nline2"
+vals B1:B2 ["x", "z"]
+val A2 "y"
+val A3 null
+
+== 2 import-windows-line-endings
+import "a,b\r\nc,d\r\n"
+vals A1:B3 ["a", "b", "c", "d", null, null]
+
+== 2 import-empty-fields
+import "a,,c\n,,\nx,\"\",z\n"
+vals A1:C3 ["a", null, "c", null, null, null, "x", null, "z"]
+
+== 3 import-with-a-byte-order-mark
+import "﻿name,qty\nbolt,4\n"
+val A1 "name"
+val B2 4
+
+== 2 export-then-import-round-trip
+set A1 Smith, John
+set B1 say "hi"
+set A2 3
+set B2 =A2*2
+set C2 TRUE
+csvto t
+vals A1:B1 ["Smith, John", "say \"hi\""]
+vals A2:C2 [3, 6, true]
+inp B2 6
+
+== 2 round-trip-with-line-breaks-and-gaps
+setj A1 "two\nlines"
+set C1 after gap
+set A3 "quoted"
+set B3 a,b,c
+csvto t
+val A1 "two\nlines"
+val B1 null
+val C1 "after gap"
+val A2 null
+val A3 "\"quoted\""
+val B3 "a,b,c"
+
+== 3 load-keeps-forced-text
+set A1 '007
+set A2 '=x
+set A3 =LEN(A1)
+reload t
+val A1 "007"
+val A2 "=x"
+val A3 3
+inp A1 '007
+
+== 3 round-trip-5000-rows-through-csv
+budget 10
+for r 1 5000
+set A{r} item {r}
+set B{r} {r}
+set C{r} =B{r}*2
+end
+csvto t
+val A5000 "item 5000"
+val C5000 10000
+inp C5000 10000
+val B2500 2500
+set D1 =SUM(C1:C5000)
+val D1 25005000
+
+== 3 save-and-load-5000-rows
+budget 10
+for r 1 5000
+set A{r} item {r}
+set B{r} {r}
+set C{r} =B{r}*2
+end
+reload t
+val A5000 "item 5000"
+inp C5000 =B5000*2
+set B5000 1
+val C5000 2
+set D1 =SUM(C1:C5000)
+val D1 24995002
+
+== 2 import-5000-rows
+budget 10
+set Z9 old
+importfor r 1 5000 item {r},{r},=B{r}*2
+val A5000 "item 5000"
+val C5000 10000
+inp C5000 =B5000*2
+val Z9 null
+set B1 100
+val C1 200
+do undo
+do undo
+val A1 null
+val Z9 "old"

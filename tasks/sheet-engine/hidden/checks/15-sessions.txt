@@ -1,0 +1,466 @@
+# Longer mixed sessions: a few dozen edits, structural changes, pastes, sorts, undo and redo in a row,
+# then every cell that is left. Each step is one of the things the other groups check one at a time.
+
+== 1 mixed-session-3
+set D2 25
+set E3 pear
+set C5 30
+set F10 ="n="&SUM(F4:F5)
+set C12 18
+set B11 8
+set D12 x
+set B10 9
+set B10 7
+set C6 =SUM(F4:F6)*3
+set D8 =($F4+5)
+set D12 22
+set C7 =SUM(F1:F3)
+do copy D10:D12
+do paste D5
+do copy C2:D3
+do paste D7
+set A9 pear
+do insertRows 11 1
+set F6 18
+set E11 =IFERROR(F$12*2,5)
+do copy D4:E5
+do paste A11
+set A12 =COUNTIF(A10:C10,">1")
+set C8 Kiwi
+do insertCols A 1
+do deleteRows 7 1
+do insertRows 4 2
+do deleteCols E 1
+do undo
+do undo
+do copy A11:C12
+do paste B9
+set A1 =2+(E6+8)+(A3+4)
+do copy C4:E4
+do paste B8
+set C2 =COUNTIF(E12:E12,">5")
+val A1 14
+inp A1 =2+(E6+8)+(A3+4)
+val C2 1
+inp C2 =COUNTIF(E12,">5")
+val C9 0
+inp C9 =COUNTIF(C7:E7,">1")
+val D5 30
+val D6 54
+inp D6 =SUM(G4:G6)*3
+val D7 "Kiwi"
+val E2 25
+val F3 "pear"
+val G6 18
+val G9 "n=0"
+inp G9 ="n="&SUM(G4:G5)
+val B11 0
+inp B11 =COUNTIF(B9:D9,">1")
+val D12 18
+val E12 22
+val F10 0
+inp F10 =IFERROR(G$11*2,5)
+
+== 3 mixed-session-1
+set B10 34
+set C4 15
+set E10 x
+set E12 =COUNTIF($A$8:B10,">9")
+set C6 Kiwi
+set F7 -2
+set A9 x
+set E11 29
+set C2 =SUM(F10:F11)
+set E4 plum
+set E5 5
+set C9 =MAX($C$5:C5)
+set E6 x
+do redo
+do redo
+do redo
+do redo
+do redo
+do undo
+do undo
+do deleteCols A 1
+set B9 27
+do deleteRows 7 2
+do insertRows 1 2
+set C1 =MAX(B8:D9)
+set D2 =COUNTA(E8:F9)
+set F11 =COUNTIF($A$9:A9,">0")
+do insertRows 7 1
+do copy D12:F12
+do paste E11
+do insertCols B 2
+do insertRows 7 2
+set C4 =IFERROR($E$9*2,1)
+val C4 0
+inp C4 =IFERROR($E$9*2,1)
+val D4 29
+inp D4 =SUM(G13:G14)
+val D6 15
+val E1 27
+inp E1 =MAX(D11:F12)
+val F2 0
+inp F2 =COUNTA(G11:H12)
+val F6 "plum"
+val A13 34
+val D11 "Kiwi"
+val D12 27
+val F10 5
+val F13 "x"
+val F14 29
+val F15 1
+inp F15 =COUNTIF($A$12:A13,">9")
+val G13 29
+val H14 0
+inp H14 =COUNTIF($A$12:A12,">0")
+val I13 1
+inp I13 =COUNTIF($A11:D$12,">0")
+
+== 2 mixed-session-2
+set A3 =COUNT(B12:D12)
+set B1 15
+set F9 Kiwi
+set B12 23
+set D3 ="n="&SUM(E4:F4)
+set A8 a b
+set F1 Kiwi
+set D2 33
+set D12 12
+set A2 x
+set E12 =IF(SUM(B10:C11)>26,IF(SUM(B5:B6)>4,SUM(F9:F10),3),5)
+set B2 =ROUND(($A$9+1)/7,2)
+set F5 =MIN(D6:E9)+SUM(E2:F4)
+set E4 =IF(SUM(E8:F8)>5,SUM(D10:D10),(F10+0))*4
+do undo
+do deleteCols C 1
+do redo
+do redo
+set C2 19
+set A9 4
+set E12 =(D$8+0)+16*0
+set C1 apple
+set E7 =IF(SUM(A3:C4)>3,(D$8+8),SUM(D8:D10)+SUM($A$6:B6))
+set A10 24
+do deleteRows 9 1
+do insertRows 1 2
+do undo
+do undo
+do sort A6:A8 A desc
+set F2 10
+do insertCols C 2
+do undo
+do undo
+do undo
+set A1 ="n="&SUM(C2:C3)
+set B3 =COUNTA(F7:F7)
+val A1 "n=19"
+inp A1 ="n="&SUM(C2:C3)
+val A2 "x"
+val A3 2
+inp A3 =COUNT(B12:C12)
+val A8 "a b"
+val A9 4
+val B1 15
+val B2 0.71
+inp B2 =ROUND(($A$9+1)/7,2)
+val B3 0
+inp B3 =COUNTA(F7)
+val C1 "apple"
+val C2 19
+val C3 "n=0"
+inp C3 ="n="&SUM(D4:E4)
+val E1 "Kiwi"
+val E5 0
+inp E5 =MIN(C6:D9)+SUM(D2:E4)
+val E7 0
+inp E7 =IF(SUM(A3:C4)>3,(D$8+8),SUM(D8:D10)+SUM($A$6:B6))
+val E9 "Kiwi"
+val A10 24
+val B12 23
+val C12 12
+val D12 5
+inp D12 =IF(SUM(B10:B11)>26,IF(SUM(B5:B6)>4,SUM(E9:E10),3),5)
+val E12 0
+inp E12 =(D$8+0)+16*0
+
+== 2 mixed-session-4
+set C5 =($D11+3)
+set B3 5
+set C2 =IFERROR(B4*2,7)
+set A11 17
+set C4 =IFERROR(B$3*2,8)
+set A2 =SUM($E$10:E11)
+set B7 a b
+set D2 17
+set A2 =SUM(D6:D6)
+set A9 =SUM(F2:F4)
+set D12 3
+set D3 21
+set F8 =($E8+6)*1
+set F10 -4
+do redo
+do redo
+do redo
+set B2 14
+set C2
+do copy C3:D3
+do paste A2
+set F11 =COUNTIF(C10:E10,">7")
+do undo
+do undo
+do undo
+do insertCols A 1
+set D4 =COUNTIF(D9:F12,">8")
+do copy C6:C8
+do paste B7
+do insertCols B 2
+do insertRows 10 2
+set F2 =IF(SUM(B2:B4)>28,14,(C4+1)+SUM($F$9:F9))
+do undo
+set F10 =MIN(D2:D3)
+set C2 11
+set D5 =ROUND((C4+1)/3,2)
+set F12 plum
+do deleteRows 1 2
+val D3 0.33
+inp D3 =ROUND((C2+1)/3,2)
+val D6 "a b"
+val E1 5
+val E5 "a b"
+val F2 0
+inp F2 =COUNTIF(F7:H12,">8")
+val F3 3
+inp F3 =($G11+3)
+val F8 0
+inp F8 =MIN(D1)
+val G1 21
+val I6 6
+inp I6 =($H6+6)*1
+val D11 17
+val F10 "plum"
+val G12 3
+val I10 -4
+
+== 2 mixed-session-5
+set B1 =SUM($E$5:F7)
+set F6 a b
+set B2 =COUNTIF(D8:E9,">3")
+set E9 31
+set F7 pear
+set D1 =COUNTIF($F$5:F7,">3")
+set A5 23
+set F3 20
+set F5 28
+set F12 x
+set E9
+set B8 3
+set D4 0
+set C11 12
+set D4 8
+do insertCols C 1
+do insertRows 7 2
+set E10 18
+do deleteCols B 1
+do insertCols C 2
+do undo
+do copy F9:F10
+do paste A6
+do deleteRows 4 2
+set E1 =COUNT($C$6:C9)
+set A11 =9
+set B7 =IFERROR(D3*2,4)+IFERROR(C7*2,1)
+do copy A7:B8
+do paste F10
+set E6 13
+set F7 7
+set C10 =MIN(E10:E12)
+val A4 "pear"
+val B7 0
+inp B7 =IFERROR(D3*2,4)+IFERROR(C7*2,1)
+val D1 1
+inp D1 =COUNTIF($F$4:F7,">3")
+val D8 18
+val E1 0
+inp E1 =COUNT($C$6:C9)
+val E6 13
+val F3 20
+val F4 "a b"
+val F7 7
+val A11 9
+inp A11 =9
+val C10 0
+inp C10 =MIN(E10:E12)
+val C11 12
+val F12 "x"
+val G10 0
+inp G10 =IFERROR(I6*2,4)+IFERROR(H10*2,1)
+
+== 2 mixed-session-6
+set E1 =SUM(E12:F12)
+set C2 ="n="&SUM(C3:D6)
+set C12 15
+set F10 34
+set C11 27
+set D11 1
+set F2 =(E$4+4)+($C1+0)*1
+set F7 ="n="&SUM(D10:D12)
+set A10 =MIN(B12:B12)
+set F10 11
+set B1 =COUNTIF(F9:F11,">4")
+set D6 =SUM(A7:B10)+SUM(A11:B12)+IFERROR($D$8*2,8)
+do redo
+do redo
+set D10 =IFERROR($B$6*2,8)
+do insertCols C 1
+set C10 =($B$4+8)
+do deleteCols A 2
+do copy B12:B12
+do paste E12
+set C9 7
+do copy A2:B2
+do paste D1
+set A12 ="n="&SUM(C6:C9)
+do undo
+set D7 25
+do sort D9:F11 E asc
+set E10 5
+set C1 =SUM(F2:F3)+(D4+5)*3
+do insertCols A 1
+set D12 9
+set E10 23
+set F5 =IFERROR(E7*2,6)
+do deleteCols A 1
+val B2 "#REF!"
+inp B2 ="n="&SUM(B3:C6)
+val C1 15
+inp C1 =SUM(F2:F3)+(D4+5)*3
+val C6 "#REF!"
+val C9 7
+val D7 25
+val E1 "n=54"
+inp E1 ="n="&SUM(E2:F5)
+val E2 4
+inp E2 =(D$4+4)+($B1+0)*1
+val E5 50
+inp E5 =IFERROR(D7*2,6)
+val E7 "n=18"
+inp E7 ="n="&SUM(C10:C12)
+val E9 11
+val A10 "#REF!"
+val B11 27
+val B12 15
+val C10 8
+val C11 1
+val C12 9
+val D10 23
+val E10 5
+val E12 15
+
+== 2 mixed-session-7
+set A6 apple
+set B3 2
+set A5 fig
+set C8 20
+set C11 5
+set C8
+set F6 31
+set D8 -3
+set E4 34
+set E7 33
+set A4 =IF(SUM(A6:A7)>4,SUM(E10:F10),(E5+4))+COUNTIF(C12:E12,">2")
+set D9 =($F$5+0)*1
+set C2 =IFERROR($D12*2,2)
+set D8 =IFERROR(D$12*2,7)
+do insertRows 10 2
+set D12 =3
+set E4 =MAX(B4:C6)
+do undo
+set B7 18
+do copy A8:C8
+do paste D4
+set A5 22
+set A6 8
+do copy B4:C6
+do paste B12
+set A5 =ROUND((A7+1)/7,2)
+do deleteRows 7 2
+set E8 -5
+do redo
+do redo
+set C10 =ROUND(($E$5+1)/7,2)
+do deleteCols E 1
+do insertRows 12 1
+set D12 -4
+val A4 0
+val A5 "#REF!"
+val A6 8
+val B3 2
+val C2 0
+inp C2 =IFERROR($D13*2,2)
+val D7 0
+inp D7 =($E$5+0)*1
+val E6 31
+val C10 "#REF!"
+val D10 3
+inp D10 =3
+val D12 -4
+
+== 2 mixed-session-8
+set B1 Kiwi
+set D8 31
+set C9 plum
+set D10 x
+set A6 32
+set A6 ="n="&SUM(E4:E5)
+set E3 x
+set E3 a b
+set B2 apple
+set D2 -2
+set F4 =COUNTIF(F12:F12,">5")
+set B2 31
+set D7 19
+set A10 -3
+do insertCols F 1
+set B8 =IFERROR(F$2*2,2)
+do deleteRows 9 1
+set D8 =IFERROR(A11*2,7)
+do deleteCols F 2
+set D3 0
+set B11 17
+do undo
+set A7 plum
+set E6 -2
+set F4 27
+set B9 23
+do insertRows 4 1
+do insertRows 6 2
+set A4 =17
+do redo
+set E3 apple
+set F1 14
+set E1 =COUNTA(E7:F10)
+val A4 17
+inp A4 =17
+val A9 "n=0"
+inp A9 ="n="&SUM(E5:E8)
+val B1 "Kiwi"
+val B2 31
+val D2 -2
+val D3 0
+val E1 1
+inp E1 =COUNTA(E7:F10)
+val E3 "apple"
+val E9 -2
+val F1 14
+val F5 27
+val A10 "plum"
+val A12 -3
+val B11 2
+val B12 23
+val D10 19
+val D11 0
+inp D11 =IFERROR(A14*2,7)
+val D12 "x"

@@ -1,0 +1,205 @@
+# PRIMARY KEY, NOT NULL, UNIQUE, DEFAULT; what a failed statement leaves behind.
+
+== p not-null-rejects-null
+x CREATE TABLE t (id INTEGER, name TEXT NOT NULL)
+x INSERT INTO t VALUES (1, 'a')
+f INSERT INTO t VALUES (2, NULL)
+q SELECT id, name FROM t
+
+== p unique-rejects-a-duplicate
+x CREATE TABLE t (id INTEGER, email TEXT UNIQUE)
+x INSERT INTO t VALUES (1, 'a@x')
+f INSERT INTO t VALUES (2, 'a@x')
+q SELECT id, email FROM t
+
+== p primary-key-rejects-a-duplicate
+x CREATE TABLE t (id INTEGER PRIMARY KEY, name TEXT)
+x INSERT INTO t VALUES (1, 'a')
+f INSERT INTO t VALUES (1, 'b')
+q SELECT id, name FROM t
+
+== p default-fills-an-omitted-column
+x CREATE TABLE t (id INTEGER, qty INTEGER DEFAULT 1, note TEXT DEFAULT 'none')
+x INSERT INTO t (id) VALUES (7)
+q SELECT id, qty, note FROM t
+
+== p constraints-let-good-rows-through
+x CREATE TABLE t (id INTEGER PRIMARY KEY, email TEXT NOT NULL UNIQUE, n INTEGER DEFAULT 0)
+x INSERT INTO t VALUES (1, 'a@x', 5), (2, 'b@x', 6)
+q SELECT id, email, n FROM t
+
+== p text-primary-key
+x CREATE TABLE t (code TEXT PRIMARY KEY, name TEXT)
+x INSERT INTO t VALUES ('uk', 'Britain'), ('fr', 'France')
+f INSERT INTO t VALUES ('uk', 'again')
+q SELECT code, name FROM t
+
+== c omitted-not-null-column-is-an-error
+x CREATE TABLE t (id INTEGER, name TEXT NOT NULL)
+f INSERT INTO t (id) VALUES (1)
+q SELECT COUNT(*) AS c FROM t
+
+== c update-to-null-in-a-not-null-column-is-an-error
+x CREATE TABLE t (id INTEGER, name TEXT NOT NULL); INSERT INTO t VALUES (1, 'a'), (2, 'b')
+f UPDATE t SET name = NULL WHERE id = 2
+f UPDATE t SET name = NULL
+qo SELECT id, name FROM t ORDER BY id
+
+== c unique-allows-several-nulls
+x CREATE TABLE t (id INTEGER, email TEXT UNIQUE)
+x INSERT INTO t VALUES (1, NULL), (2, NULL), (3, 'a@x')
+x INSERT INTO t (id) VALUES (4)
+q SELECT COUNT(*) AS c, COUNT(email) AS e FROM t
+
+== c unique-on-text-is-case-sensitive
+x CREATE TABLE t (name TEXT UNIQUE)
+x INSERT INTO t VALUES ('ada'), ('Ada'), ('ADA'), ('ada ')
+f INSERT INTO t VALUES ('Ada')
+q SELECT COUNT(*) AS c FROM t
+
+== c update-into-a-duplicate-is-an-error
+x CREATE TABLE t (id INTEGER PRIMARY KEY, email TEXT UNIQUE); INSERT INTO t VALUES (1, 'a@x'), (2, 'b@x')
+f UPDATE t SET email = 'a@x' WHERE id = 2
+f UPDATE t SET id = 1 WHERE id = 2
+x UPDATE t SET email = 'a@x' WHERE id = 1
+x UPDATE t SET email = 'c@x', id = 3 WHERE id = 2
+qo SELECT id, email FROM t ORDER BY id
+
+== c a-value-is-free-again-after-delete-or-update
+x CREATE TABLE t (id INTEGER PRIMARY KEY, email TEXT UNIQUE); INSERT INTO t VALUES (1, 'a@x'), (2, 'b@x')
+x DELETE FROM t WHERE id = 1
+x INSERT INTO t VALUES (1, 'a@x')
+x UPDATE t SET email = 'z@x' WHERE id = 2
+x INSERT INTO t VALUES (3, 'b@x')
+qo SELECT id, email FROM t ORDER BY id
+
+== c failed-multi-row-insert-inserts-nothing
+x CREATE TABLE t (id INTEGER PRIMARY KEY, name TEXT NOT NULL); INSERT INTO t VALUES (1, 'a')
+f INSERT INTO t VALUES (2, 'b'), (3, 'c'), (1, 'dup')
+f INSERT INTO t VALUES (4, 'd'), (5, NULL)
+f INSERT INTO t VALUES (6, 'f'), (6, 'g')
+q SELECT id, name FROM t
+
+== c failed-update-changes-nothing
+x CREATE TABLE t (id INTEGER PRIMARY KEY, n INTEGER UNIQUE); INSERT INTO t VALUES (1, 10), (2, 20), (3, 30)
+f UPDATE t SET n = 30 WHERE id < 3
+f UPDATE t SET n = 5
+qo SELECT id, n FROM t ORDER BY id
+
+== c failed-insert-select-inserts-nothing
+x CREATE TABLE src (n INTEGER); INSERT INTO src VALUES (1), (2), (2), (3)
+x CREATE TABLE dst (n INTEGER UNIQUE); INSERT INTO dst VALUES (9)
+f INSERT INTO dst SELECT n FROM src
+q SELECT n FROM dst
+x INSERT INTO dst SELECT DISTINCT n FROM src
+q SELECT COUNT(*) AS c FROM dst
+
+== c the-database-works-after-a-failed-statement
+x CREATE TABLE t (id INTEGER PRIMARY KEY, name TEXT NOT NULL)
+f INSERT INTO t VALUES (1, NULL)
+x INSERT INTO t VALUES (1, 'a')
+f INSERT INTO t VALUES (1, 'b')
+x INSERT INTO t VALUES (2, 'b')
+qo SELECT id, name FROM t ORDER BY id
+
+== c default-values-of-each-type
+x CREATE TABLE t (id INTEGER, a INTEGER DEFAULT -1, b REAL DEFAULT 0.5, c TEXT DEFAULT 'it''s', d TEXT DEFAULT '', e INTEGER DEFAULT NULL, f INTEGER)
+x INSERT INTO t (id) VALUES (1)
+q SELECT id, a, b, c, d, e, f FROM t
+
+== c explicit-null-is-not-replaced-by-the-default
+x CREATE TABLE t (id INTEGER, qty INTEGER DEFAULT 1)
+x INSERT INTO t VALUES (1, NULL)
+x INSERT INTO t (id, qty) VALUES (2, NULL)
+x INSERT INTO t (id) VALUES (3)
+qo SELECT id, qty FROM t ORDER BY id
+
+== c not-null-with-default
+x CREATE TABLE t (id INTEGER, qty INTEGER NOT NULL DEFAULT 1)
+x INSERT INTO t (id) VALUES (1)
+f INSERT INTO t (id, qty) VALUES (2, NULL)
+q SELECT id, qty FROM t
+
+== c default-in-a-multi-row-insert-and-insert-select
+x CREATE TABLE t (id INTEGER, state TEXT DEFAULT 'new')
+x INSERT INTO t (id) VALUES (1), (2)
+x INSERT INTO t (id) SELECT id + 10 FROM t
+x INSERT INTO t VALUES (99, 'old')
+qo SELECT id, state FROM t ORDER BY id
+
+== s integer-primary-key-is-assigned-when-omitted
+x CREATE TABLE t (id INTEGER PRIMARY KEY, name TEXT)
+x INSERT INTO t (name) VALUES ('a'), ('b')
+x INSERT INTO t (name) VALUES ('c')
+qo SELECT id, name FROM t ORDER BY id
+
+== s integer-primary-key-is-assigned-for-null
+x CREATE TABLE t (id INTEGER PRIMARY KEY, name TEXT)
+x INSERT INTO t VALUES (NULL, 'a'), (NULL, 'b')
+qo SELECT id, name FROM t ORDER BY id
+
+== s assigned-key-continues-after-the-largest
+x CREATE TABLE t (id INTEGER PRIMARY KEY, name TEXT)
+x INSERT INTO t VALUES (10, 'a'), (3, 'b')
+x INSERT INTO t (name) VALUES ('c')
+x INSERT INTO t VALUES (NULL, 'd'), (50, 'e'), (NULL, 'f')
+qo SELECT id, name FROM t ORDER BY id
+
+== s assigned-key-with-insert-select
+x CREATE TABLE src (name TEXT); INSERT INTO src VALUES ('a'), ('b'), ('c')
+x CREATE TABLE t (id INTEGER PRIMARY KEY, name TEXT)
+x INSERT INTO t (name) SELECT name FROM src ORDER BY name
+qo SELECT id, name FROM t ORDER BY id
+
+== c table-level-primary-key-on-two-columns
+x CREATE TABLE t (a INTEGER, b INTEGER, v TEXT, PRIMARY KEY (a, b))
+x INSERT INTO t VALUES (1, 1, 'x'), (1, 2, 'y'), (2, 1, 'z')
+f INSERT INTO t VALUES (1, 2, 'dup')
+q SELECT COUNT(*) AS c FROM t
+
+== c table-level-unique-on-two-columns
+x CREATE TABLE t (a INTEGER, b TEXT, UNIQUE (a, b))
+x INSERT INTO t VALUES (1, 'x'), (1, 'y'), (2, 'x'), (1, NULL), (1, NULL)
+f INSERT INTO t VALUES (2, 'x')
+f UPDATE t SET b = 'x' WHERE b = 'y'
+q SELECT COUNT(*) AS c FROM t
+
+== c several-constraints-on-one-table
+x CREATE TABLE t (id INTEGER PRIMARY KEY, code TEXT NOT NULL UNIQUE, label TEXT UNIQUE, n INTEGER NOT NULL DEFAULT 0)
+x INSERT INTO t (id, code) VALUES (1, 'a')
+f INSERT INTO t (id, code, label) VALUES (2, 'a', 'x')
+f INSERT INTO t (id, label) VALUES (2, 'x')
+x INSERT INTO t (id, code, label) VALUES (2, 'b', 'x')
+f INSERT INTO t (id, code, label) VALUES (3, 'c', 'x')
+qo SELECT id, code, label, n FROM t ORDER BY id
+
+== s unique-compares-after-the-column-type
+x CREATE TABLE t (n INTEGER UNIQUE)
+x INSERT INTO t VALUES (1)
+f INSERT INTO t VALUES ('1')
+f INSERT INTO t VALUES (1.0)
+q SELECT COUNT(*) AS c FROM t
+
+== c updating-a-row-to-its-own-values-is-fine
+x CREATE TABLE t (id INTEGER PRIMARY KEY, email TEXT UNIQUE NOT NULL); INSERT INTO t VALUES (1, 'a@x'), (2, 'b@x')
+x UPDATE t SET id = id, email = email
+x UPDATE t SET email = 'a@x' WHERE id = 1
+qo SELECT id, email FROM t ORDER BY id
+
+== c constraints-in-any-case-and-order
+x create table t (id integer primary key, a text unique not null, b text default 'x' not null)
+x INSERT INTO t (id, a) VALUES (1, 'p')
+f INSERT INTO t (id, a) VALUES (2, 'p')
+f INSERT INTO t (id, a, b) VALUES (2, 'q', NULL)
+q SELECT id, a, b FROM t
+
+== c failed-update-on-not-null-changes-nothing
+x CREATE TABLE t (id INTEGER, name TEXT NOT NULL, n INTEGER); INSERT INTO t VALUES (1, 'a', 1), (2, 'b', 2), (3, 'c', 3)
+f UPDATE t SET n = n + 10, name = CASE WHEN id = 3 THEN NULL ELSE name END
+qo SELECT id, name, n FROM t ORDER BY id
+
+== c unique-is-checked-on-update-of-several-rows
+x CREATE TABLE t (id INTEGER PRIMARY KEY, code TEXT UNIQUE); INSERT INTO t VALUES (1, 'a'), (2, 'b'), (3, 'c')
+f UPDATE t SET code = 'same'
+x UPDATE t SET code = code || id
+qo SELECT code FROM t ORDER BY id

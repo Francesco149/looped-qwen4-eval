@@ -1,0 +1,484 @@
+# Inserting and deleting rows and columns.
+
+== 1 insert-row-moves-cells-down+insert-row-reference-follows+insert-row-formula-moves-with-its-cell
+set A1 1
+set A2 2
+set A3 3
+set B2 x
+do insertRows 2
+vals A1:A4 [1, null, 2, 3]
+val B2 null
+val B3 "x"
+new p2
+set A3 30
+set B1 =A3
+do insertRows 2
+val B1 30
+inp B1 =A4
+new p3
+set A1 1
+set A2 2
+set A5 =A1+A2
+do insertRows 3
+val A6 3
+inp A6 =A1+A2
+val A5 null
+
+== 1 insert-row-above-everything+insert-row-inside-a-range-grows-it+insert-row-at-the-first-row-of-a-range
+set A1 1
+set A2 2
+set A3 =A1+A2
+do insertRows 1
+val A4 3
+inp A4 =A2+A3
+val A1 null
+new p2
+set A1 1
+set A2 2
+set A3 3
+set B1 =SUM(A1:A3)
+do insertRows 2
+set A2 100
+val B1 106
+inp B1 =SUM(A1:A4)
+new p3
+set A2 1
+set A3 2
+set A4 3
+set B1 =SUM(A2:A4)
+do insertRows 2
+set A2 100
+val B1 6
+inp B1 =SUM(A3:A5)
+
+== 1 insert-row-just-below-a-range+insert-row-at-the-last-row-of-a-range+insert-row-absolute-references-follow-too
+set A1 1
+set A2 2
+set A3 3
+set B1 =SUM(A1:A3)
+do insertRows 4
+set A4 100
+val B1 6
+inp B1 =SUM(A1:A3)
+new p2
+set A1 1
+set A2 2
+set A3 3
+set B1 =SUM(A1:A3)
+do insertRows 3
+set A3 100
+val B1 106
+inp B1 =SUM(A1:A4)
+new p3
+set A3 21
+set B1 =$A$3*2
+set C1 =A$3+$A3
+do insertRows 1
+val B2 42
+inp B2 =$A$4*2
+val C2 42
+inp C2 =A$4+$A4
+
+== 1 insert-row-then-edit-recalculates+insert-row-between-two-references+insert-rows-inside-a-block-range
+set A1 1
+set B1 =A1*2
+do insertRows 1
+val B2 2
+set A2 5
+val B2 10
+set A1 99
+val B2 10
+new p2
+set A1 1
+set A5 5
+set C1 =A1+A5
+do insertRows 3
+val C1 6
+inp C1 =A1+A6
+set A6 50
+val C1 51
+new p3
+set A1 1
+set B1 2
+set A2 3
+set B2 4
+set A3 5
+set B3 6
+set D1 =SUM(A1:B3)
+do insertRows 2 2
+set B2 100
+val D1 121
+inp D1 =SUM(A1:B5)
+
+== 1 insert-row-in-a-table-with-a-total+insert-column-moves-cells-right+insert-several-columns-references-follow
+set A1 rent
+set B1 950
+set A2 food
+set B2 300
+set A3 Total
+set B3 =SUM(B1:B2)
+do insertRows 2
+set A2 train
+set B2 86
+val B4 1336
+val A4 "Total"
+inp B4 =SUM(B1:B3)
+new p2
+set A1 1
+set B1 2
+set C1 3
+do insertCols B
+vals A1:D1 [1, null, 2, 3]
+new p3
+set A1 1
+set B1 2
+set C1 =A1+B1
+do insertCols B 2
+val E1 3
+inp E1 =A1+D1
+vals A1:D1 [1, null, null, 2]
+
+== 1 insert-column-inside-a-range-grows-it+insert-column-across-z+delete-row-moves-cells-up
+set A1 1
+set B1 2
+set C1 3
+set A2 =SUM(A1:C1)
+do insertCols B
+set B1 100
+val A2 106
+inp A2 =SUM(A1:D1)
+new p2
+set Y1 4
+set Z1 =Y1+1
+do insertCols A
+val AA1 5
+inp AA1 =Z1+1
+val Z1 4
+set Z1 10
+val AA1 11
+new p3
+set A1 1
+set A2 2
+set A3 3
+set A4 4
+do deleteRows 2
+vals A1:A4 [1, 3, 4, null]
+
+== 1 delete-row-references-below-follow+delete-row-formula-moves-up-with-its-row+delete-row-inside-a-range-shrinks-it
+set A5 50
+set B1 =A5
+do deleteRows 2
+val B1 50
+inp B1 =A4
+new p2
+set A3 3
+set A4 4
+set A5 =A4*2
+do deleteRows 1
+val A4 8
+inp A4 =A3*2
+new p3
+set A1 1
+set A2 2
+set A3 3
+set A4 4
+set A5 5
+set B1 =SUM(A1:A5)
+do deleteRows 2
+val B1 13
+inp B1 =SUM(A1:A4)
+
+== 1 delete-rows-in-the-middle-of-a-range+delete-row-above-a-range+delete-row-then-edit-recalculates
+set A1 1
+set A2 2
+set A3 3
+set A4 4
+set A5 5
+set A6 6
+set B1 =SUM(A1:A6)
+do deleteRows 2 3
+val B1 12
+inp B1 =SUM(A1:A3)
+new p2
+set A3 1
+set A4 2
+set A5 3
+set B2 =SUM(A3:A5)
+do deleteRows 1
+val B1 6
+inp B1 =SUM(A2:A4)
+new p3
+set A1 0
+set A2 1
+set B2 =A2*2
+do deleteRows 1
+val B1 2
+set A1 5
+val B1 10
+
+== 1 delete-column-moves-cells-left+delete-column-inside-a-range-shrinks-it+delete-several-columns
+set A1 1
+set B1 2
+set C1 3
+set D1 =C1*2
+do deleteCols B
+vals A1:C1 [1, 3, 6]
+inp C1 =B1*2
+val D1 null
+new p2
+set A1 1
+set B1 2
+set C1 3
+set D1 4
+set A2 =SUM(A1:D1)
+do deleteCols B
+val A2 8
+inp A2 =SUM(A1:C1)
+new p3
+set A1 1
+set B1 2
+set C1 3
+set D1 4
+set E1 =A1+D1
+do deleteCols B 2
+vals A1:C1 [1, 4, 5]
+inp C1 =A1+B1
+
+== 1 delete-column-in-front-of-two-letter-columns+insert-then-delete-is-back-where-it-started+delete-column-under-a-busy-formula
+set AA1 5
+set AB1 =AA1+1
+do deleteCols A
+val Z1 5
+val AA1 6
+inp AA1 =Z1+1
+new p2
+set A1 1
+set A2 2
+set A3 =A1+A2
+set B1 =SUM(A1:A3)
+do insertRows 2
+do deleteRows 2
+vals A1:A3 [1, 2, 3]
+inp A3 =A1+A2
+inp B1 =SUM(A1:A3)
+val B1 6
+new p3
+set A1 1
+set B1 2
+set C1 3
+set D1 4
+set E1 =$A1+B$1+SUM(B1:D1)+D1
+val E1 16
+do deleteCols C
+val D1 13
+inp D1 =$A1+B$1+SUM(B1:C1)+C1
+
+== 1 delete-columns-in-the-middle-of-a-range+insert-column-at-the-first-column-of-a-range+insert-column-just-right-of-a-range
+set B1 1
+set C1 2
+set D1 3
+set E1 4
+set F1 5
+set A3 =SUM(B1:F1)
+do deleteCols C 3
+val A3 6
+inp A3 =SUM(B1:C1)
+new p2
+set B1 1
+set C1 2
+set A3 =SUM(B1:C1)
+do insertCols B
+set B1 100
+val A3 3
+inp A3 =SUM(C1:D1)
+new p3
+set B1 1
+set C1 2
+set A3 =SUM(B1:C1)
+do insertCols D
+set D1 100
+val A3 3
+inp A3 =SUM(B1:C1)
+
+== 1 insert-row-inside-an-anchored-range+insert-row-inside-a-lookup-table
+set A1 1
+set A2 2
+set A3 3
+set B1 =SUM($A$1:$A$3)
+set C1 =COUNTA(A$1:A$3)
+do insertRows 2
+set A2 10
+val B1 16
+val C1 4
+inp B1 =SUM($A$1:$A$4)
+new p2
+set A1 a
+set B1 1
+set A2 c
+set B2 3
+set D1 =VLOOKUP("b",A1:B2,2,FALSE)
+val D1 "#N/A"
+do insertRows 2
+set A2 b
+set B2 2
+val D1 2
+inp D1 =VLOOKUP("b",A1:B3,2,FALSE)
+
+== 2 insert-row-leaves-strings-alone
+set A3 7
+set B1 ="A3: "&A3
+do insertRows 1
+val B2 "A3: 7"
+inp B2 ="A3: "&A4
+
+== 2 insert-row-with-a-lowercase-formula
+set A1 1
+set A2 2
+set A3 3
+set B1 =sum(a1:a3)
+do insertRows 2
+set A2 10
+val B1 16
+
+== 2 delete-a-referenced-row
+set A3 3
+set B1 =A3+1
+set C1 =B1*2
+do deleteRows 3
+val B1 "#REF!"
+val C1 "#REF!"
+
+== 2 delete-the-first-row-of-a-range
+set A2 1
+set A3 2
+set A4 3
+set A5 4
+set B1 =SUM(A2:A5)
+do deleteRows 2
+val B1 9
+inp B1 =SUM(A2:A4)
+
+== 2 delete-the-last-row-of-a-range
+set A2 1
+set A3 2
+set A4 3
+set A5 4
+set A6 100
+set B1 =SUM(A2:A5)
+do deleteRows 5
+val B1 6
+inp B1 =SUM(A2:A4)
+
+== 2 delete-every-row-of-a-range
+set A2 1
+set A3 2
+set B1 =SUM(A2:A3)
+do deleteRows 2 2
+val B1 "#REF!"
+
+== 2 delete-rows-across-the-end-of-a-range
+set A1 1
+set A2 2
+set A3 3
+set A4 4
+set A7 100
+set B1 =SUM(A1:A4)
+do deleteRows 3 4
+val B1 3
+inp B1 =SUM(A1:A2)
+
+== 2 delete-a-referenced-column
+set B1 2
+set D1 =B1+1
+do deleteCols B
+val C1 "#REF!"
+
+== 3 delete-rows-under-ranges-read-by-other-functions
+set A2 1
+set A3 2
+set B2 x
+set B3 y
+set D1 =COUNTIF(A2:A3,">0")
+set E1 =AVERAGE(A2:A3)
+set F1 =VLOOKUP(2,A2:B3,2,FALSE)
+set G1 =MAX(A2:A3)+1
+vals D1:G1 [2, 1.5, "y", 3]
+do deleteRows 2 2
+vals D1:G1 ["#REF!", "#REF!", "#REF!", "#REF!"]
+
+== 3 delete-columns-under-ranges-read-by-other-functions
+set B1 1
+set C1 2
+set A3 =SUMIF(B1:C1,">0")
+set A4 =INDEX(B1:C1,1,2)
+set A5 =MIN(B1:C1)
+set A6 =MATCH(2,B1:C1,0)
+vals A3:A6 [3, 2, 1, 2]
+do deleteCols B 2
+vals A3:A6 ["#REF!", "#REF!", "#REF!", "#REF!"]
+
+== 2 insert-row-under-a-busy-formula
+set A2 10
+set A3 20
+set A4 30
+set A5 40
+set B4 2
+set C4 =IF($B4>0,SUM(A$2:A4)/$B4,"n/a")&"|"&COUNT($A$2:$A$5)
+set D1 =1E3+A2
+val C4 "30|4"
+do insertRows 3
+val C5 "30|4"
+inp C5 =IF($B5>0,SUM(A$2:A5)/$B5,"n/a")&"|"&COUNT($A$2:$A$6)
+val D1 1010
+set A3 5
+val C5 "32.5|5"
+
+== 3 insert-a-row-above-5000-formulas
+budget 10
+for r 1 5000
+set A{r} {r}
+set B{r} =A{r}+1
+end
+do insertRows 1
+val B5001 5001
+inp B5001 =A5001+1
+val B1 null
+do deleteRows 1
+val B5000 5001
+inp B1 =A1+1
+do undo
+do undo
+val B5000 5001
+val B5001 null
+set A5000 0
+val B5000 1
+
+== 2 delete-the-first-column-of-a-range
+set B1 1
+set C1 2
+set D1 3
+set E1 4
+set A3 =SUM(B1:E1)
+do deleteCols B
+val A3 9
+inp A3 =SUM(B1:D1)
+
+== 2 delete-the-last-column-of-a-range
+set B1 1
+set C1 2
+set D1 3
+set E1 4
+set F1 100
+set A3 =SUM(B1:E1)
+do deleteCols E
+val A3 6
+inp A3 =SUM(B1:D1)
+
+== 2 delete-a-row-used-twice-in-one-formula
+set A1 1
+set A2 2
+set A3 3
+set B1 =A2+SUM(A1:A3)
+val B1 8
+do deleteRows 2
+val B1 "#REF!"

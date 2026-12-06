@@ -1,0 +1,146 @@
+# IF, AND, OR, NOT, TRUE/FALSE, ISBLANK, ISNUMBER, ISTEXT.
+
+== 1 if
+set A1 15
+set A2 5
+set B1 =IF(A1>10,"big","small")
+set B2 =IF(A2>10,"big","small")
+val B1 "big"
+val B2 "small"
+
+== 1 nested-if
+set A1 95
+set A2 72
+set A3 40
+set B1 =IF(A1>=90,"A",IF(A1>=70,"B","C"))
+set B2 =IF(A2>=90,"A",IF(A2>=70,"B","C"))
+set B3 =IF(A3>=90,"A",IF(A3>=70,"B","C"))
+vals B1:B3 ["A", "B", "C"]
+
+== 1 if-keeps-the-type-of-its-result
+set A1 =IF(TRUE,5,"x")
+set A2 =IF(FALSE,5,"x")
+set A3 =IF(1=1,2>1,0)
+set A4 =IF(TRUE,10,20)*2
+val A1 5
+val A2 "x"
+val A3 true
+val A4 20
+
+== 3 if-without-else
+set A1 =IF(FALSE,"x")
+set A2 =IF(TRUE,"x")
+val A1 false
+val A2 "x"
+
+== 2 if-with-a-number-as-condition
+set A1 =IF(1,"y","n")
+set A2 =IF(0,"y","n")
+set A3 =IF(-2,"y","n")
+set A4 =IF(B1,"y","n")
+vals A1:A4 ["y", "n", "y", "n"]
+
+== 2 if-on-an-empty-cell-test
+set B1 =IF(A1="","empty","full")
+val B1 "empty"
+set A1 x
+val B1 "full"
+
+== 2 if-compares-text-ignoring-case
+set A1 Yes
+set B1 =IF(A1="yes",1,0)
+val B1 1
+
+== 1 and-or
+set A1 =AND(TRUE,TRUE)
+set A2 =AND(TRUE,FALSE)
+set A3 =OR(FALSE,TRUE)
+set A4 =OR(FALSE,FALSE)
+vals A1:A4 [true, false, true, false]
+
+== 1 and-or-with-comparisons
+set A1 7
+set B1 =AND(A1>0,A1<10)
+set B2 =AND(A1>0,A1<5)
+set B3 =OR(A1<0,A1>5)
+set B4 =IF(AND(A1>5,OR(A1=7,A1=8)),"hit","miss")
+val B1 true
+val B2 false
+val B3 true
+val B4 "hit"
+
+== 2 and-or-with-numbers
+set A1 =AND(1,2)
+set A2 =AND(1,0)
+set A3 =OR(0,0)
+set A4 =OR(0,3)
+vals A1:A4 [true, false, false, true]
+
+== 2 and-or-over-a-range
+set A1 TRUE
+set A2 TRUE
+set A3 FALSE
+set B1 =AND(A1:A3)
+set B2 =OR(A1:A3)
+set B3 =AND(A1:A2)
+vals B1:B3 [false, true, true]
+
+== 1 not
+set A1 =NOT(TRUE)
+set A2 =NOT(1=2)
+set A3 =NOT(AND(TRUE,FALSE))
+vals A1:A3 [false, true, true]
+
+== 2 not-of-a-number
+set A1 =NOT(0)
+set A2 =NOT(5)
+val A1 true
+val A2 false
+
+== 2 true-and-false-in-formulas
+set A1 =TRUE
+set A2 =false
+set A3 =IF(true,1,2)
+set A4 =TRUE=FALSE
+val A1 true
+val A2 false
+val A3 1
+val A4 false
+
+== 1 isblank
+set A1 5
+set B1 =ISBLANK(A1)
+set B2 =ISBLANK(A2)
+val B1 false
+val B2 true
+
+== 3 isblank-is-strict
+set A1 =""
+set A2 0
+set A3 x
+set A3
+set B1 =ISBLANK(A1)
+set B2 =ISBLANK(A2)
+set B3 =ISBLANK(A3)
+vals B1:B3 [false, false, true]
+
+== 1 isnumber-istext
+set A1 5
+set A2 abc
+set B1 =ISNUMBER(A1)
+set B2 =ISNUMBER(A2)
+set B3 =ISTEXT(A1)
+set B4 =ISTEXT(A2)
+vals B1:B4 [true, false, false, true]
+
+== 2 isnumber-istext-edge-types
+set A1 '5
+set A2 =1+1
+set A3 =""
+set B1 =ISNUMBER(A1)
+set B2 =ISTEXT(A1)
+set B3 =ISNUMBER(A2)
+set B4 =ISTEXT(A3)
+set B5 =ISNUMBER(A9)
+set B6 =ISTEXT(A9)
+vals B1:B6 [false, true, true, true, false, false]

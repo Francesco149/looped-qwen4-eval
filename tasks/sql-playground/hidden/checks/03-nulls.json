@@ -1,0 +1,1497 @@
+[
+ {
+  "name": "is-null-and-is-not-null+coalesce-and-ifnull+nulls-come-back-as-null",
+  "tier": 1,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (id INTEGER, v INTEGER); INSERT INTO t VALUES (1, 10), (2, NULL), (3, 30)"
+    ],
+    [
+     "q",
+     "SELECT id FROM t WHERE v IS NULL",
+     false,
+     [
+      {
+       "columns": [
+        "id"
+       ],
+       "rows": [
+        [
+         2
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT id FROM t WHERE v IS NOT NULL",
+     false,
+     [
+      {
+       "columns": [
+        "id"
+       ],
+       "rows": [
+        [
+         1
+        ],
+        [
+         3
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ],
+   [
+    [
+     "x",
+     "CREATE TABLE t (id INTEGER, v INTEGER); INSERT INTO t VALUES (1, 10), (2, NULL)"
+    ],
+    [
+     "q",
+     "SELECT id, COALESCE(v, 0) AS a, IFNULL(v, -1) AS b FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "id",
+        "a",
+        "b"
+       ],
+       "rows": [
+        [
+         1,
+         10,
+         10
+        ],
+        [
+         2,
+         0,
+         -1
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ],
+   [
+    [
+     "x",
+     "CREATE TABLE t (a INTEGER, b TEXT, c REAL); INSERT INTO t VALUES (NULL, NULL, NULL), (1, 'x', 1.5)"
+    ],
+    [
+     "q",
+     "SELECT a, b, c FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "a",
+        "b",
+        "c"
+       ],
+       "rows": [
+        [
+         null,
+         null,
+         null
+        ],
+        [
+         1,
+         "x",
+         1.5
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "coalesce-takes-the-first-non-null+coalesce-keeps-zero-and-empty-text+nullif",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "q",
+     "SELECT COALESCE(NULL, NULL, 3, 4) AS a, COALESCE(NULL, NULL) AS b, COALESCE('x', NULL) AS c, COALESCE(NULL, 0, 1) AS d",
+     false,
+     [
+      {
+       "columns": [
+        "a",
+        "b",
+        "c",
+        "d"
+       ],
+       "rows": [
+        [
+         3,
+         null,
+         "x",
+         0
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ],
+   [
+    [
+     "q",
+     "SELECT COALESCE(0, 5) AS a, COALESCE('', 'x') AS b, IFNULL(0, 9) AS c, IFNULL('', 'y') AS d",
+     false,
+     [
+      {
+       "columns": [
+        "a",
+        "b",
+        "c",
+        "d"
+       ],
+       "rows": [
+        [
+         0,
+         "",
+         0,
+         ""
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ],
+   [
+    [
+     "q",
+     "SELECT NULLIF(5, 5) AS a, NULLIF(5, 6) AS b, NULLIF('a', 'a') AS c, NULLIF('a', 'b') AS d, NULLIF(NULL, 1) AS e, NULLIF(1, NULL) AS f",
+     false,
+     [
+      {
+       "columns": [
+        "a",
+        "b",
+        "c",
+        "d",
+        "e",
+        "f"
+       ],
+       "rows": [
+        [
+         null,
+         5,
+         null,
+         "a",
+         null,
+         1
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "equals-null-matches-nothing",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (id INTEGER, v INTEGER); INSERT INTO t VALUES (1, 10), (2, NULL), (3, 30)"
+    ],
+    [
+     "q",
+     "SELECT id FROM t WHERE v = NULL",
+     false,
+     [
+      {
+       "columns": [
+        "id"
+       ],
+       "rows": []
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT id FROM t WHERE v <> NULL",
+     false,
+     [
+      {
+       "columns": [
+        "id"
+       ],
+       "rows": []
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT id FROM t WHERE NULL",
+     false,
+     [
+      {
+       "columns": [
+        "id"
+       ],
+       "rows": []
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "not-equal-skips-null-rows",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (id INTEGER, v INTEGER); INSERT INTO t VALUES (1, 10), (2, NULL), (3, 30)"
+    ],
+    [
+     "q",
+     "SELECT id FROM t WHERE v <> 10",
+     false,
+     [
+      {
+       "columns": [
+        "id"
+       ],
+       "rows": [
+        [
+         3
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT id FROM t WHERE v > 5",
+     false,
+     [
+      {
+       "columns": [
+        "id"
+       ],
+       "rows": [
+        [
+         1
+        ],
+        [
+         3
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT id FROM t WHERE NOT (v = 10)",
+     false,
+     [
+      {
+       "columns": [
+        "id"
+       ],
+       "rows": [
+        [
+         3
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "comparison-with-null-is-null",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "q",
+     "SELECT 1 = NULL AS a, NULL = NULL AS b, NULL <> 1 AS c, NULL < 5 AS d, NULL IS NULL AS e, 5 IS NOT NULL AS f",
+     false,
+     [
+      {
+       "columns": [
+        "a",
+        "b",
+        "c",
+        "d",
+        "e",
+        "f"
+       ],
+       "rows": [
+        [
+         null,
+         null,
+         null,
+         null,
+         1,
+         1
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "arithmetic-with-null-is-null",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "q",
+     "SELECT 1 + NULL AS a, NULL * 0 AS b, -NULL AS c, NULL / 2 AS d, 5 - NULL AS e",
+     false,
+     [
+      {
+       "columns": [
+        "a",
+        "b",
+        "c",
+        "d",
+        "e"
+       ],
+       "rows": [
+        [
+         null,
+         null,
+         null,
+         null,
+         null
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "null-and-false-is-false",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "q",
+     "SELECT NULL AND 0 AS a, 0 AND NULL AS b, NULL AND 1 AS c, 1 AND NULL AS d, NULL AND NULL AS e",
+     false,
+     [
+      {
+       "columns": [
+        "a",
+        "b",
+        "c",
+        "d",
+        "e"
+       ],
+       "rows": [
+        [
+         0,
+         0,
+         null,
+         null,
+         null
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "null-or-true-is-true",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "q",
+     "SELECT NULL OR 1 AS a, 1 OR NULL AS b, NULL OR 0 AS c, 0 OR NULL AS d, NULL OR NULL AS e",
+     false,
+     [
+      {
+       "columns": [
+        "a",
+        "b",
+        "c",
+        "d",
+        "e"
+       ],
+       "rows": [
+        [
+         1,
+         1,
+         null,
+         null,
+         null
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "not-null-is-null",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "q",
+     "SELECT NOT NULL AS a, NOT 1 AS b, NOT 0 AS c",
+     false,
+     [
+      {
+       "columns": [
+        "a",
+        "b",
+        "c"
+       ],
+       "rows": [
+        [
+         null,
+         0,
+         1
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "x",
+     "CREATE TABLE t (id INTEGER, v INTEGER); INSERT INTO t VALUES (1, NULL), (2, 0), (3, 1)"
+    ],
+    [
+     "q",
+     "SELECT id FROM t WHERE NOT v",
+     false,
+     [
+      {
+       "columns": [
+        "id"
+       ],
+       "rows": [
+        [
+         2
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "where-with-null-in-and-or",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (id INTEGER, a INTEGER, b INTEGER); INSERT INTO t VALUES (1, NULL, 1), (2, NULL, 0), (3, 1, NULL), (4, 0, NULL), (5, NULL, NULL)"
+    ],
+    [
+     "q",
+     "SELECT id FROM t WHERE a = 1 OR b = 1",
+     false,
+     [
+      {
+       "columns": [
+        "id"
+       ],
+       "rows": [
+        [
+         1
+        ],
+        [
+         3
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT id FROM t WHERE a = 0 AND b IS NULL",
+     false,
+     [
+      {
+       "columns": [
+        "id"
+       ],
+       "rows": [
+        [
+         4
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT id FROM t WHERE NOT (a = 1 AND b = 1)",
+     false,
+     [
+      {
+       "columns": [
+        "id"
+       ],
+       "rows": [
+        [
+         2
+        ],
+        [
+         4
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT id FROM t WHERE NOT (a = 1 OR b = 1)",
+     false,
+     [
+      {
+       "columns": [
+        "id"
+       ],
+       "rows": []
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "nullif-guards-a-division",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (total INTEGER, n INTEGER); INSERT INTO t VALUES (10, 2), (5, 0)"
+    ],
+    [
+     "q",
+     "SELECT total / NULLIF(n, 0) AS per FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "per"
+       ],
+       "rows": [
+        [
+         5
+        ],
+        [
+         null
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT COALESCE(total / NULLIF(n, 0), -1) AS per FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "per"
+       ],
+       "rows": [
+        [
+         5
+        ],
+        [
+         -1
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "functions-of-null-are-null",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "q",
+     "SELECT ABS(NULL) AS a, UPPER(NULL) AS b, LENGTH(NULL) AS c, SUBSTR(NULL, 1, 2) AS d, TRIM(NULL) AS e, REPLACE(NULL, 'a', 'b') AS f",
+     false,
+     [
+      {
+       "columns": [
+        "a",
+        "b",
+        "c",
+        "d",
+        "e",
+        "f"
+       ],
+       "rows": [
+        [
+         null,
+         null,
+         null,
+         null,
+         null,
+         null
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "in-list-with-null",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "q",
+     "SELECT 1 IN (1, NULL) AS a, 2 IN (1, NULL) AS b, NULL IN (1, 2) AS c, 2 NOT IN (1, NULL) AS d, 1 NOT IN (1, NULL) AS e",
+     false,
+     [
+      {
+       "columns": [
+        "a",
+        "b",
+        "c",
+        "d",
+        "e"
+       ],
+       "rows": [
+        [
+         1,
+         null,
+         null,
+         null,
+         0
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "not-in-list-with-null-filters-everything-unknown",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (id INTEGER, v INTEGER); INSERT INTO t VALUES (1, 1), (2, 2), (3, NULL)"
+    ],
+    [
+     "q",
+     "SELECT id FROM t WHERE v NOT IN (1, NULL)",
+     false,
+     [
+      {
+       "columns": [
+        "id"
+       ],
+       "rows": []
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT id FROM t WHERE v IN (2, NULL)",
+     false,
+     [
+      {
+       "columns": [
+        "id"
+       ],
+       "rows": [
+        [
+         2
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT id FROM t WHERE v NOT IN (1)",
+     false,
+     [
+      {
+       "columns": [
+        "id"
+       ],
+       "rows": [
+        [
+         2
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "between-with-null",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (id INTEGER, v INTEGER); INSERT INTO t VALUES (1, 5), (2, NULL), (3, 50)"
+    ],
+    [
+     "q",
+     "SELECT id FROM t WHERE v BETWEEN 1 AND 10",
+     false,
+     [
+      {
+       "columns": [
+        "id"
+       ],
+       "rows": [
+        [
+         1
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT id FROM t WHERE v NOT BETWEEN 1 AND 10",
+     false,
+     [
+      {
+       "columns": [
+        "id"
+       ],
+       "rows": [
+        [
+         3
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT 5 BETWEEN NULL AND 10 AS a, 5 BETWEEN 6 AND NULL AS b, NULL BETWEEN 1 AND 2 AS c",
+     false,
+     [
+      {
+       "columns": [
+        "a",
+        "b",
+        "c"
+       ],
+       "rows": [
+        [
+         null,
+         0,
+         null
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "like-with-null",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (id INTEGER, s TEXT); INSERT INTO t VALUES (1, 'abc'), (2, NULL)"
+    ],
+    [
+     "q",
+     "SELECT id FROM t WHERE s LIKE '%'",
+     false,
+     [
+      {
+       "columns": [
+        "id"
+       ],
+       "rows": [
+        [
+         1
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT id FROM t WHERE s NOT LIKE 'x%'",
+     false,
+     [
+      {
+       "columns": [
+        "id"
+       ],
+       "rows": [
+        [
+         1
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT NULL LIKE 'a' AS a, 'a' LIKE NULL AS b",
+     false,
+     [
+      {
+       "columns": [
+        "a",
+        "b"
+       ],
+       "rows": [
+        [
+         null,
+         null
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "null-keys-do-not-join",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE a (k INTEGER, x TEXT); INSERT INTO a VALUES (1, 'a1'), (NULL, 'an')"
+    ],
+    [
+     "x",
+     "CREATE TABLE b (k INTEGER, y TEXT); INSERT INTO b VALUES (1, 'b1'), (NULL, 'bn')"
+    ],
+    [
+     "q",
+     "SELECT a.x, b.y FROM a JOIN b ON a.k = b.k",
+     false,
+     [
+      {
+       "columns": [
+        "x",
+        "y"
+       ],
+       "rows": [
+        [
+         "a1",
+         "b1"
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT a.x, b.y FROM a LEFT JOIN b ON a.k = b.k",
+     false,
+     [
+      {
+       "columns": [
+        "x",
+        "y"
+       ],
+       "rows": [
+        [
+         "a1",
+         "b1"
+        ],
+        [
+         "an",
+         null
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "case-when-null-condition",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "q",
+     "SELECT CASE WHEN NULL THEN 'yes' ELSE 'no' END AS a, CASE WHEN NULL = NULL THEN 'same' ELSE 'unknown' END AS b, CASE WHEN NOT NULL THEN 1 ELSE 2 END AS c",
+     false,
+     [
+      {
+       "columns": [
+        "a",
+        "b",
+        "c"
+       ],
+       "rows": [
+        [
+         "no",
+         "unknown",
+         2
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "update-and-delete-skip-null-comparisons",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (id INTEGER, v INTEGER); INSERT INTO t VALUES (1, 1), (2, NULL), (3, 3)"
+    ],
+    [
+     "x",
+     "UPDATE t SET v = 100 WHERE v <> 1"
+    ],
+    [
+     "x",
+     "DELETE FROM t WHERE v = NULL"
+    ],
+    [
+     "q",
+     "SELECT id, v FROM t ORDER BY id",
+     true,
+     [
+      {
+       "columns": [
+        "id",
+        "v"
+       ],
+       "rows": [
+        [
+         1,
+         1
+        ],
+        [
+         2,
+         null
+        ],
+        [
+         3,
+         100
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "set-a-column-to-null",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (id INTEGER, v TEXT); INSERT INTO t VALUES (1, 'a'), (2, 'b')"
+    ],
+    [
+     "x",
+     "UPDATE t SET v = NULL WHERE id = 1"
+    ],
+    [
+     "q",
+     "SELECT id FROM t WHERE v IS NULL",
+     false,
+     [
+      {
+       "columns": [
+        "id"
+       ],
+       "rows": [
+        [
+         1
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT COUNT(v) AS c FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "c"
+       ],
+       "rows": [
+        [
+         1
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "null-does-not-match-null-in-a-self-join",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (id INTEGER, boss INTEGER); INSERT INTO t VALUES (1, NULL), (2, 1), (3, 1), (4, NULL)"
+    ],
+    [
+     "q",
+     "SELECT COUNT(*) AS c FROM t x JOIN t y ON x.boss = y.boss AND x.id < y.id",
+     false,
+     [
+      {
+       "columns": [
+        "c"
+       ],
+       "rows": [
+        [
+         1
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "left-join-then-a-filter-on-the-right-side-drops-the-unmatched",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE c (id INTEGER, name TEXT); INSERT INTO c VALUES (1, 'Ada'), (2, 'Ben'), (3, 'Cy')"
+    ],
+    [
+     "x",
+     "CREATE TABLE o (cid INTEGER, state TEXT); INSERT INTO o VALUES (1, 'paid'), (2, 'open')"
+    ],
+    [
+     "q",
+     "SELECT c.name FROM c LEFT JOIN o ON o.cid = c.id WHERE o.state <> 'paid'",
+     false,
+     [
+      {
+       "columns": [
+        "name"
+       ],
+       "rows": [
+        [
+         "Ben"
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT c.name FROM c LEFT JOIN o ON o.cid = c.id WHERE o.state <> 'paid' OR o.state IS NULL",
+     false,
+     [
+      {
+       "columns": [
+        "name"
+       ],
+       "rows": [
+        [
+         "Ben"
+        ],
+        [
+         "Cy"
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "avg-of-a-column-against-avg-of-its-coalesce",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (v INTEGER); INSERT INTO t VALUES (10), (NULL), (20), (NULL)"
+    ],
+    [
+     "q",
+     "SELECT AVG(v) AS known, AVG(COALESCE(v, 0)) AS all_rows, SUM(v) AS s, COUNT(v) AS c FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "known",
+        "all_rows",
+        "s",
+        "c"
+       ],
+       "rows": [
+        [
+         15.0,
+         7.5,
+         30,
+         2
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "null-in-text-functions-and-concatenation-in-where",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE p (id INTEGER, given TEXT, family TEXT); INSERT INTO p VALUES (1, 'Ada', 'Low'), (2, NULL, 'Hop'), (3, 'Cy', NULL)"
+    ],
+    [
+     "q",
+     "SELECT id, given || ' ' || family AS fullname FROM p",
+     false,
+     [
+      {
+       "columns": [
+        "id",
+        "fullname"
+       ],
+       "rows": [
+        [
+         1,
+         "Ada Low"
+        ],
+        [
+         2,
+         null
+        ],
+        [
+         3,
+         null
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT id FROM p WHERE given || family LIKE '%o%'",
+     false,
+     [
+      {
+       "columns": [
+        "id"
+       ],
+       "rows": [
+        [
+         1
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT id, COALESCE(given, '?') || ' ' || COALESCE(family, '?') AS fullname, LENGTH(given) AS l FROM p",
+     false,
+     [
+      {
+       "columns": [
+        "id",
+        "fullname",
+        "l"
+       ],
+       "rows": [
+        [
+         1,
+         "Ada Low",
+         3
+        ],
+        [
+         2,
+         "? Hop",
+         null
+        ],
+        [
+         3,
+         "Cy ?",
+         2
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "comparing-two-columns-when-one-is-null",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (id INTEGER, a INTEGER, b INTEGER); INSERT INTO t VALUES (1, 1, 1), (2, 1, 2), (3, NULL, 1), (4, NULL, NULL)"
+    ],
+    [
+     "q",
+     "SELECT id FROM t WHERE a = b",
+     false,
+     [
+      {
+       "columns": [
+        "id"
+       ],
+       "rows": [
+        [
+         1
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT id FROM t WHERE a <> b",
+     false,
+     [
+      {
+       "columns": [
+        "id"
+       ],
+       "rows": [
+        [
+         2
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT id FROM t WHERE a = b OR (a IS NULL AND b IS NULL)",
+     false,
+     [
+      {
+       "columns": [
+        "id"
+       ],
+       "rows": [
+        [
+         1
+        ],
+        [
+         4
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT id, a = b AS same FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "id",
+        "same"
+       ],
+       "rows": [
+        [
+         1,
+         1
+        ],
+        [
+         2,
+         0
+        ],
+        [
+         3,
+         null
+        ],
+        [
+         4,
+         null
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "max-of-nothing-in-a-comparison-finds-nothing",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (n INTEGER); INSERT INTO t VALUES (1), (2)"
+    ],
+    [
+     "x",
+     "CREATE TABLE e (v INTEGER)"
+    ],
+    [
+     "q",
+     "SELECT n FROM t WHERE n > (SELECT MAX(v) FROM e)",
+     false,
+     [
+      {
+       "columns": [
+        "n"
+       ],
+       "rows": []
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT n FROM t WHERE n <= (SELECT MAX(v) FROM e)",
+     false,
+     [
+      {
+       "columns": [
+        "n"
+       ],
+       "rows": []
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT n FROM t WHERE n > COALESCE((SELECT MAX(v) FROM e), 0)",
+     false,
+     [
+      {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         1
+        ],
+        [
+         2
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ }
+]

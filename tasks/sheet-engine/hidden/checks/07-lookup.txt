@@ -1,0 +1,302 @@
+# VLOOKUP, HLOOKUP, INDEX, MATCH.
+
+== 1 vlookup-exact+vlookup-with-a-text-key+vlookup-not-found
+set A1 101
+set B1 Widget
+set C1 2.5
+set A2 102
+set B2 Gadget
+set C2 4
+set A3 103
+set B3 Gizmo
+set C3 7.25
+set E1 =VLOOKUP(102,A1:C3,2,FALSE)
+set E2 =VLOOKUP(103,A1:C3,3,FALSE)
+set E3 =VLOOKUP(101,$A$1:$C$3,3,FALSE)*2
+set E4 =VLOOKUP(102,A1:C3,1,FALSE)
+val E1 "Gadget"
+val E2 7.25
+val E3 5
+val E4 102
+new p2
+set A1 apple
+set B1 3
+set A2 pear
+set B2 5
+set A3 fig
+set B3 8
+set D1 fig
+set E1 =VLOOKUP("pear",A1:B3,2,FALSE)
+set E2 =VLOOKUP(D1,A1:B3,2,FALSE)
+val E1 5
+val E2 8
+new p3
+set A1 apple
+set B1 3
+set E1 =VLOOKUP("kiwi",A1:B3,2,FALSE)
+set E2 =VLOOKUP(7,A1:B3,2,FALSE)
+val E1 "#N/A"
+val E2 "#N/A"
+
+== 1 vlookup-approximate-below-the-first-key+vlookup-zero-means-exact+vlookup-takes-the-first-of-duplicates
+set A1 10
+set B1 low
+set A2 20
+set B2 mid
+set D1 =VLOOKUP(5,A1:B2,2)
+val D1 "#N/A"
+new p2
+set A1 10
+set B1 low
+set A2 20
+set B2 mid
+set D1 =VLOOKUP(15,A1:B2,2,0)
+set D2 =VLOOKUP(20,A1:B2,2,0)
+val D1 "#N/A"
+val D2 "mid"
+new p3
+set A1 k
+set B1 1
+set A2 k
+set B2 2
+set D1 =VLOOKUP("k",A1:B2,2,FALSE)
+val D1 1
+
+== 1 vlookup-in-a-table-away-from-a1+hlookup-exact+hlookup-row-outside-the-table
+set C5 a
+set D5 1
+set E5 x
+set C6 b
+set D6 2
+set E6 y
+set C7 c
+set D7 3
+set E7 z
+set A1 =VLOOKUP("b",C5:E7,3,FALSE)
+set A2 =VLOOKUP("c",C5:E7,2,FALSE)
+val A1 "y"
+val A2 3
+new p2
+set A1 q1
+set B1 q2
+set C1 q3
+set A2 100
+set B2 200
+set C2 300
+set E1 =HLOOKUP("q2",A1:C2,2,FALSE)
+set E2 =HLOOKUP("q9",A1:C2,2,FALSE)
+val E1 200
+val E2 "#N/A"
+new p3
+set A1 q1
+set A2 100
+set E1 =HLOOKUP("q1",A1:C2,3,FALSE)
+err E1
+
+== 1 index-in-a-block+index-in-a-column+index-outside-the-range
+set A1 1
+set B1 2
+set C1 3
+set A2 4
+set B2 5
+set C2 6
+set E1 =INDEX(A1:C2,2,3)
+set E2 =INDEX(A1:C2,1,1)
+val E1 6
+val E2 1
+new p2
+set A1 a
+set A2 b
+set A3 c
+set C1 =INDEX(A1:A3,2)
+set C2 =INDEX(A1:A3,3,1)
+val C1 "b"
+val C2 "c"
+new p3
+set A1 1
+set B1 2
+set A2 3
+set B2 4
+set D1 =INDEX(A1:B2,3,1)
+set D2 =INDEX(A1:B2,1,3)
+err D1
+err D2
+
+== 1 index-in-a-range-away-from-a1+match-exact+match-in-a-row
+set C3 1
+set D3 2
+set C4 3
+set D4 4
+set C5 5
+set D5 6
+set A1 =INDEX(C3:D5,2,2)
+set A2 =INDEX(C3:D5,3,1)
+val A1 4
+val A2 5
+new p2
+set A1 a
+set A2 b
+set A3 c
+set C1 =MATCH("c",A1:A3,0)
+set C2 =MATCH("zz",A1:A3,0)
+val C1 3
+val C2 "#N/A"
+new p3
+set A1 a
+set B1 b
+set C1 c
+set A3 =MATCH("c",A1:C1,0)
+val A3 3
+
+== 1 match-gives-a-position-in-the-range+match-takes-the-first-of-duplicates+index-match+index-match-in-two-dimensions
+set A5 x
+set A6 y
+set A7 z
+set C1 =MATCH("z",A5:A7,0)
+val C1 3
+new p2
+set A1 7
+set A2 9
+set A3 9
+set C1 =MATCH(9,A1:A3,0)
+val C1 2
+new p3
+set A1 Widget
+set B1 101
+set A2 Gadget
+set B2 102
+set A3 Gizmo
+set B3 103
+set D1 =INDEX(A1:A3,MATCH(102,B1:B3,0))
+val D1 "Gadget"
+new p4
+set B1 jan
+set C1 feb
+set D1 mar
+set A2 rent
+set A3 food
+set B2 1
+set C2 2
+set D2 3
+set B3 4
+set C3 5
+set D3 6
+set F1 =INDEX(B2:D3,MATCH("food",A2:A3,0),MATCH("feb",B1:D1,0))
+val F1 5
+
+== 2 vlookup-ignores-case
+set A1 Apple
+set B1 3
+set A2 PEAR
+set B2 5
+set E1 =VLOOKUP("apple",A1:B2,2,FALSE)
+set E2 =VLOOKUP("pear",A1:B2,2,FALSE)
+val E1 3
+val E2 5
+
+== 2 vlookup-is-approximate-by-default
+set A1 0
+set B1 none
+set A2 10
+set B2 low
+set A3 20
+set B3 mid
+set A4 30
+set B4 high
+set D1 =VLOOKUP(25,A1:B4,2)
+set D2 =VLOOKUP(10,A1:B4,2)
+set D3 =VLOOKUP(999,A1:B4,2)
+set D4 =VLOOKUP(9.99,A1:B4,2)
+vals D1:D4 ["mid", "low", "high", "none"]
+
+== 2 vlookup-approximate-when-asked
+set A1 0
+set B1 none
+set A2 10
+set B2 low
+set A3 20
+set B3 mid
+set D1 =VLOOKUP(15,A1:B3,2,TRUE)
+set D2 =VLOOKUP(15,A1:B3,2,1)
+val D1 "low"
+val D2 "low"
+
+== 2 vlookup-column-outside-the-table
+set A1 10
+set B1 low
+set D1 =VLOOKUP(10,A1:B1,3,FALSE)
+set D2 =VLOOKUP(10,A1:B1,0,FALSE)
+err D1
+err D2
+
+== 2 hlookup-is-approximate-by-default
+set A1 0
+set B1 10
+set C1 20
+set A2 a
+set B2 b
+set C2 c
+set E1 =HLOOKUP(15,A1:C2,2)
+set E2 =HLOOKUP(20,A1:C2,2)
+val E1 "b"
+val E2 "c"
+
+== 2 index-in-a-single-row
+set A1 a
+set B1 b
+set C1 c
+set D1 d
+set A3 =INDEX(A1:D1,3)
+val A3 "c"
+
+== 2 match-is-approximate-by-default
+set A1 10
+set A2 20
+set A3 30
+set A4 40
+set C1 =MATCH(25,A1:A4)
+set C2 =MATCH(40,A1:A4)
+set C3 =MATCH(5,A1:A4)
+set C4 =MATCH(25,A1:A4,1)
+val C1 2
+val C2 4
+val C3 "#N/A"
+val C4 2
+
+== 2 match-ignores-case
+set A1 Alpha
+set A2 BETA
+set C1 =MATCH("beta",A1:A2,0)
+val C1 2
+
+== 2 match-in-descending-data
+set A1 40
+set A2 30
+set A3 20
+set A4 10
+set C1 =MATCH(25,A1:A4,-1)
+set C2 =MATCH(30,A1:A4,-1)
+val C1 2
+val C2 2
+
+== 2 vlookup-approximate-with-text-keys
+set A1 apple
+set B1 1
+set A2 kiwi
+set B2 2
+set A3 pear
+set B3 3
+set D1 =VLOOKUP("mango",A1:B3,2)
+set D2 =VLOOKUP("pear",A1:B3,2)
+set D3 =VLOOKUP("zebra",A1:B3,2)
+vals D1:D3 [2, 3, 3]
+
+== 2 hlookup-ignores-case
+set A1 North
+set B1 SOUTH
+set A2 1
+set B2 2
+set D1 =HLOOKUP("south",A1:B2,2,FALSE)
+set D2 =HLOOKUP("NORTH",A1:B2,2,FALSE)
+val D1 2
+val D2 1

@@ -1,0 +1,200 @@
+# BEGIN / COMMIT / ROLLBACK.
+
+== p rollback-undoes-an-insert
+x CREATE TABLE t (n INTEGER); INSERT INTO t VALUES (1)
+x BEGIN
+x INSERT INTO t VALUES (2)
+x ROLLBACK
+q SELECT n FROM t
+
+== p commit-keeps-the-changes
+x CREATE TABLE t (n INTEGER); INSERT INTO t VALUES (1)
+x BEGIN
+x INSERT INTO t VALUES (2)
+x COMMIT
+q SELECT n FROM t
+
+== p changes-are-visible-inside-the-transaction
+x CREATE TABLE t (n INTEGER); INSERT INTO t VALUES (1)
+x BEGIN
+x INSERT INTO t VALUES (2)
+q SELECT COUNT(*) AS c FROM t
+x COMMIT
+
+== c rollback-undoes-several-statements
+x CREATE TABLE t (id INTEGER, n INTEGER); INSERT INTO t VALUES (1, 10), (2, 20), (3, 30)
+x BEGIN
+x INSERT INTO t VALUES (4, 40)
+x UPDATE t SET n = n + 1
+x DELETE FROM t WHERE id = 2
+x UPDATE t SET id = id * 10 WHERE id > 2
+q SELECT COUNT(*) AS c, SUM(n) AS s FROM t
+x ROLLBACK
+qo SELECT id, n FROM t ORDER BY id
+
+== c rollback-undoes-create-and-drop-table
+x CREATE TABLE keep (n INTEGER); INSERT INTO keep VALUES (1), (2)
+x BEGIN
+x CREATE TABLE fresh (v TEXT)
+x INSERT INTO fresh VALUES ('x')
+x DROP TABLE keep
+f SELECT * FROM keep
+x ROLLBACK
+q SELECT n FROM keep
+f SELECT * FROM fresh
+
+== c commit-then-rollback-of-a-second-transaction
+x CREATE TABLE t (n INTEGER)
+x BEGIN
+x INSERT INTO t VALUES (1)
+x COMMIT
+x BEGIN
+x INSERT INTO t VALUES (2)
+x ROLLBACK
+x BEGIN
+x INSERT INTO t VALUES (3)
+x COMMIT
+q SELECT n FROM t
+
+== c a-transaction-in-one-call
+x CREATE TABLE t (n INTEGER); INSERT INTO t VALUES (1)
+x BEGIN; INSERT INTO t VALUES (2); UPDATE t SET n = n * 10; ROLLBACK
+q SELECT n FROM t
+x BEGIN; INSERT INTO t VALUES (2); UPDATE t SET n = n * 10; COMMIT;
+q SELECT n FROM t
+
+== c begin-transaction-and-commit-transaction-spellings
+x CREATE TABLE t (n INTEGER)
+x BEGIN TRANSACTION
+x INSERT INTO t VALUES (1)
+x COMMIT TRANSACTION
+x begin transaction
+x INSERT INTO t VALUES (2)
+x rollback transaction
+x BEGIN; INSERT INTO t VALUES (3); COMMIT
+q SELECT n FROM t
+
+== c commit-without-begin-is-an-error
+x CREATE TABLE t (n INTEGER); INSERT INTO t VALUES (1)
+f COMMIT
+f ROLLBACK
+q SELECT n FROM t
+
+== c begin-inside-a-transaction-is-an-error
+x CREATE TABLE t (n INTEGER)
+x BEGIN
+x INSERT INTO t VALUES (1)
+f BEGIN
+x INSERT INTO t VALUES (2)
+x ROLLBACK
+q SELECT COUNT(*) AS c FROM t
+f ROLLBACK
+
+== c a-failed-statement-does-not-end-the-transaction
+x CREATE TABLE t (id INTEGER PRIMARY KEY, name TEXT NOT NULL)
+x BEGIN
+x INSERT INTO t VALUES (1, 'a')
+f INSERT INTO t VALUES (1, 'dup')
+f INSERT INTO t VALUES (2, 'b'), (3, NULL)
+f SELECT * FROM nope
+x INSERT INTO t VALUES (4, 'd')
+x COMMIT
+qo SELECT id, name FROM t ORDER BY id
+
+== c rollback-after-a-failed-statement-undoes-everything
+x CREATE TABLE t (id INTEGER PRIMARY KEY, name TEXT NOT NULL); INSERT INTO t VALUES (1, 'a')
+x BEGIN
+x INSERT INTO t VALUES (2, 'b')
+f INSERT INTO t VALUES (2, 'dup')
+x UPDATE t SET name = 'changed'
+x ROLLBACK
+q SELECT id, name FROM t
+
+== c rollback-restores-updated-and-deleted-rows-exactly
+x CREATE TABLE t (id INTEGER, s TEXT, r REAL); INSERT INTO t VALUES (1, 'a', 1.5), (2, NULL, 2.5), (3, 'c', NULL)
+x BEGIN
+x UPDATE t SET s = 'z', r = 0
+x DELETE FROM t
+x INSERT INTO t VALUES (9, 'new', 9.5)
+x ROLLBACK
+qo SELECT id, s, r FROM t ORDER BY id
+
+== c constraints-are-as-before-after-rollback
+x CREATE TABLE t (id INTEGER PRIMARY KEY, email TEXT UNIQUE)
+x INSERT INTO t VALUES (1, 'a@x')
+x BEGIN
+x DELETE FROM t
+x INSERT INTO t VALUES (5, 'b@x')
+x ROLLBACK
+f INSERT INTO t VALUES (1, 'c@x')
+f INSERT INTO t VALUES (2, 'a@x')
+x INSERT INTO t VALUES (5, 'b@x')
+qo SELECT id, email FROM t ORDER BY id
+
+== s assigned-keys-start-over-after-rollback
+x CREATE TABLE t (id INTEGER PRIMARY KEY, name TEXT)
+x INSERT INTO t (name) VALUES ('a')
+x BEGIN
+x INSERT INTO t (name) VALUES ('b'), ('c')
+x ROLLBACK
+x INSERT INTO t (name) VALUES ('d')
+qo SELECT id, name FROM t ORDER BY id
+
+== c commit-makes-later-rollback-harmless
+x CREATE TABLE t (n INTEGER)
+x BEGIN
+x INSERT INTO t VALUES (1)
+x COMMIT
+f ROLLBACK
+x INSERT INTO t VALUES (2)
+q SELECT n FROM t
+
+== c rollback-undoes-a-table-dropped-and-recreated
+x CREATE TABLE t (a INTEGER); INSERT INTO t VALUES (1), (2)
+x BEGIN
+x DROP TABLE t
+x CREATE TABLE t (b TEXT, c TEXT)
+x INSERT INTO t VALUES ('x', 'y')
+x ROLLBACK
+q SELECT * FROM t
+
+== c two-databases-have-separate-transactions
+x CREATE TABLE t (n INTEGER); INSERT INTO t VALUES (1)
+db second
+x CREATE TABLE t (n INTEGER); INSERT INTO t VALUES (100)
+x BEGIN
+x INSERT INTO t VALUES (200)
+db main
+x BEGIN
+x INSERT INTO t VALUES (2)
+x COMMIT
+f COMMIT
+db second
+q SELECT n FROM t
+x ROLLBACK
+q SELECT n FROM t
+db main
+q SELECT n FROM t
+
+== c save-and-load-keep-committed-work
+x CREATE TABLE t (n INTEGER)
+x BEGIN
+x INSERT INTO t VALUES (1), (2)
+x COMMIT
+r
+x BEGIN
+x INSERT INTO t VALUES (3)
+x ROLLBACK
+q SELECT n FROM t
+
+== c work-before-begin-survives-rollback
+x CREATE TABLE t (n INTEGER)
+x INSERT INTO t VALUES (1)
+x UPDATE t SET n = 5
+x BEGIN
+x UPDATE t SET n = 6
+x DELETE FROM t
+x ROLLBACK
+x BEGIN
+x ROLLBACK
+q SELECT n FROM t

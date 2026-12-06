@@ -1,0 +1,137 @@
+# What a typed cell becomes, and what comes back from get / getInput.
+
+== 1 integer+decimal-negative-zero+plain-text
+set A1 42
+val A1 42
+inp A1 42
+new p2
+set A1 3.25
+set A2 -7
+set A3 0
+vals A1:A3 [3.25, -7, 0]
+new p3
+set A1 hello world
+val A1 "hello world"
+inp A1 hello world
+
+== 1 empty-cell+clear-with-empty-string+overwrite-formula-with-value
+val A1 null
+inp A1
+val ZZ10000 null
+new p2
+set A1 5
+set B1 =A1+1
+set A1
+val A1 null
+inp A1
+val B1 1
+new p3
+set A1 =1+1
+set A1 7
+val A1 7
+inp A1 7
+
+== 1 formula-input-is-kept+large-integer+boolean-upper
+set A1 =SUM(B1:B3)*2
+inp A1 =SUM(B1:B3)*2
+val A1 0
+new p2
+set A1 123456789012
+set B1 =A1+1
+val B1 123456789013
+new p3
+set A1 TRUE
+set A2 FALSE
+val A1 true
+val A2 false
+
+== 1 boolean-cell-in-a-formula+number-with-spaces-around+exponent-notation
+set A1 TRUE
+set B1 =A1+1
+set C1 =IF(A1,"yes","no")
+val B1 2
+val C1 "yes"
+new p2
+setj A1 " 3.5 "
+set B1 =A1*2
+val A1 3.5
+val B1 7
+new p3
+set A1 1e3
+set A2 2.5E-1
+set A3 1E+2
+vals A1:A3 [1000, 0.25, 100]
+
+== 1 leading-plus-and-bare-dot+leading-zeros+digits-then-letters-are-text
+set A1 +5
+set A2 .5
+set A3 5.
+set A4 -.25
+vals A1:A4 [5, 0.5, 5, -0.25]
+new p2
+set A1 007
+set B1 =A1+1
+val A1 7
+val B1 8
+new p3
+set A1 12abc
+set A2 3 apples
+vals A1:A2 ["12abc", "3 apples"]
+
+== 1 formula-returning-formula-lookalike+formula-returning-numeric-text
+set A1 ="=1+1"
+set B1 =A1
+val A1 "=1+1"
+val B1 "=1+1"
+new p2
+set A1 ="12"
+set B1 =ISTEXT(A1)
+set C1 =ISNUMBER(A1)
+val A1 "12"
+val B1 true
+val C1 false
+
+== 2 boolean-any-case
+set A1 true
+set A2 False
+val A1 true
+val A2 false
+
+== 3 percent
+set A1 50%
+set A2 12.5%
+set A3 =A1*200
+vals A1:A3 [0.5, 0.125, 100]
+
+== 3 negative-percent-and-exponent
+set A1 -5%
+set A2 -1e2
+vals A1:A2 [-0.05, -100]
+
+== 3 apostrophe-forces-text
+set A1 '123
+set B1 =A1&"x"
+set C1 =ISTEXT(A1)
+val A1 "123"
+val B1 "123x"
+val C1 true
+inp A1 '123
+
+== 3 apostrophe-before-formula-or-boolean
+set A1 '=1+1
+set A2 'TRUE
+val A1 "=1+1"
+val A2 "TRUE"
+
+== 3 hex-and-binary-lookalikes-are-text
+set A1 0x10
+set A2 0b11
+val A1 "0x10"
+val A2 "0b11"
+
+== 2 infinity-and-nan-are-text
+set A1 Infinity
+set A2 NaN
+val A1 "Infinity"
+val A2 "NaN"
+

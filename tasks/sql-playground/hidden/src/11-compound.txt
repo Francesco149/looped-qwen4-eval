@@ -1,0 +1,111 @@
+# UNION and UNION ALL.
+
+== p union-all-keeps-everything
+x CREATE TABLE a (n INTEGER); INSERT INTO a VALUES (1), (2)
+x CREATE TABLE b (n INTEGER); INSERT INTO b VALUES (2), (3)
+q SELECT n FROM a UNION ALL SELECT n FROM b
+
+== p union-removes-duplicates
+x CREATE TABLE a (n INTEGER); INSERT INTO a VALUES (1), (2)
+x CREATE TABLE b (n INTEGER); INSERT INTO b VALUES (2), (3)
+q SELECT n FROM a UNION SELECT n FROM b
+
+== p union-of-text-columns
+x CREATE TABLE a (name TEXT); INSERT INTO a VALUES ('x'), ('y')
+x CREATE TABLE b (title TEXT); INSERT INTO b VALUES ('z')
+q SELECT name FROM a UNION ALL SELECT title FROM b
+
+== p union-of-constants
+q SELECT 1 AS n UNION ALL SELECT 2 UNION ALL SELECT 3
+
+== p union-with-where-in-each-part
+x CREATE TABLE a (n INTEGER); INSERT INTO a VALUES (1), (2), (3)
+x CREATE TABLE b (n INTEGER); INSERT INTO b VALUES (10), (20), (30)
+q SELECT n FROM a WHERE n > 1 UNION ALL SELECT n FROM b WHERE n < 30
+
+== p union-of-two-columns
+x CREATE TABLE a (n INTEGER, s TEXT); INSERT INTO a VALUES (1, 'x'), (2, 'y')
+x CREATE TABLE b (n INTEGER, s TEXT); INSERT INTO b VALUES (3, 'z')
+q SELECT n, s FROM a UNION ALL SELECT n, s FROM b
+
+== c union-removes-duplicates-within-one-side-too
+x CREATE TABLE a (n INTEGER); INSERT INTO a VALUES (1), (1), (2)
+x CREATE TABLE b (n INTEGER); INSERT INTO b VALUES (5), (5)
+q SELECT n FROM a UNION SELECT n FROM b
+q SELECT n FROM a UNION ALL SELECT n FROM b
+
+== c union-compares-whole-rows
+x CREATE TABLE a (n INTEGER, s TEXT); INSERT INTO a VALUES (1, 'x'), (1, 'y')
+x CREATE TABLE b (n INTEGER, s TEXT); INSERT INTO b VALUES (1, 'x'), (2, 'x'), (1, 'X')
+q SELECT n, s FROM a UNION SELECT n, s FROM b
+
+== c union-treats-nulls-as-equal
+x CREATE TABLE a (n INTEGER, s TEXT); INSERT INTO a VALUES (NULL, 'x'), (NULL, NULL), (1, NULL)
+x CREATE TABLE b (n INTEGER, s TEXT); INSERT INTO b VALUES (NULL, 'x'), (NULL, NULL), (NULL, NULL)
+q SELECT n, s FROM a UNION SELECT n, s FROM b
+
+== c column-names-come-from-the-first-part
+x CREATE TABLE a (n INTEGER, s TEXT); INSERT INTO a VALUES (1, 'x')
+x CREATE TABLE b (m INTEGER, t TEXT); INSERT INTO b VALUES (2, 'y')
+q SELECT n AS num, s FROM a UNION ALL SELECT m, t AS other FROM b
+
+== c order-by-sorts-the-whole-union
+x CREATE TABLE a (n INTEGER); INSERT INTO a VALUES (5), (1)
+x CREATE TABLE b (n INTEGER); INSERT INTO b VALUES (4), (2), (9)
+qo SELECT n FROM a UNION ALL SELECT n FROM b ORDER BY n
+qo SELECT n FROM a UNION SELECT n FROM b ORDER BY n DESC
+qo SELECT n AS v FROM a UNION ALL SELECT n FROM b ORDER BY v
+qo SELECT n, 'a' AS src FROM a UNION ALL SELECT n, 'b' FROM b ORDER BY 2 DESC, 1
+
+== c limit-applies-to-the-whole-union
+x CREATE TABLE a (n INTEGER); INSERT INTO a VALUES (5), (1)
+x CREATE TABLE b (n INTEGER); INSERT INTO b VALUES (4), (2), (9)
+qo SELECT n FROM a UNION ALL SELECT n FROM b ORDER BY n LIMIT 3
+qo SELECT n FROM a UNION ALL SELECT n FROM b ORDER BY n LIMIT 2 OFFSET 3
+q SELECT COUNT(*) AS c FROM a WHERE n IN (SELECT n FROM a UNION ALL SELECT n FROM b ORDER BY n LIMIT 1)
+
+== c three-parts-mixing-union-and-union-all
+x CREATE TABLE a (n INTEGER); INSERT INTO a VALUES (1), (1)
+x CREATE TABLE b (n INTEGER); INSERT INTO b VALUES (1), (2)
+x CREATE TABLE c (n INTEGER); INSERT INTO c VALUES (2), (2)
+q SELECT n FROM a UNION ALL SELECT n FROM b UNION SELECT n FROM c
+q SELECT n FROM a UNION SELECT n FROM b UNION ALL SELECT n FROM c
+q SELECT n FROM a UNION ALL SELECT n FROM b UNION ALL SELECT n FROM c
+
+== c different-column-counts-are-an-error
+x CREATE TABLE a (n INTEGER, s TEXT); INSERT INTO a VALUES (1, 'x')
+f SELECT n, s FROM a UNION SELECT n FROM a
+f SELECT n FROM a UNION ALL SELECT n, s FROM a
+q SELECT n FROM a UNION ALL SELECT n FROM a
+
+== c union-of-a-table-with-itself
+x CREATE TABLE t (n INTEGER, k TEXT); INSERT INTO t VALUES (1, 'a'), (2, 'b'), (3, 'a')
+q SELECT n FROM t WHERE k = 'a' UNION SELECT n FROM t WHERE n > 1
+q SELECT k FROM t UNION SELECT k FROM t
+
+== c union-with-aggregates-and-group-by
+x CREATE TABLE t (k TEXT, v INTEGER); INSERT INTO t VALUES ('a', 1), ('a', 2), ('b', 10)
+q SELECT k, SUM(v) AS s FROM t GROUP BY k UNION ALL SELECT 'total', SUM(v) FROM t
+q SELECT COUNT(*) AS c FROM t UNION SELECT MAX(v) FROM t
+
+== c union-integer-and-real-of-the-same-value-are-one
+q SELECT 1 AS v UNION SELECT 1.0 UNION SELECT 2
+q SELECT 'a' AS v UNION SELECT 'A' UNION SELECT 'a'
+
+== c union-of-a-number-and-its-text-keeps-both
+q SELECT 1 AS v UNION SELECT '1'
+
+== c union-with-distinct-in-a-part
+x CREATE TABLE t (n INTEGER); INSERT INTO t VALUES (1), (1), (2)
+q SELECT DISTINCT n FROM t UNION ALL SELECT n FROM t
+
+== c insert-from-a-union
+x CREATE TABLE a (n INTEGER); INSERT INTO a VALUES (1), (2)
+x CREATE TABLE b (n INTEGER); INSERT INTO b VALUES (2), (3)
+x CREATE TABLE u (n INTEGER); INSERT INTO u SELECT n FROM a UNION SELECT n FROM b
+qo SELECT n FROM u ORDER BY n
+
+== c order-by-unknown-column-of-a-union-is-an-error
+x CREATE TABLE a (n INTEGER, m INTEGER); INSERT INTO a VALUES (1, 2)
+f SELECT n FROM a UNION SELECT n FROM a ORDER BY m
+qo SELECT n FROM a UNION SELECT m FROM a ORDER BY n

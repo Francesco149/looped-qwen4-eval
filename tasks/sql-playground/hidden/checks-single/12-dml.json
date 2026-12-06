@@ -1,0 +1,1542 @@
+[
+ {
+  "name": "insert-one-row",
+  "tier": 1,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (id INTEGER, name TEXT)"
+    ],
+    [
+     "x",
+     "INSERT INTO t VALUES (1, 'a')"
+    ],
+    [
+     "q",
+     "SELECT id, name FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "id",
+        "name"
+       ],
+       "rows": [
+        [
+         1,
+         "a"
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "insert-several-rows",
+  "tier": 1,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (id INTEGER, name TEXT)"
+    ],
+    [
+     "x",
+     "INSERT INTO t VALUES (1, 'a'), (2, 'b'), (3, 'c')"
+    ],
+    [
+     "q",
+     "SELECT id, name FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "id",
+        "name"
+       ],
+       "rows": [
+        [
+         1,
+         "a"
+        ],
+        [
+         2,
+         "b"
+        ],
+        [
+         3,
+         "c"
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "insert-with-a-column-list",
+  "tier": 1,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (id INTEGER, name TEXT, city TEXT)"
+    ],
+    [
+     "x",
+     "INSERT INTO t (id, name, city) VALUES (1, 'a', 'x')"
+    ],
+    [
+     "q",
+     "SELECT id, name, city FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "id",
+        "name",
+        "city"
+       ],
+       "rows": [
+        [
+         1,
+         "a",
+         "x"
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "update-with-where",
+  "tier": 1,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (id INTEGER, name TEXT); INSERT INTO t VALUES (1, 'a'), (2, 'b')"
+    ],
+    [
+     "x",
+     "UPDATE t SET name = 'z' WHERE id = 2"
+    ],
+    [
+     "q",
+     "SELECT id, name FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "id",
+        "name"
+       ],
+       "rows": [
+        [
+         1,
+         "a"
+        ],
+        [
+         2,
+         "z"
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "delete-with-where",
+  "tier": 1,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (id INTEGER, name TEXT); INSERT INTO t VALUES (1, 'a'), (2, 'b'), (3, 'c')"
+    ],
+    [
+     "x",
+     "DELETE FROM t WHERE id = 2"
+    ],
+    [
+     "q",
+     "SELECT id, name FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "id",
+        "name"
+       ],
+       "rows": [
+        [
+         1,
+         "a"
+        ],
+        [
+         3,
+         "c"
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "insert-select",
+  "tier": 1,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE src (id INTEGER, name TEXT); INSERT INTO src VALUES (1, 'a'), (2, 'b')"
+    ],
+    [
+     "x",
+     "CREATE TABLE dst (id INTEGER, name TEXT)"
+    ],
+    [
+     "x",
+     "INSERT INTO dst SELECT id, name FROM src"
+    ],
+    [
+     "q",
+     "SELECT id, name FROM dst",
+     false,
+     [
+      {
+       "columns": [
+        "id",
+        "name"
+       ],
+       "rows": [
+        [
+         1,
+         "a"
+        ],
+        [
+         2,
+         "b"
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "drop-table",
+  "tier": 1,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (id INTEGER); INSERT INTO t VALUES (1)"
+    ],
+    [
+     "x",
+     "CREATE TABLE keep (id INTEGER); INSERT INTO keep VALUES (2)"
+    ],
+    [
+     "x",
+     "DROP TABLE t"
+    ],
+    [
+     "f",
+     "SELECT * FROM t"
+    ],
+    [
+     "q",
+     "SELECT id FROM keep",
+     false,
+     [
+      {
+       "columns": [
+        "id"
+       ],
+       "rows": [
+        [
+         2
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "update-every-row",
+  "tier": 1,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (id INTEGER, n INTEGER); INSERT INTO t VALUES (1, 10), (2, 20)"
+    ],
+    [
+     "x",
+     "UPDATE t SET n = n + 1"
+    ],
+    [
+     "q",
+     "SELECT id, n FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "id",
+        "n"
+       ],
+       "rows": [
+        [
+         1,
+         11
+        ],
+        [
+         2,
+         21
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "delete-every-row",
+  "tier": 1,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (id INTEGER); INSERT INTO t VALUES (1), (2)"
+    ],
+    [
+     "x",
+     "DELETE FROM t"
+    ],
+    [
+     "q",
+     "SELECT COUNT(*) AS c FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "c"
+       ],
+       "rows": [
+        [
+         0
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "column-list-in-another-order",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (id INTEGER, name TEXT, city TEXT)"
+    ],
+    [
+     "x",
+     "INSERT INTO t (city, id, name) VALUES ('x', 1, 'a'), ('y', 2, 'b')"
+    ],
+    [
+     "q",
+     "SELECT id, name, city FROM t ORDER BY id",
+     true,
+     [
+      {
+       "columns": [
+        "id",
+        "name",
+        "city"
+       ],
+       "rows": [
+        [
+         1,
+         "a",
+         "x"
+        ],
+        [
+         2,
+         "b",
+         "y"
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT * FROM t WHERE id = 1",
+     false,
+     [
+      {
+       "columns": [
+        "id",
+        "name",
+        "city"
+       ],
+       "rows": [
+        [
+         1,
+         "a",
+         "x"
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "omitted-columns-are-null",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (id INTEGER, name TEXT, city TEXT)"
+    ],
+    [
+     "x",
+     "INSERT INTO t (name) VALUES ('a')"
+    ],
+    [
+     "x",
+     "INSERT INTO t (city, id) VALUES ('x', 2)"
+    ],
+    [
+     "q",
+     "SELECT id, name, city FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "id",
+        "name",
+        "city"
+       ],
+       "rows": [
+        [
+         null,
+         "a",
+         null
+        ],
+        [
+         2,
+         null,
+         "x"
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "insert-expressions",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (n INTEGER, s TEXT)"
+    ],
+    [
+     "x",
+     "INSERT INTO t VALUES (2 * 3 + 1, UPPER('ab') || 'c'), (-4, NULL), (ABS(-9), 'it''s')"
+    ],
+    [
+     "q",
+     "SELECT n, s FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "n",
+        "s"
+       ],
+       "rows": [
+        [
+         7,
+         "ABc"
+        ],
+        [
+         -4,
+         null
+        ],
+        [
+         9,
+         "it's"
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "insert-select-with-a-column-list-and-expressions",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE src (id INTEGER, price REAL, qty INTEGER); INSERT INTO src VALUES (1, 2.5, 4), (2, 10, 1), (3, 1, 1)"
+    ],
+    [
+     "x",
+     "CREATE TABLE dst (total REAL, ref INTEGER, note TEXT)"
+    ],
+    [
+     "x",
+     "INSERT INTO dst (ref, total) SELECT id, price * qty FROM src WHERE qty >= 1 AND id < 3"
+    ],
+    [
+     "q",
+     "SELECT ref, total, note FROM dst ORDER BY ref",
+     true,
+     [
+      {
+       "columns": [
+        "ref",
+        "total",
+        "note"
+       ],
+       "rows": [
+        [
+         1,
+         10.0,
+         null
+        ],
+        [
+         2,
+         10.0,
+         null
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "insert-select-from-the-same-table",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (n INTEGER); INSERT INTO t VALUES (1), (2), (3)"
+    ],
+    [
+     "x",
+     "INSERT INTO t SELECT n + 10 FROM t"
+    ],
+    [
+     "q",
+     "SELECT n FROM t ORDER BY n",
+     true,
+     [
+      {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         1
+        ],
+        [
+         2
+        ],
+        [
+         3
+        ],
+        [
+         11
+        ],
+        [
+         12
+        ],
+        [
+         13
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "x",
+     "INSERT INTO t SELECT n FROM t WHERE n > 10"
+    ],
+    [
+     "q",
+     "SELECT COUNT(*) AS c, SUM(n) AS s FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "c",
+        "s"
+       ],
+       "rows": [
+        [
+         9,
+         78
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "insert-select-with-aggregates-and-order",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE s (k TEXT, v INTEGER); INSERT INTO s VALUES ('a', 1), ('b', 5), ('a', 2), ('c', 9)"
+    ],
+    [
+     "x",
+     "CREATE TABLE totals (k TEXT, total INTEGER)"
+    ],
+    [
+     "x",
+     "INSERT INTO totals SELECT k, SUM(v) FROM s GROUP BY k"
+    ],
+    [
+     "q",
+     "SELECT k, total FROM totals ORDER BY k",
+     true,
+     [
+      {
+       "columns": [
+        "k",
+        "total"
+       ],
+       "rows": [
+        [
+         "a",
+         3
+        ],
+        [
+         "b",
+         5
+        ],
+        [
+         "c",
+         9
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "x",
+     "CREATE TABLE winners (k TEXT)"
+    ],
+    [
+     "x",
+     "INSERT INTO winners SELECT k FROM s ORDER BY v DESC LIMIT 2"
+    ],
+    [
+     "q",
+     "SELECT k FROM winners",
+     false,
+     [
+      {
+       "columns": [
+        "k"
+       ],
+       "rows": [
+        [
+         "c"
+        ],
+        [
+         "b"
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "update-several-columns",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (id INTEGER, a INTEGER, b TEXT); INSERT INTO t VALUES (1, 10, 'x'), (2, 20, 'y')"
+    ],
+    [
+     "x",
+     "UPDATE t SET a = a * 2, b = b || '!' WHERE id = 1"
+    ],
+    [
+     "q",
+     "SELECT id, a, b FROM t ORDER BY id",
+     true,
+     [
+      {
+       "columns": [
+        "id",
+        "a",
+        "b"
+       ],
+       "rows": [
+        [
+         1,
+         20,
+         "x!"
+        ],
+        [
+         2,
+         20,
+         "y"
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "update-reads-the-old-values-of-the-row",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (a INTEGER, b INTEGER); INSERT INTO t VALUES (1, 2), (10, 20)"
+    ],
+    [
+     "x",
+     "UPDATE t SET a = b, b = a"
+    ],
+    [
+     "q",
+     "SELECT a, b FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "a",
+        "b"
+       ],
+       "rows": [
+        [
+         2,
+         1
+        ],
+        [
+         20,
+         10
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "x",
+     "UPDATE t SET a = a + 1, b = a"
+    ],
+    [
+     "q",
+     "SELECT a, b FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "a",
+        "b"
+       ],
+       "rows": [
+        [
+         3,
+         2
+        ],
+        [
+         21,
+         20
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "update-and-delete-that-match-nothing",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (id INTEGER, n INTEGER); INSERT INTO t VALUES (1, 10)"
+    ],
+    [
+     "x",
+     "UPDATE t SET n = 0 WHERE id = 99"
+    ],
+    [
+     "x",
+     "DELETE FROM t WHERE id = 99"
+    ],
+    [
+     "q",
+     "SELECT id, n FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "id",
+        "n"
+       ],
+       "rows": [
+        [
+         1,
+         10
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "update-with-case-and-functions",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (name TEXT, score INTEGER, grade TEXT); INSERT INTO t VALUES ('ada', 90, NULL), ('ben', 40, NULL), ('cy', NULL, NULL)"
+    ],
+    [
+     "x",
+     "UPDATE t SET grade = CASE WHEN score >= 50 THEN 'pass' WHEN score < 50 THEN 'fail' ELSE 'none' END, name = UPPER(SUBSTR(name, 1, 1)) || SUBSTR(name, 2)"
+    ],
+    [
+     "q",
+     "SELECT name, grade FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "name",
+        "grade"
+       ],
+       "rows": [
+        [
+         "Ada",
+         "pass"
+        ],
+        [
+         "Ben",
+         "fail"
+        ],
+        [
+         "Cy",
+         "none"
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "update-with-a-condition-on-the-updated-column",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (n INTEGER); INSERT INTO t VALUES (1), (2), (3), (4)"
+    ],
+    [
+     "x",
+     "UPDATE t SET n = n + 1 WHERE n < 3"
+    ],
+    [
+     "q",
+     "SELECT n FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         2
+        ],
+        [
+         3
+        ],
+        [
+         3
+        ],
+        [
+         4
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "x",
+     "UPDATE t SET n = n * 10 WHERE n IN (SELECT n FROM t WHERE n >= 3)"
+    ],
+    [
+     "q",
+     "SELECT n FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         2
+        ],
+        [
+         30
+        ],
+        [
+         30
+        ],
+        [
+         40
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "update-from-an-aggregate-of-the-same-table",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (n INTEGER, peak INTEGER); INSERT INTO t VALUES (1, 0), (5, 0), (3, 0)"
+    ],
+    [
+     "x",
+     "UPDATE t SET peak = (SELECT MAX(n) FROM t), n = n - (SELECT MIN(n) FROM t)"
+    ],
+    [
+     "q",
+     "SELECT n, peak FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "n",
+        "peak"
+       ],
+       "rows": [
+        [
+         0,
+         5
+        ],
+        [
+         4,
+         5
+        ],
+        [
+         2,
+         5
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "delete-with-a-compound-condition",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (id INTEGER, k TEXT, n INTEGER); INSERT INTO t VALUES (1, 'a', 5), (2, 'b', 50), (3, 'a', 500), (4, NULL, 1)"
+    ],
+    [
+     "x",
+     "DELETE FROM t WHERE k = 'a' AND n > 10 OR k IS NULL"
+    ],
+    [
+     "q",
+     "SELECT id FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "id"
+       ],
+       "rows": [
+        [
+         1
+        ],
+        [
+         2
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "delete-compared-with-an-aggregate-of-the-same-table",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (n INTEGER); INSERT INTO t VALUES (1), (2), (3), (10)"
+    ],
+    [
+     "x",
+     "DELETE FROM t WHERE n > (SELECT AVG(n) FROM t)"
+    ],
+    [
+     "q",
+     "SELECT n FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         1
+        ],
+        [
+         2
+        ],
+        [
+         3
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "wrong-number-of-values-is-an-error",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (a INTEGER, b TEXT); INSERT INTO t VALUES (1, 'x')"
+    ],
+    [
+     "f",
+     "INSERT INTO t VALUES (2)"
+    ],
+    [
+     "f",
+     "INSERT INTO t VALUES (2, 'y', 3)"
+    ],
+    [
+     "f",
+     "INSERT INTO t (a) VALUES (2, 'y')"
+    ],
+    [
+     "f",
+     "INSERT INTO t VALUES (3, 'z'), (4)"
+    ],
+    [
+     "q",
+     "SELECT a, b FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "a",
+        "b"
+       ],
+       "rows": [
+        [
+         1,
+         "x"
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "unknown-table-or-column-in-a-change-is-an-error",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (a INTEGER, b TEXT); INSERT INTO t VALUES (1, 'x')"
+    ],
+    [
+     "f",
+     "INSERT INTO nope VALUES (1)"
+    ],
+    [
+     "f",
+     "INSERT INTO t (a, c) VALUES (1, 2)"
+    ],
+    [
+     "f",
+     "UPDATE t SET c = 1"
+    ],
+    [
+     "f",
+     "UPDATE t SET a = 2 WHERE c = 1"
+    ],
+    [
+     "f",
+     "DELETE FROM t WHERE c = 1"
+    ],
+    [
+     "f",
+     "UPDATE nope SET a = 1"
+    ],
+    [
+     "f",
+     "DELETE FROM nope"
+    ],
+    [
+     "q",
+     "SELECT a, b FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "a",
+        "b"
+       ],
+       "rows": [
+        [
+         1,
+         "x"
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "create-an-existing-table-is-an-error",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (a INTEGER); INSERT INTO t VALUES (1)"
+    ],
+    [
+     "f",
+     "CREATE TABLE t (b TEXT)"
+    ],
+    [
+     "f",
+     "CREATE TABLE T (b TEXT)"
+    ],
+    [
+     "q",
+     "SELECT a FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "a"
+       ],
+       "rows": [
+        [
+         1
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "drop-a-missing-table-is-an-error",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (a INTEGER)"
+    ],
+    [
+     "f",
+     "DROP TABLE nope"
+    ],
+    [
+     "x",
+     "DROP TABLE t"
+    ],
+    [
+     "f",
+     "DROP TABLE t"
+    ],
+    [
+     "f",
+     "INSERT INTO t VALUES (1)"
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "a-dropped-table-can-be-created-again",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (a INTEGER); INSERT INTO t VALUES (1), (2)"
+    ],
+    [
+     "x",
+     "DROP TABLE t"
+    ],
+    [
+     "x",
+     "CREATE TABLE t (b TEXT, c INTEGER)"
+    ],
+    [
+     "q",
+     "SELECT * FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "b",
+        "c"
+       ],
+       "rows": []
+      }
+     ],
+     false
+    ],
+    [
+     "x",
+     "INSERT INTO t VALUES ('x', 9)"
+    ],
+    [
+     "q",
+     "SELECT * FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "b",
+        "c"
+       ],
+       "rows": [
+        [
+         "x",
+         9
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "if-exists-and-if-not-exists",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "DROP TABLE IF EXISTS t"
+    ],
+    [
+     "x",
+     "CREATE TABLE IF NOT EXISTS t (a INTEGER)"
+    ],
+    [
+     "x",
+     "INSERT INTO t VALUES (1)"
+    ],
+    [
+     "x",
+     "CREATE TABLE IF NOT EXISTS t (b TEXT, c TEXT)"
+    ],
+    [
+     "q",
+     "SELECT * FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "a"
+       ],
+       "rows": [
+        [
+         1
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "x",
+     "DROP TABLE IF EXISTS t"
+    ],
+    [
+     "x",
+     "DROP TABLE IF EXISTS t"
+    ],
+    [
+     "f",
+     "SELECT * FROM t"
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "duplicate-column-in-create-is-an-error",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "f",
+     "CREATE TABLE t (a INTEGER, a TEXT)"
+    ],
+    [
+     "f",
+     "CREATE TABLE t (a INTEGER, A TEXT)"
+    ],
+    [
+     "x",
+     "CREATE TABLE t (a INTEGER, b TEXT)"
+    ],
+    [
+     "q",
+     "SELECT * FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "a",
+        "b"
+       ],
+       "rows": []
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "rows-with-the-same-values-are-separate-rows",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (n INTEGER, s TEXT); INSERT INTO t VALUES (1, 'x'), (1, 'x'), (1, 'x')"
+    ],
+    [
+     "x",
+     "DELETE FROM t WHERE n = 1 AND s = 'y'"
+    ],
+    [
+     "q",
+     "SELECT COUNT(*) AS c FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "c"
+       ],
+       "rows": [
+        [
+         3
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "x",
+     "UPDATE t SET s = 'z'"
+    ],
+    [
+     "q",
+     "SELECT DISTINCT s FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "s"
+       ],
+       "rows": [
+        [
+         "z"
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "values-with-quotes-commas-and-brackets-in-text",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (id INTEGER, s TEXT)"
+    ],
+    [
+     "x",
+     "INSERT INTO t VALUES (1, 'a, b'), (2, '(c)'), (3, 'd''e, (f)'), (4, 'x = 1; y')"
+    ],
+    [
+     "q",
+     "SELECT s FROM t ORDER BY id",
+     true,
+     [
+      {
+       "columns": [
+        "s"
+       ],
+       "rows": [
+        [
+         "a, b"
+        ],
+        [
+         "(c)"
+        ],
+        [
+         "d'e, (f)"
+        ],
+        [
+         "x = 1; y"
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT id FROM t WHERE s = 'a, b'",
+     false,
+     [
+      {
+       "columns": [
+        "id"
+       ],
+       "rows": [
+        [
+         1
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ }
+]

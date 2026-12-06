@@ -1,0 +1,1471 @@
+[
+ {
+  "name": "in-subquery",
+  "tier": 1,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE c (id INTEGER, name TEXT); INSERT INTO c VALUES (1, 'Ada'), (2, 'Ben'), (3, 'Cy')"
+    ],
+    [
+     "x",
+     "CREATE TABLE o (cid INTEGER, total INTEGER); INSERT INTO o VALUES (1, 5), (3, 50)"
+    ],
+    [
+     "q",
+     "SELECT name FROM c WHERE id IN (SELECT cid FROM o)",
+     false,
+     [
+      {
+       "columns": [
+        "name"
+       ],
+       "rows": [
+        [
+         "Ada"
+        ],
+        [
+         "Cy"
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "scalar-subquery-in-where",
+  "tier": 1,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (name TEXT, score INTEGER); INSERT INTO t VALUES ('a', 10), ('b', 30), ('c', 20)"
+    ],
+    [
+     "q",
+     "SELECT name FROM t WHERE score = (SELECT MAX(score) FROM t)",
+     false,
+     [
+      {
+       "columns": [
+        "name"
+       ],
+       "rows": [
+        [
+         "b"
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "exists",
+  "tier": 1,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE c (id INTEGER, name TEXT); INSERT INTO c VALUES (1, 'Ada'), (2, 'Ben'), (3, 'Cy')"
+    ],
+    [
+     "x",
+     "CREATE TABLE o (cid INTEGER, total INTEGER); INSERT INTO o VALUES (1, 5), (3, 50)"
+    ],
+    [
+     "q",
+     "SELECT name FROM c WHERE EXISTS (SELECT 1 FROM o WHERE o.cid = c.id)",
+     false,
+     [
+      {
+       "columns": [
+        "name"
+       ],
+       "rows": [
+        [
+         "Ada"
+        ],
+        [
+         "Cy"
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "scalar-subquery-in-the-select-list",
+  "tier": 1,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (n INTEGER); INSERT INTO t VALUES (1), (2), (3)"
+    ],
+    [
+     "q",
+     "SELECT n, (SELECT MAX(n) FROM t) AS peak FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "n",
+        "peak"
+       ],
+       "rows": [
+        [
+         1,
+         3
+        ],
+        [
+         2,
+         3
+        ],
+        [
+         3,
+         3
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "compare-with-the-average",
+  "tier": 1,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (name TEXT, score INTEGER); INSERT INTO t VALUES ('a', 10), ('b', 30), ('c', 20)"
+    ],
+    [
+     "q",
+     "SELECT name FROM t WHERE score > (SELECT AVG(score) FROM t)",
+     false,
+     [
+      {
+       "columns": [
+        "name"
+       ],
+       "rows": [
+        [
+         "b"
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "in-subquery-with-where",
+  "tier": 1,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE c (id INTEGER, name TEXT); INSERT INTO c VALUES (1, 'Ada'), (2, 'Ben'), (3, 'Cy')"
+    ],
+    [
+     "x",
+     "CREATE TABLE o (cid INTEGER, total INTEGER); INSERT INTO o VALUES (1, 5), (3, 50), (2, 7)"
+    ],
+    [
+     "q",
+     "SELECT name FROM c WHERE id IN (SELECT cid FROM o WHERE total > 6)",
+     false,
+     [
+      {
+       "columns": [
+        "name"
+       ],
+       "rows": [
+        [
+         "Ben"
+        ],
+        [
+         "Cy"
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "not-in-subquery",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE c (id INTEGER, name TEXT); INSERT INTO c VALUES (1, 'Ada'), (2, 'Ben'), (3, 'Cy')"
+    ],
+    [
+     "x",
+     "CREATE TABLE o (cid INTEGER, total INTEGER); INSERT INTO o VALUES (1, 5), (3, 50)"
+    ],
+    [
+     "q",
+     "SELECT name FROM c WHERE id NOT IN (SELECT cid FROM o)",
+     false,
+     [
+      {
+       "columns": [
+        "name"
+       ],
+       "rows": [
+        [
+         "Ben"
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "not-in-subquery-with-a-null-finds-nothing",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE c (id INTEGER, name TEXT); INSERT INTO c VALUES (1, 'Ada'), (2, 'Ben'), (3, 'Cy')"
+    ],
+    [
+     "x",
+     "CREATE TABLE o (cid INTEGER, total INTEGER); INSERT INTO o VALUES (1, 5), (NULL, 50)"
+    ],
+    [
+     "q",
+     "SELECT name FROM c WHERE id NOT IN (SELECT cid FROM o)",
+     false,
+     [
+      {
+       "columns": [
+        "name"
+       ],
+       "rows": []
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT name FROM c WHERE id IN (SELECT cid FROM o)",
+     false,
+     [
+      {
+       "columns": [
+        "name"
+       ],
+       "rows": [
+        [
+         "Ada"
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT name FROM c WHERE id NOT IN (SELECT cid FROM o WHERE cid IS NOT NULL)",
+     false,
+     [
+      {
+       "columns": [
+        "name"
+       ],
+       "rows": [
+        [
+         "Ben"
+        ],
+        [
+         "Cy"
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "in-and-not-in-an-empty-subquery",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE c (id INTEGER, name TEXT); INSERT INTO c VALUES (1, 'Ada'), (NULL, 'Nobody')"
+    ],
+    [
+     "x",
+     "CREATE TABLE o (cid INTEGER)"
+    ],
+    [
+     "q",
+     "SELECT name FROM c WHERE id IN (SELECT cid FROM o)",
+     false,
+     [
+      {
+       "columns": [
+        "name"
+       ],
+       "rows": []
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT name FROM c WHERE id NOT IN (SELECT cid FROM o)",
+     false,
+     [
+      {
+       "columns": [
+        "name"
+       ],
+       "rows": [
+        [
+         "Ada"
+        ],
+        [
+         "Nobody"
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "not-exists",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE c (id INTEGER, name TEXT); INSERT INTO c VALUES (1, 'Ada'), (2, 'Ben'), (3, 'Cy')"
+    ],
+    [
+     "x",
+     "CREATE TABLE o (cid INTEGER, total INTEGER); INSERT INTO o VALUES (1, 5), (NULL, 50)"
+    ],
+    [
+     "q",
+     "SELECT name FROM c WHERE NOT EXISTS (SELECT 1 FROM o WHERE o.cid = c.id)",
+     false,
+     [
+      {
+       "columns": [
+        "name"
+       ],
+       "rows": [
+        [
+         "Ben"
+        ],
+        [
+         "Cy"
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "exists-does-not-care-what-is-selected",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (n INTEGER); INSERT INTO t VALUES (1), (2)"
+    ],
+    [
+     "x",
+     "CREATE TABLE e (v INTEGER)"
+    ],
+    [
+     "q",
+     "SELECT n FROM t WHERE EXISTS (SELECT NULL FROM t)",
+     false,
+     [
+      {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         1
+        ],
+        [
+         2
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT n FROM t WHERE EXISTS (SELECT 0 FROM t WHERE n > 1)",
+     false,
+     [
+      {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         1
+        ],
+        [
+         2
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT n FROM t WHERE EXISTS (SELECT v FROM e)",
+     false,
+     [
+      {
+       "columns": [
+        "n"
+       ],
+       "rows": []
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT EXISTS (SELECT 1 FROM e) AS a, EXISTS (SELECT 1 FROM t) AS b, NOT EXISTS (SELECT 1 FROM e) AS c",
+     false,
+     [
+      {
+       "columns": [
+        "a",
+        "b",
+        "c"
+       ],
+       "rows": [
+        [
+         0,
+         1,
+         1
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "exists-over-an-aggregate-is-always-true",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (n INTEGER); INSERT INTO t VALUES (1)"
+    ],
+    [
+     "x",
+     "CREATE TABLE e (v INTEGER)"
+    ],
+    [
+     "q",
+     "SELECT n FROM t WHERE EXISTS (SELECT COUNT(*) FROM e)",
+     false,
+     [
+      {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         1
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT n FROM t WHERE EXISTS (SELECT MAX(v) FROM e)",
+     false,
+     [
+      {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         1
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "scalar-subquery-without-rows-is-null",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (n INTEGER); INSERT INTO t VALUES (1), (2)"
+    ],
+    [
+     "x",
+     "CREATE TABLE e (v INTEGER)"
+    ],
+    [
+     "q",
+     "SELECT n, (SELECT v FROM e) AS v FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "n",
+        "v"
+       ],
+       "rows": [
+        [
+         1,
+         null
+        ],
+        [
+         2,
+         null
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT n FROM t WHERE n > (SELECT v FROM e)",
+     false,
+     [
+      {
+       "columns": [
+        "n"
+       ],
+       "rows": []
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT COALESCE((SELECT v FROM e WHERE v > 5), -1) AS v",
+     false,
+     [
+      {
+       "columns": [
+        "v"
+       ],
+       "rows": [
+        [
+         -1
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "correlated-scalar-subquery-in-the-select-list",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE c (id INTEGER, name TEXT); INSERT INTO c VALUES (1, 'Ada'), (2, 'Ben'), (3, 'Cy')"
+    ],
+    [
+     "x",
+     "CREATE TABLE o (cid INTEGER, total INTEGER); INSERT INTO o VALUES (1, 5), (1, 50), (2, 7)"
+    ],
+    [
+     "q",
+     "SELECT name, (SELECT COUNT(*) FROM o WHERE o.cid = c.id) AS n, (SELECT SUM(total) FROM o WHERE o.cid = c.id) AS s FROM c",
+     false,
+     [
+      {
+       "columns": [
+        "name",
+        "n",
+        "s"
+       ],
+       "rows": [
+        [
+         "Ada",
+         2,
+         55
+        ],
+        [
+         "Ben",
+         1,
+         7
+        ],
+        [
+         "Cy",
+         0,
+         null
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "correlated-subquery-on-the-same-table",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE e (name TEXT, dept TEXT, pay INTEGER); INSERT INTO e VALUES ('a', 'x', 10), ('b', 'x', 30), ('c', 'y', 20), ('d', 'y', 20), ('e', 'z', 5)"
+    ],
+    [
+     "q",
+     "SELECT name FROM e AS o WHERE pay = (SELECT MAX(pay) FROM e AS i WHERE i.dept = o.dept)",
+     false,
+     [
+      {
+       "columns": [
+        "name"
+       ],
+       "rows": [
+        [
+         "b"
+        ],
+        [
+         "c"
+        ],
+        [
+         "d"
+        ],
+        [
+         "e"
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT name FROM e AS o WHERE pay > (SELECT AVG(pay) FROM e AS i WHERE i.dept = o.dept)",
+     false,
+     [
+      {
+       "columns": [
+        "name"
+       ],
+       "rows": [
+        [
+         "b"
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT name, (SELECT COUNT(*) FROM e AS i WHERE i.pay > o.pay) + 1 AS place FROM e AS o",
+     false,
+     [
+      {
+       "columns": [
+        "name",
+        "place"
+       ],
+       "rows": [
+        [
+         "a",
+         4
+        ],
+        [
+         "b",
+         1
+        ],
+        [
+         "c",
+         2
+        ],
+        [
+         "d",
+         2
+        ],
+        [
+         "e",
+         5
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "correlated-subquery-with-unqualified-inner-columns",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE c (id INTEGER, name TEXT); INSERT INTO c VALUES (1, 'Ada'), (2, 'Ben')"
+    ],
+    [
+     "x",
+     "CREATE TABLE o (cid INTEGER, total INTEGER); INSERT INTO o VALUES (1, 5), (1, 50), (2, 7)"
+    ],
+    [
+     "q",
+     "SELECT name, (SELECT MAX(total) FROM o WHERE cid = id) AS peak FROM c",
+     false,
+     [
+      {
+       "columns": [
+        "name",
+        "peak"
+       ],
+       "rows": [
+        [
+         "Ada",
+         50
+        ],
+        [
+         "Ben",
+         7
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT name FROM c WHERE EXISTS (SELECT 1 FROM o WHERE cid = id AND total > 10)",
+     false,
+     [
+      {
+       "columns": [
+        "name"
+       ],
+       "rows": [
+        [
+         "Ada"
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "inner-column-hides-the-outer-one",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE a (id INTEGER, v INTEGER); INSERT INTO a VALUES (1, 10), (2, 20)"
+    ],
+    [
+     "x",
+     "CREATE TABLE b (id INTEGER, w INTEGER); INSERT INTO b VALUES (2, 200), (3, 300)"
+    ],
+    [
+     "q",
+     "SELECT v FROM a WHERE EXISTS (SELECT 1 FROM b WHERE id = 3)",
+     false,
+     [
+      {
+       "columns": [
+        "v"
+       ],
+       "rows": [
+        [
+         10
+        ],
+        [
+         20
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT v, (SELECT w FROM b WHERE b.id = a.id) AS w FROM a",
+     false,
+     [
+      {
+       "columns": [
+        "v",
+        "w"
+       ],
+       "rows": [
+        [
+         10,
+         null
+        ],
+        [
+         20,
+         200
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT v FROM a WHERE id IN (SELECT id FROM b)",
+     false,
+     [
+      {
+       "columns": [
+        "v"
+       ],
+       "rows": [
+        [
+         20
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "subquery-inside-a-subquery",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE c (id INTEGER, name TEXT, city TEXT); INSERT INTO c VALUES (1, 'Ada', 'Leeds'), (2, 'Ben', 'York'), (3, 'Cy', 'Leeds')"
+    ],
+    [
+     "x",
+     "CREATE TABLE o (cid INTEGER, pid INTEGER); INSERT INTO o VALUES (1, 7), (2, 8), (3, 8)"
+    ],
+    [
+     "x",
+     "CREATE TABLE p (id INTEGER, title TEXT); INSERT INTO p VALUES (7, 'tea'), (8, 'mug')"
+    ],
+    [
+     "q",
+     "SELECT title FROM p WHERE id IN (SELECT pid FROM o WHERE cid IN (SELECT id FROM c WHERE city = 'Leeds'))",
+     false,
+     [
+      {
+       "columns": [
+        "title"
+       ],
+       "rows": [
+        [
+         "tea"
+        ],
+        [
+         "mug"
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT name FROM c WHERE EXISTS (SELECT 1 FROM o WHERE o.cid = c.id AND EXISTS (SELECT 1 FROM p WHERE p.id = o.pid AND p.title = 'mug'))",
+     false,
+     [
+      {
+       "columns": [
+        "name"
+       ],
+       "rows": [
+        [
+         "Ben"
+        ],
+        [
+         "Cy"
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "subquery-in-having-and-in-case",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (k TEXT, v INTEGER); INSERT INTO t VALUES ('a', 1), ('a', 2), ('b', 10), ('c', 4)"
+    ],
+    [
+     "q",
+     "SELECT k, SUM(v) AS s FROM t GROUP BY k HAVING SUM(v) > (SELECT AVG(v) FROM t)",
+     false,
+     [
+      {
+       "columns": [
+        "k",
+        "s"
+       ],
+       "rows": [
+        [
+         "b",
+         10
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT k, v, CASE WHEN v >= (SELECT AVG(v) FROM t) THEN 'high' ELSE 'low' END AS lvl FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "k",
+        "v",
+        "lvl"
+       ],
+       "rows": [
+        [
+         "a",
+         1,
+         "low"
+        ],
+        [
+         "a",
+         2,
+         "low"
+        ],
+        [
+         "b",
+         10,
+         "high"
+        ],
+        [
+         "c",
+         4,
+         "low"
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "scalar-subquery-in-arithmetic",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (k TEXT, v INTEGER); INSERT INTO t VALUES ('a', 1), ('b', 3), ('c', 4)"
+    ],
+    [
+     "q",
+     "SELECT k, v * 100 / (SELECT SUM(v) FROM t) AS pct, v - (SELECT MIN(v) FROM t) AS above FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "k",
+        "pct",
+        "above"
+       ],
+       "rows": [
+        [
+         "a",
+         12,
+         0
+        ],
+        [
+         "b",
+         37,
+         2
+        ],
+        [
+         "c",
+         50,
+         3
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT (SELECT COUNT(*) FROM t) + (SELECT MAX(v) FROM t) AS x",
+     false,
+     [
+      {
+       "columns": [
+        "x"
+       ],
+       "rows": [
+        [
+         7
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "subquery-with-order-and-limit",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (name TEXT, score INTEGER); INSERT INTO t VALUES ('a', 10), ('b', 30), ('c', 20), ('d', 40)"
+    ],
+    [
+     "q",
+     "SELECT name FROM t WHERE score IN (SELECT score FROM t ORDER BY score DESC LIMIT 2)",
+     false,
+     [
+      {
+       "columns": [
+        "name"
+       ],
+       "rows": [
+        [
+         "b"
+        ],
+        [
+         "d"
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT (SELECT name FROM t ORDER BY score DESC LIMIT 1) AS best, (SELECT name FROM t ORDER BY score LIMIT 1 OFFSET 1) AS second_worst",
+     false,
+     [
+      {
+       "columns": [
+        "best",
+        "second_worst"
+       ],
+       "rows": [
+        [
+         "d",
+         "c"
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "in-subquery-with-distinct-and-expressions",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (n INTEGER); INSERT INTO t VALUES (1), (2), (3), (4), (6)"
+    ],
+    [
+     "q",
+     "SELECT n FROM t WHERE n IN (SELECT n * 2 FROM t)",
+     false,
+     [
+      {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         2
+        ],
+        [
+         4
+        ],
+        [
+         6
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT n FROM t WHERE n * 2 IN (SELECT DISTINCT n FROM t WHERE n > 2)",
+     false,
+     [
+      {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         2
+        ],
+        [
+         3
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "subquery-in-update-and-delete",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE c (id INTEGER, name TEXT, orders INTEGER); INSERT INTO c VALUES (1, 'Ada', 0), (2, 'Ben', 0), (3, 'Cy', 0)"
+    ],
+    [
+     "x",
+     "CREATE TABLE o (cid INTEGER, total INTEGER); INSERT INTO o VALUES (1, 5), (1, 50), (2, 7)"
+    ],
+    [
+     "x",
+     "UPDATE c SET orders = (SELECT COUNT(*) FROM o WHERE o.cid = c.id)"
+    ],
+    [
+     "q",
+     "SELECT name, orders FROM c ORDER BY id",
+     true,
+     [
+      {
+       "columns": [
+        "name",
+        "orders"
+       ],
+       "rows": [
+        [
+         "Ada",
+         2
+        ],
+        [
+         "Ben",
+         1
+        ],
+        [
+         "Cy",
+         0
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "x",
+     "DELETE FROM c WHERE id NOT IN (SELECT cid FROM o)"
+    ],
+    [
+     "q",
+     "SELECT name FROM c ORDER BY id",
+     true,
+     [
+      {
+       "columns": [
+        "name"
+       ],
+       "rows": [
+        [
+         "Ada"
+        ],
+        [
+         "Ben"
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "x",
+     "DELETE FROM o WHERE total < (SELECT AVG(total) FROM o)"
+    ],
+    [
+     "q",
+     "SELECT total FROM o",
+     false,
+     [
+      {
+       "columns": [
+        "total"
+       ],
+       "rows": [
+        [
+         50
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "subquery-in-insert-values",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (id INTEGER, label TEXT); INSERT INTO t VALUES (1, 'a'), (5, 'b')"
+    ],
+    [
+     "x",
+     "INSERT INTO t VALUES ((SELECT MAX(id) FROM t) + 1, 'c')"
+    ],
+    [
+     "x",
+     "INSERT INTO t VALUES ((SELECT COUNT(*) FROM t) * 10, (SELECT label FROM t WHERE id = 1) || '!')"
+    ],
+    [
+     "q",
+     "SELECT id, label FROM t ORDER BY id",
+     true,
+     [
+      {
+       "columns": [
+        "id",
+        "label"
+       ],
+       "rows": [
+        [
+         1,
+         "a"
+        ],
+        [
+         5,
+         "b"
+        ],
+        [
+         6,
+         "c"
+        ],
+        [
+         30,
+         "a!"
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "in-subquery-with-two-columns-is-an-error",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (a INTEGER, b INTEGER); INSERT INTO t VALUES (1, 2)"
+    ],
+    [
+     "f",
+     "SELECT a FROM t WHERE a IN (SELECT a, b FROM t)"
+    ],
+    [
+     "f",
+     "SELECT (SELECT a, b FROM t) FROM t"
+    ],
+    [
+     "q",
+     "SELECT a FROM t WHERE a IN (SELECT a FROM t)",
+     false,
+     [
+      {
+       "columns": [
+        "a"
+       ],
+       "rows": [
+        [
+         1
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "unknown-names-inside-a-subquery-are-errors",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (a INTEGER); INSERT INTO t VALUES (1)"
+    ],
+    [
+     "f",
+     "SELECT a FROM t WHERE a IN (SELECT nope FROM t)"
+    ],
+    [
+     "f",
+     "SELECT a FROM t WHERE EXISTS (SELECT 1 FROM missing)"
+    ],
+    [
+     "f",
+     "SELECT a, (SELECT x.a FROM t) FROM t"
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "in-subquery-over-text-and-with-union",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE a (s TEXT); INSERT INTO a VALUES ('x'), ('y'), ('Z'), ('w')"
+    ],
+    [
+     "x",
+     "CREATE TABLE b (s TEXT); INSERT INTO b VALUES ('x'), ('z')"
+    ],
+    [
+     "x",
+     "CREATE TABLE c (s TEXT); INSERT INTO c VALUES ('w')"
+    ],
+    [
+     "q",
+     "SELECT s FROM a WHERE s IN (SELECT s FROM b)",
+     false,
+     [
+      {
+       "columns": [
+        "s"
+       ],
+       "rows": [
+        [
+         "x"
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT s FROM a WHERE s IN (SELECT s FROM b UNION SELECT s FROM c)",
+     false,
+     [
+      {
+       "columns": [
+        "s"
+       ],
+       "rows": [
+        [
+         "x"
+        ],
+        [
+         "w"
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ }
+]

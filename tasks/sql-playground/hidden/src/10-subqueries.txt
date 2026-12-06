@@ -1,0 +1,163 @@
+# Subqueries: IN, EXISTS, scalar; plain and correlated.
+
+== p in-subquery
+x CREATE TABLE c (id INTEGER, name TEXT); INSERT INTO c VALUES (1, 'Ada'), (2, 'Ben'), (3, 'Cy')
+x CREATE TABLE o (cid INTEGER, total INTEGER); INSERT INTO o VALUES (1, 5), (3, 50)
+q SELECT name FROM c WHERE id IN (SELECT cid FROM o)
+
+== p scalar-subquery-in-where
+x CREATE TABLE t (name TEXT, score INTEGER); INSERT INTO t VALUES ('a', 10), ('b', 30), ('c', 20)
+q SELECT name FROM t WHERE score = (SELECT MAX(score) FROM t)
+
+== p exists
+x CREATE TABLE c (id INTEGER, name TEXT); INSERT INTO c VALUES (1, 'Ada'), (2, 'Ben'), (3, 'Cy')
+x CREATE TABLE o (cid INTEGER, total INTEGER); INSERT INTO o VALUES (1, 5), (3, 50)
+q SELECT name FROM c WHERE EXISTS (SELECT 1 FROM o WHERE o.cid = c.id)
+
+== p scalar-subquery-in-the-select-list
+x CREATE TABLE t (n INTEGER); INSERT INTO t VALUES (1), (2), (3)
+q SELECT n, (SELECT MAX(n) FROM t) AS peak FROM t
+
+== p compare-with-the-average
+x CREATE TABLE t (name TEXT, score INTEGER); INSERT INTO t VALUES ('a', 10), ('b', 30), ('c', 20)
+q SELECT name FROM t WHERE score > (SELECT AVG(score) FROM t)
+
+== p in-subquery-with-where
+x CREATE TABLE c (id INTEGER, name TEXT); INSERT INTO c VALUES (1, 'Ada'), (2, 'Ben'), (3, 'Cy')
+x CREATE TABLE o (cid INTEGER, total INTEGER); INSERT INTO o VALUES (1, 5), (3, 50), (2, 7)
+q SELECT name FROM c WHERE id IN (SELECT cid FROM o WHERE total > 6)
+
+== c not-in-subquery
+x CREATE TABLE c (id INTEGER, name TEXT); INSERT INTO c VALUES (1, 'Ada'), (2, 'Ben'), (3, 'Cy')
+x CREATE TABLE o (cid INTEGER, total INTEGER); INSERT INTO o VALUES (1, 5), (3, 50)
+q SELECT name FROM c WHERE id NOT IN (SELECT cid FROM o)
+
+== c not-in-subquery-with-a-null-finds-nothing
+x CREATE TABLE c (id INTEGER, name TEXT); INSERT INTO c VALUES (1, 'Ada'), (2, 'Ben'), (3, 'Cy')
+x CREATE TABLE o (cid INTEGER, total INTEGER); INSERT INTO o VALUES (1, 5), (NULL, 50)
+q SELECT name FROM c WHERE id NOT IN (SELECT cid FROM o)
+q SELECT name FROM c WHERE id IN (SELECT cid FROM o)
+q SELECT name FROM c WHERE id NOT IN (SELECT cid FROM o WHERE cid IS NOT NULL)
+
+== c in-and-not-in-an-empty-subquery
+x CREATE TABLE c (id INTEGER, name TEXT); INSERT INTO c VALUES (1, 'Ada'), (NULL, 'Nobody')
+x CREATE TABLE o (cid INTEGER)
+q SELECT name FROM c WHERE id IN (SELECT cid FROM o)
+q SELECT name FROM c WHERE id NOT IN (SELECT cid FROM o)
+
+== c not-exists
+x CREATE TABLE c (id INTEGER, name TEXT); INSERT INTO c VALUES (1, 'Ada'), (2, 'Ben'), (3, 'Cy')
+x CREATE TABLE o (cid INTEGER, total INTEGER); INSERT INTO o VALUES (1, 5), (NULL, 50)
+q SELECT name FROM c WHERE NOT EXISTS (SELECT 1 FROM o WHERE o.cid = c.id)
+
+== c exists-does-not-care-what-is-selected
+x CREATE TABLE t (n INTEGER); INSERT INTO t VALUES (1), (2)
+x CREATE TABLE e (v INTEGER)
+q SELECT n FROM t WHERE EXISTS (SELECT NULL FROM t)
+q SELECT n FROM t WHERE EXISTS (SELECT 0 FROM t WHERE n > 1)
+q SELECT n FROM t WHERE EXISTS (SELECT v FROM e)
+q SELECT EXISTS (SELECT 1 FROM e) AS a, EXISTS (SELECT 1 FROM t) AS b, NOT EXISTS (SELECT 1 FROM e) AS c
+
+== c exists-over-an-aggregate-is-always-true
+x CREATE TABLE t (n INTEGER); INSERT INTO t VALUES (1)
+x CREATE TABLE e (v INTEGER)
+q SELECT n FROM t WHERE EXISTS (SELECT COUNT(*) FROM e)
+q SELECT n FROM t WHERE EXISTS (SELECT MAX(v) FROM e)
+
+== c scalar-subquery-without-rows-is-null
+x CREATE TABLE t (n INTEGER); INSERT INTO t VALUES (1), (2)
+x CREATE TABLE e (v INTEGER)
+q SELECT n, (SELECT v FROM e) AS v FROM t
+q SELECT n FROM t WHERE n > (SELECT v FROM e)
+q SELECT COALESCE((SELECT v FROM e WHERE v > 5), -1) AS v
+
+== c correlated-scalar-subquery-in-the-select-list
+x CREATE TABLE c (id INTEGER, name TEXT); INSERT INTO c VALUES (1, 'Ada'), (2, 'Ben'), (3, 'Cy')
+x CREATE TABLE o (cid INTEGER, total INTEGER); INSERT INTO o VALUES (1, 5), (1, 50), (2, 7)
+q SELECT name, (SELECT COUNT(*) FROM o WHERE o.cid = c.id) AS n, (SELECT SUM(total) FROM o WHERE o.cid = c.id) AS s FROM c
+
+== c correlated-subquery-on-the-same-table
+x CREATE TABLE e (name TEXT, dept TEXT, pay INTEGER); INSERT INTO e VALUES ('a', 'x', 10), ('b', 'x', 30), ('c', 'y', 20), ('d', 'y', 20), ('e', 'z', 5)
+q SELECT name FROM e AS o WHERE pay = (SELECT MAX(pay) FROM e AS i WHERE i.dept = o.dept)
+q SELECT name FROM e AS o WHERE pay > (SELECT AVG(pay) FROM e AS i WHERE i.dept = o.dept)
+q SELECT name, (SELECT COUNT(*) FROM e AS i WHERE i.pay > o.pay) + 1 AS place FROM e AS o
+
+== c correlated-subquery-with-unqualified-inner-columns
+x CREATE TABLE c (id INTEGER, name TEXT); INSERT INTO c VALUES (1, 'Ada'), (2, 'Ben')
+x CREATE TABLE o (cid INTEGER, total INTEGER); INSERT INTO o VALUES (1, 5), (1, 50), (2, 7)
+q SELECT name, (SELECT MAX(total) FROM o WHERE cid = id) AS peak FROM c
+q SELECT name FROM c WHERE EXISTS (SELECT 1 FROM o WHERE cid = id AND total > 10)
+
+== c inner-column-hides-the-outer-one
+x CREATE TABLE a (id INTEGER, v INTEGER); INSERT INTO a VALUES (1, 10), (2, 20)
+x CREATE TABLE b (id INTEGER, w INTEGER); INSERT INTO b VALUES (2, 200), (3, 300)
+q SELECT v FROM a WHERE EXISTS (SELECT 1 FROM b WHERE id = 3)
+q SELECT v, (SELECT w FROM b WHERE b.id = a.id) AS w FROM a
+q SELECT v FROM a WHERE id IN (SELECT id FROM b)
+
+== c subquery-inside-a-subquery
+x CREATE TABLE c (id INTEGER, name TEXT, city TEXT); INSERT INTO c VALUES (1, 'Ada', 'Leeds'), (2, 'Ben', 'York'), (3, 'Cy', 'Leeds')
+x CREATE TABLE o (cid INTEGER, pid INTEGER); INSERT INTO o VALUES (1, 7), (2, 8), (3, 8)
+x CREATE TABLE p (id INTEGER, title TEXT); INSERT INTO p VALUES (7, 'tea'), (8, 'mug')
+q SELECT title FROM p WHERE id IN (SELECT pid FROM o WHERE cid IN (SELECT id FROM c WHERE city = 'Leeds'))
+q SELECT name FROM c WHERE EXISTS (SELECT 1 FROM o WHERE o.cid = c.id AND EXISTS (SELECT 1 FROM p WHERE p.id = o.pid AND p.title = 'mug'))
+
+== c subquery-in-having-and-in-case
+x CREATE TABLE t (k TEXT, v INTEGER); INSERT INTO t VALUES ('a', 1), ('a', 2), ('b', 10), ('c', 4)
+q SELECT k, SUM(v) AS s FROM t GROUP BY k HAVING SUM(v) > (SELECT AVG(v) FROM t)
+q SELECT k, v, CASE WHEN v >= (SELECT AVG(v) FROM t) THEN 'high' ELSE 'low' END AS lvl FROM t
+
+== c scalar-subquery-in-arithmetic
+x CREATE TABLE t (k TEXT, v INTEGER); INSERT INTO t VALUES ('a', 1), ('b', 3), ('c', 4)
+q SELECT k, v * 100 / (SELECT SUM(v) FROM t) AS pct, v - (SELECT MIN(v) FROM t) AS above FROM t
+q SELECT (SELECT COUNT(*) FROM t) + (SELECT MAX(v) FROM t) AS x
+
+== c subquery-with-order-and-limit
+x CREATE TABLE t (name TEXT, score INTEGER); INSERT INTO t VALUES ('a', 10), ('b', 30), ('c', 20), ('d', 40)
+q SELECT name FROM t WHERE score IN (SELECT score FROM t ORDER BY score DESC LIMIT 2)
+q SELECT (SELECT name FROM t ORDER BY score DESC LIMIT 1) AS best, (SELECT name FROM t ORDER BY score LIMIT 1 OFFSET 1) AS second_worst
+
+== c in-subquery-with-distinct-and-expressions
+x CREATE TABLE t (n INTEGER); INSERT INTO t VALUES (1), (2), (3), (4), (6)
+q SELECT n FROM t WHERE n IN (SELECT n * 2 FROM t)
+q SELECT n FROM t WHERE n * 2 IN (SELECT DISTINCT n FROM t WHERE n > 2)
+
+== c subquery-in-update-and-delete
+x CREATE TABLE c (id INTEGER, name TEXT, orders INTEGER); INSERT INTO c VALUES (1, 'Ada', 0), (2, 'Ben', 0), (3, 'Cy', 0)
+x CREATE TABLE o (cid INTEGER, total INTEGER); INSERT INTO o VALUES (1, 5), (1, 50), (2, 7)
+x UPDATE c SET orders = (SELECT COUNT(*) FROM o WHERE o.cid = c.id)
+qo SELECT name, orders FROM c ORDER BY id
+x DELETE FROM c WHERE id NOT IN (SELECT cid FROM o)
+qo SELECT name FROM c ORDER BY id
+x DELETE FROM o WHERE total < (SELECT AVG(total) FROM o)
+q SELECT total FROM o
+
+== c subquery-in-insert-values
+x CREATE TABLE t (id INTEGER, label TEXT); INSERT INTO t VALUES (1, 'a'), (5, 'b')
+x INSERT INTO t VALUES ((SELECT MAX(id) FROM t) + 1, 'c')
+x INSERT INTO t VALUES ((SELECT COUNT(*) FROM t) * 10, (SELECT label FROM t WHERE id = 1) || '!')
+qo SELECT id, label FROM t ORDER BY id
+
+== c in-subquery-with-two-columns-is-an-error
+x CREATE TABLE t (a INTEGER, b INTEGER); INSERT INTO t VALUES (1, 2)
+f SELECT a FROM t WHERE a IN (SELECT a, b FROM t)
+f SELECT (SELECT a, b FROM t) FROM t
+q SELECT a FROM t WHERE a IN (SELECT a FROM t)
+
+== c unknown-names-inside-a-subquery-are-errors
+x CREATE TABLE t (a INTEGER); INSERT INTO t VALUES (1)
+f SELECT a FROM t WHERE a IN (SELECT nope FROM t)
+f SELECT a FROM t WHERE EXISTS (SELECT 1 FROM missing)
+f SELECT a, (SELECT x.a FROM t) FROM t
+
+== c in-subquery-over-text-and-with-union
+x CREATE TABLE a (s TEXT); INSERT INTO a VALUES ('x'), ('y'), ('Z'), ('w')
+x CREATE TABLE b (s TEXT); INSERT INTO b VALUES ('x'), ('z')
+x CREATE TABLE c (s TEXT); INSERT INTO c VALUES ('w')
+q SELECT s FROM a WHERE s IN (SELECT s FROM b)
+q SELECT s FROM a WHERE s IN (SELECT s FROM b UNION SELECT s FROM c)
+
+== s scalar-subquery-with-several-rows-takes-the-first
+drop review 2026-11-11: a quirk nobody should rely on; an error is as reasonable
+x CREATE TABLE t (n INTEGER); INSERT INTO t VALUES (3), (1), (2)
+q SELECT (SELECT n FROM t ORDER BY n) AS lowest, (SELECT n FROM t ORDER BY n DESC) AS highest

@@ -1,0 +1,129 @@
+# WHERE: IN, BETWEEN, combinations, filters on text and on expressions.
+
+== p where-on-a-number
+x CREATE TABLE t (name TEXT, age INTEGER); INSERT INTO t VALUES ('a', 20), ('b', 35), ('c', 50)
+q SELECT name FROM t WHERE age > 30
+q SELECT name FROM t WHERE age = 20
+
+== p where-on-text
+x CREATE TABLE t (name TEXT, city TEXT); INSERT INTO t VALUES ('a', 'Leeds'), ('b', 'York'), ('c', 'Leeds')
+q SELECT name FROM t WHERE city = 'Leeds'
+q SELECT name FROM t WHERE city <> 'Leeds'
+
+== p in-list
+x CREATE TABLE t (name TEXT, n INTEGER); INSERT INTO t VALUES ('a', 1), ('b', 2), ('c', 3), ('d', 4)
+q SELECT name FROM t WHERE n IN (1, 3)
+q SELECT name FROM t WHERE name IN ('b', 'd', 'z')
+
+== p between
+x CREATE TABLE t (n INTEGER); INSERT INTO t VALUES (1), (5), (10), (15)
+q SELECT n FROM t WHERE n BETWEEN 5 AND 10
+
+== p where-matching-nothing
+x CREATE TABLE t (n INTEGER, s TEXT); INSERT INTO t VALUES (1, 'a')
+q SELECT n, s FROM t WHERE n > 100
+
+== p select-star
+x CREATE TABLE t (id INTEGER, name TEXT, score REAL); INSERT INTO t VALUES (1, 'a', 1.5), (2, 'b', 2.5)
+q SELECT * FROM t
+q SELECT * FROM t WHERE id = 2
+
+== c between-is-inclusive-and-ordered
+x CREATE TABLE t (n INTEGER); INSERT INTO t VALUES (1), (5), (7), (10), (11)
+q SELECT n FROM t WHERE n BETWEEN 5 AND 10
+q SELECT n FROM t WHERE n BETWEEN 10 AND 5
+q SELECT n FROM t WHERE n BETWEEN 7 AND 7
+
+== c not-between
+x CREATE TABLE t (n INTEGER); INSERT INTO t VALUES (1), (5), (7), (10), (11)
+q SELECT n FROM t WHERE n NOT BETWEEN 5 AND 10
+
+== c between-and-then-and
+x CREATE TABLE t (id INTEGER, n INTEGER, k TEXT); INSERT INTO t VALUES (1, 3, 'x'), (2, 3, 'y'), (3, 9, 'x'), (4, 5, 'x')
+q SELECT id FROM t WHERE n BETWEEN 1 AND 5 AND k = 'x'
+q SELECT id FROM t WHERE k = 'x' AND n BETWEEN 4 AND 9 OR id = 2
+q SELECT id FROM t WHERE n BETWEEN 1 + 1 AND 2 * 2
+
+== c between-on-text
+x CREATE TABLE t (name TEXT); INSERT INTO t VALUES ('adam'), ('bea'), ('carl'), ('dora'), ('c')
+q SELECT name FROM t WHERE name BETWEEN 'b' AND 'd'
+
+== c between-on-reals
+x CREATE TABLE t (id INTEGER, price REAL); INSERT INTO t VALUES (1, 9.99), (2, 10), (3, 10.01), (4, 20), (5, 20.5)
+q SELECT id FROM t WHERE price BETWEEN 10 AND 20
+
+== c not-in-list
+x CREATE TABLE t (name TEXT, n INTEGER); INSERT INTO t VALUES ('a', 1), ('b', 2), ('c', 3)
+q SELECT name FROM t WHERE n NOT IN (1, 3)
+q SELECT name FROM t WHERE NOT n IN (2)
+
+== c in-list-of-expressions
+x CREATE TABLE t (a INTEGER, b INTEGER); INSERT INTO t VALUES (1, 2), (2, 2), (3, 9), (4, 5)
+q SELECT a FROM t WHERE a IN (b, b - 1)
+q SELECT a FROM t WHERE a + 1 IN (2, 5)
+q SELECT a FROM t WHERE a IN (1 + 1, 2 * 2)
+
+== c in-is-case-sensitive-for-text
+x CREATE TABLE t (name TEXT); INSERT INTO t VALUES ('Ada'), ('ada'), ('Bob')
+q SELECT name FROM t WHERE name IN ('ada', 'bob')
+
+== c where-on-an-expression
+x CREATE TABLE t (id INTEGER, price REAL, qty INTEGER); INSERT INTO t VALUES (1, 2.5, 4), (2, 10, 1), (3, 3, 3)
+q SELECT id FROM t WHERE price * qty >= 10
+q SELECT id FROM t WHERE qty % 2 = 1
+q SELECT id FROM t WHERE price - qty < 0
+
+== c where-compares-two-columns
+x CREATE TABLE t (id INTEGER, low INTEGER, high INTEGER); INSERT INTO t VALUES (1, 1, 5), (2, 7, 3), (3, 4, 4)
+q SELECT id FROM t WHERE low < high
+q SELECT id FROM t WHERE low >= high
+
+== c mixed-conditions-with-parentheses
+x CREATE TABLE t (id INTEGER, city TEXT, age INTEGER, active INTEGER); INSERT INTO t VALUES (1, 'Leeds', 20, 1), (2, 'York', 30, 0), (3, 'Leeds', 40, 0), (4, 'Hull', 50, 1), (5, 'York', 60, 1)
+q SELECT id FROM t WHERE (city = 'Leeds' OR city = 'York') AND active = 1
+q SELECT id FROM t WHERE city = 'Leeds' OR city = 'York' AND active = 1
+q SELECT id FROM t WHERE NOT (city = 'Leeds' OR age > 45)
+q SELECT id FROM t WHERE city IN ('Leeds', 'Hull') AND age BETWEEN 30 AND 50 AND NOT active = 1
+
+== c where-on-a-column-that-is-not-selected
+x CREATE TABLE t (name TEXT, hidden INTEGER); INSERT INTO t VALUES ('a', 1), ('b', 2)
+q SELECT name FROM t WHERE hidden = 2
+q SELECT 'row' AS k FROM t WHERE hidden > 0
+
+== c select-star-with-more
+x CREATE TABLE t (a INTEGER, b TEXT); INSERT INTO t VALUES (1, 'x')
+q SELECT *, a + 1 AS c FROM t
+q SELECT b, * FROM t
+q SELECT t.*, 'k' AS k FROM t
+
+== c select-a-column-twice
+x CREATE TABLE t (a INTEGER, b TEXT); INSERT INTO t VALUES (1, 'x'), (2, 'y')
+q SELECT a, a, b FROM t
+q SELECT a AS one, a AS two FROM t
+
+== c alias-without-as
+x CREATE TABLE t (a INTEGER, b TEXT); INSERT INTO t VALUES (1, 'x')
+q SELECT a num, b txt, a + 1 more FROM t
+q SELECT x.a, x.b FROM t x WHERE x.a = 1
+q SELECT y.a FROM t AS y
+
+== c select-without-from
+q SELECT 1 AS a
+q SELECT 1 + 1 AS two, 'x' AS s, NULL AS n
+q SELECT 5 AS v WHERE 1 = 0
+q SELECT 5 AS v WHERE 1 = 1
+
+== s where-sees-a-select-alias
+drop review 2026-11-11: an alias in WHERE is SQLite's extension, not something an exercise should lean on
+x CREATE TABLE t (price REAL, qty INTEGER); INSERT INTO t VALUES (2.5, 4), (10, 1), (3, 2)
+q SELECT price * qty AS total FROM t WHERE total >= 10
+
+== c same-row-twice-is-two-rows
+x CREATE TABLE t (a INTEGER, b TEXT); INSERT INTO t VALUES (1, 'x'), (1, 'x'), (2, 'y')
+q SELECT a, b FROM t
+q SELECT a FROM t WHERE b = 'x'
+
+== c text-column-compared-with-quoted-number
+x CREATE TABLE t (zip TEXT, city TEXT); INSERT INTO t VALUES ('01234', 'A'), ('1234', 'B')
+q SELECT city FROM t WHERE zip = '01234'
+q SELECT zip FROM t WHERE zip LIKE '0%'

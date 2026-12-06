@@ -1,0 +1,114 @@
+# How values are typed, stored and compared: literals, column affinity on the way in, numbers against text.
+
+== p integer-real-and-text-literals
+q SELECT 42 AS i, 2.5 AS r, 'hi' AS t, NULL AS n
+
+== p values-come-back-as-stored
+x CREATE TABLE t (i INTEGER, r REAL, s TEXT)
+x INSERT INTO t VALUES (7, 1.25, 'seven')
+q SELECT i, r, s FROM t
+
+== p negative-and-fractional-literals
+q SELECT -5 AS a, 0.5 AS b, -0.25 AS c, 1000000 AS d
+
+== c exponent-literal
+q SELECT 1e3 AS a, 2.5e-2 AS b, 1.5E2 AS c
+
+== c large-integers-stay-exact
+q SELECT 3000000000 * 2 AS a, 2147483647 + 1 AS b, 123456789 * 1000 AS c, 4294967296 / 2 AS d
+
+== c empty-string-is-not-null
+x CREATE TABLE t (id INTEGER, s TEXT); INSERT INTO t VALUES (1, ''), (2, NULL), (3, 'x')
+q SELECT id FROM t WHERE s IS NULL
+q SELECT id FROM t WHERE s = ''
+q SELECT '' IS NULL AS a, LENGTH('') AS b
+
+== s numeric-text-into-an-integer-column-is-a-number
+x CREATE TABLE t (n INTEGER); INSERT INTO t VALUES ('12'), ('7'), ('100')
+qo SELECT n FROM t ORDER BY n
+q SELECT SUM(n) AS s, MAX(n) AS m FROM t
+q SELECT n + 1 AS m FROM t WHERE n = 12
+
+== s number-into-a-text-column-is-text
+x CREATE TABLE t (s TEXT); INSERT INTO t VALUES (12), (7), (100)
+qo SELECT s FROM t ORDER BY s
+q SELECT s || '!' AS e, LENGTH(s) AS l FROM t WHERE s = '7'
+
+== s real-into-a-text-column-is-text
+x CREATE TABLE t (s TEXT); INSERT INTO t VALUES (2.5)
+q SELECT s, s || 'x' AS e FROM t
+
+== s integer-into-a-real-column-divides-as-real
+x CREATE TABLE t (r REAL); INSERT INTO t VALUES (3), (10)
+q SELECT r / 4 AS q FROM t
+
+== s whole-real-into-an-integer-column-divides-as-integer
+x CREATE TABLE t (n INTEGER); INSERT INTO t VALUES (7.0), (9.0)
+q SELECT n / 2 AS h FROM t
+
+== s fractional-real-stays-real-in-an-integer-column
+x CREATE TABLE t (n INTEGER); INSERT INTO t VALUES (2.5), (4)
+q SELECT n, n * 2 AS d FROM t
+
+== s decimal-text-into-an-integer-column
+x CREATE TABLE t (n INTEGER); INSERT INTO t VALUES ('3.5'), ('4.0')
+q SELECT n, n + 1 AS m FROM t
+
+== s numeric-text-into-a-real-column
+x CREATE TABLE t (r REAL); INSERT INTO t VALUES ('2.5'), ('3')
+q SELECT r, r / 2 AS h FROM t
+
+== s other-text-stays-text-in-an-integer-column
+x CREATE TABLE t (n INTEGER); INSERT INTO t VALUES ('abc'), ('8')
+q SELECT n FROM t
+q SELECT n FROM t WHERE n = 'abc'
+
+== s integer-column-against-a-text-literal
+x CREATE TABLE t (id INTEGER, name TEXT); INSERT INTO t VALUES (5, 'five'), (12, 'twelve')
+q SELECT name FROM t WHERE id = '12'
+q SELECT name FROM t WHERE id < '6'
+
+== s text-column-against-a-number-literal
+x CREATE TABLE t (code TEXT, name TEXT); INSERT INTO t VALUES ('5', 'five'), ('12', 'twelve')
+q SELECT name FROM t WHERE code = 12
+
+== s a-number-is-not-its-text
+q SELECT 12 = '12' AS a, '7' = 7 AS b, 1 = 1.0 AS c, '1' = '1.0' AS d
+
+== s numbers-compare-below-text
+q SELECT 5 < 'a' AS a, 'a' > 100000 AS b, 99 < '1' AS c
+
+== c integer-and-real-compare-by-value
+x CREATE TABLE t (r REAL, n INTEGER); INSERT INTO t VALUES (2.0, 2), (2.5, 3)
+q SELECT r FROM t WHERE r = 2
+q SELECT n FROM t WHERE n > 2.5
+q SELECT COUNT(*) AS c FROM t WHERE r = n
+
+== s affinity-applies-on-update
+x CREATE TABLE t (n INTEGER, s TEXT); INSERT INTO t VALUES (1, 'a')
+x UPDATE t SET n = '15', s = 20
+q SELECT n + 1 AS m, s || '0' AS e FROM t
+
+== s affinity-applies-in-insert-select
+x CREATE TABLE src (s TEXT, n INTEGER); INSERT INTO src VALUES ('5', 8)
+x CREATE TABLE dst (n INTEGER, s TEXT); INSERT INTO dst SELECT s, n FROM src
+q SELECT n * 2 AS d, s || s AS e FROM dst
+
+== s comparisons-give-1-and-0
+q SELECT 1 < 2 AS a, 2 < 1 AS b, 'x' = 'x' AS c, 3 <> 3 AS d
+
+== s a-number-is-a-condition
+x CREATE TABLE t (id INTEGER, flag INTEGER); INSERT INTO t VALUES (1, 1), (2, 0), (3, NULL), (4, 5)
+q SELECT id FROM t WHERE flag
+q SELECT id FROM t WHERE NOT flag
+q SELECT COUNT(*) AS c FROM t WHERE 1
+
+== s text-numbers-sort-as-text
+x CREATE TABLE t (s TEXT); INSERT INTO t VALUES ('10'), ('9'), ('100')
+qo SELECT s FROM t ORDER BY s
+q SELECT MAX(s) AS m FROM t
+
+== s join-of-an-integer-column-with-a-text-column
+x CREATE TABLE a (id INTEGER, name TEXT); INSERT INTO a VALUES (1, 'one'), (2, 'two')
+x CREATE TABLE b (ref TEXT, note TEXT); INSERT INTO b VALUES ('2', 'second'), ('3', 'third')
+q SELECT a.name, b.note FROM a JOIN b ON a.id = b.ref

@@ -1,0 +1,189 @@
+# ORDER BY, LIMIT / OFFSET, DISTINCT.
+
+== p order-by-a-number
+x CREATE TABLE t (n INTEGER); INSERT INTO t VALUES (3), (1), (2)
+qo SELECT n FROM t ORDER BY n
+
+== p order-by-desc
+x CREATE TABLE t (n INTEGER); INSERT INTO t VALUES (3), (1), (2)
+qo SELECT n FROM t ORDER BY n DESC
+
+== p order-by-text
+x CREATE TABLE t (name TEXT); INSERT INTO t VALUES ('pear'), ('apple'), ('fig')
+qo SELECT name FROM t ORDER BY name
+
+== p limit
+x CREATE TABLE t (n INTEGER); INSERT INTO t VALUES (5), (3), (9), (1)
+qo SELECT n FROM t ORDER BY n LIMIT 2
+
+== p limit-with-offset
+x CREATE TABLE t (n INTEGER); INSERT INTO t VALUES (5), (3), (9), (1)
+qo SELECT n FROM t ORDER BY n LIMIT 2 OFFSET 1
+
+== p distinct
+x CREATE TABLE t (city TEXT); INSERT INTO t VALUES ('Leeds'), ('York'), ('Leeds')
+q SELECT DISTINCT city FROM t
+
+== p order-by-asc-keyword-and-two-keys
+x CREATE TABLE t (a TEXT, b INTEGER); INSERT INTO t VALUES ('x', 2), ('y', 1), ('x', 1)
+qo SELECT a, b FROM t ORDER BY a ASC, b ASC
+
+== p order-by-with-where
+x CREATE TABLE t (n INTEGER, k TEXT); INSERT INTO t VALUES (5, 'a'), (3, 'b'), (9, 'a'), (1, 'a')
+qo SELECT n FROM t WHERE k = 'a' ORDER BY n DESC
+
+== p order-by-reals
+x CREATE TABLE t (price REAL); INSERT INTO t VALUES (2.5), (10), (0.75)
+qo SELECT price FROM t ORDER BY price
+
+== c numbers-order-by-value-not-by-text
+x CREATE TABLE t (n INTEGER); INSERT INTO t VALUES (10), (9), (100), (-5), (1)
+qo SELECT n FROM t ORDER BY n
+qo SELECT n FROM t ORDER BY n DESC
+
+== c integers-and-reals-order-together
+x CREATE TABLE t (v REAL); INSERT INTO t VALUES (2), (1.5), (10), (2.25), (-0.5)
+qo SELECT v FROM t ORDER BY v
+
+== c two-keys-with-mixed-direction
+x CREATE TABLE t (city TEXT, age INTEGER, name TEXT); INSERT INTO t VALUES ('York', 30, 'a'), ('Leeds', 20, 'b'), ('York', 50, 'c'), ('Leeds', 40, 'd'), ('Hull', 10, 'e')
+qo SELECT name FROM t ORDER BY city, age DESC
+qo SELECT name FROM t ORDER BY city DESC, age
+qo SELECT name FROM t ORDER BY city DESC, age DESC
+
+== c three-keys
+x CREATE TABLE t (a INTEGER, b INTEGER, c INTEGER); INSERT INTO t VALUES (1, 2, 3), (1, 2, 1), (1, 1, 9), (0, 5, 5), (1, 1, 2)
+qo SELECT a, b, c FROM t ORDER BY a, b DESC, c
+
+== s nulls-sort-first-ascending
+x CREATE TABLE t (id INTEGER, v INTEGER); INSERT INTO t VALUES (1, 5), (2, NULL), (3, 1), (4, NULL)
+qo SELECT v FROM t ORDER BY v
+qo SELECT id FROM t ORDER BY v, id
+
+== s nulls-sort-last-descending
+x CREATE TABLE t (id INTEGER, v INTEGER); INSERT INTO t VALUES (1, 5), (2, NULL), (3, 1)
+qo SELECT id FROM t ORDER BY v DESC
+
+== s null-text-sorts-first
+x CREATE TABLE t (id INTEGER, s TEXT); INSERT INTO t VALUES (1, 'b'), (2, NULL), (3, ''), (4, 'a')
+qo SELECT id FROM t ORDER BY s
+
+== s text-orders-uppercase-before-lowercase
+x CREATE TABLE t (s TEXT); INSERT INTO t VALUES ('banana'), ('Cherry'), ('apple'), ('Apple'), ('cherry')
+qo SELECT s FROM t ORDER BY s
+
+== c order-by-an-expression
+x CREATE TABLE t (name TEXT, price REAL, qty INTEGER); INSERT INTO t VALUES ('a', 2.5, 4), ('b', 10, 2), ('c', 3, 1)
+qo SELECT name FROM t ORDER BY price * qty DESC
+qo SELECT name FROM t ORDER BY -qty
+qo SELECT name FROM t ORDER BY LENGTH(name) + qty, name
+
+== c order-by-a-column-alias
+x CREATE TABLE t (name TEXT, price REAL, qty INTEGER); INSERT INTO t VALUES ('a', 2.5, 4), ('b', 10, 2), ('c', 3, 1)
+qo SELECT name, price * qty AS total FROM t ORDER BY total
+qo SELECT name AS n, qty AS q FROM t ORDER BY q DESC
+
+== c order-by-column-position
+x CREATE TABLE t (name TEXT, qty INTEGER); INSERT INTO t VALUES ('a', 4), ('b', 2), ('c', 9)
+qo SELECT name, qty FROM t ORDER BY 2
+qo SELECT name, qty FROM t ORDER BY 2 DESC, 1
+
+== c order-by-a-column-that-is-not-selected
+x CREATE TABLE t (name TEXT, qty INTEGER); INSERT INTO t VALUES ('a', 4), ('b', 2), ('c', 9)
+qo SELECT name FROM t ORDER BY qty
+qo SELECT UPPER(name) AS u FROM t ORDER BY qty DESC
+
+== c order-by-lower-for-case-insensitive-order
+x CREATE TABLE t (s TEXT); INSERT INTO t VALUES ('banana'), ('Cherry'), ('apple')
+qo SELECT s FROM t ORDER BY LOWER(s)
+
+== c order-by-a-case
+x CREATE TABLE t (name TEXT, level TEXT); INSERT INTO t VALUES ('a', 'low'), ('b', 'high'), ('c', 'mid'), ('d', 'high')
+qo SELECT name FROM t ORDER BY CASE level WHEN 'high' THEN 1 WHEN 'mid' THEN 2 ELSE 3 END, name DESC
+
+== c limit-larger-than-the-result
+x CREATE TABLE t (n INTEGER); INSERT INTO t VALUES (2), (1)
+qo SELECT n FROM t ORDER BY n LIMIT 10
+
+== c limit-zero
+x CREATE TABLE t (n INTEGER); INSERT INTO t VALUES (2), (1)
+q SELECT n FROM t LIMIT 0
+
+== c offset-past-the-end
+x CREATE TABLE t (n INTEGER); INSERT INTO t VALUES (2), (1), (3)
+qo SELECT n FROM t ORDER BY n LIMIT 5 OFFSET 3
+qo SELECT n FROM t ORDER BY n LIMIT 5 OFFSET 10
+qo SELECT n FROM t ORDER BY n LIMIT 5 OFFSET 2
+
+== c limit-applies-after-order-by
+x CREATE TABLE t (n INTEGER); INSERT INTO t VALUES (5), (3), (9), (1), (7)
+qo SELECT n FROM t ORDER BY n DESC LIMIT 2
+qo SELECT n FROM t WHERE n > 2 ORDER BY n LIMIT 2
+qo SELECT n * 2 AS d FROM t ORDER BY n LIMIT 1 OFFSET 4
+
+== c limit-with-an-expression
+x CREATE TABLE t (n INTEGER); INSERT INTO t VALUES (5), (3), (9), (1), (7)
+qo SELECT n FROM t ORDER BY n LIMIT 1 + 1 OFFSET 2 * 1
+
+== s limit-with-a-comma-is-offset-then-count
+drop review 2026-11-11: the request names LIMIT / OFFSET, not the comma form
+x CREATE TABLE t (n INTEGER); INSERT INTO t VALUES (5), (3), (9), (1), (7)
+qo SELECT n FROM t ORDER BY n LIMIT 1, 2
+
+== c distinct-on-several-columns
+x CREATE TABLE t (a TEXT, b INTEGER); INSERT INTO t VALUES ('x', 1), ('x', 1), ('x', 2), ('y', 1), ('y', 1)
+q SELECT DISTINCT a, b FROM t
+q SELECT DISTINCT a FROM t
+q SELECT DISTINCT b FROM t
+
+== c distinct-treats-nulls-as-one
+x CREATE TABLE t (a TEXT, b INTEGER); INSERT INTO t VALUES (NULL, 1), (NULL, 1), (NULL, NULL), ('x', NULL), (NULL, NULL)
+q SELECT DISTINCT a, b FROM t
+q SELECT DISTINCT a FROM t
+
+== c distinct-is-case-sensitive
+x CREATE TABLE t (s TEXT); INSERT INTO t VALUES ('a'), ('A'), ('a'), ('a ')
+q SELECT DISTINCT s FROM t
+
+== c distinct-on-an-expression
+x CREATE TABLE t (n INTEGER); INSERT INTO t VALUES (1), (2), (3), (4), (5), (6)
+q SELECT DISTINCT n % 3 AS r FROM t
+q SELECT DISTINCT n > 3 AS big FROM t
+
+== c distinct-with-order-and-limit
+x CREATE TABLE t (city TEXT); INSERT INTO t VALUES ('York'), ('Leeds'), ('York'), ('Hull'), ('Leeds'), ('Bath')
+qo SELECT DISTINCT city FROM t ORDER BY city
+qo SELECT DISTINCT city FROM t ORDER BY city DESC LIMIT 2
+qo SELECT DISTINCT city FROM t ORDER BY city LIMIT 2 OFFSET 2
+
+== c distinct-star
+x CREATE TABLE t (a INTEGER, b TEXT); INSERT INTO t VALUES (1, 'x'), (1, 'x'), (2, 'x')
+q SELECT DISTINCT * FROM t
+
+== c distinct-compares-text-exactly
+x CREATE TABLE t (v TEXT, w INTEGER); INSERT INTO t VALUES ('1', 1), ('1', 1), ('01', 1)
+q SELECT DISTINCT v FROM t
+q SELECT DISTINCT v, w FROM t
+
+== c order-by-over-a-join-and-alias-names
+x CREATE TABLE c (id INTEGER, name TEXT); INSERT INTO c VALUES (1, 'Ben'), (2, 'Ada'), (3, 'Cy')
+x CREATE TABLE o (cid INTEGER, total INTEGER); INSERT INTO o VALUES (1, 5), (2, 50), (3, 7)
+qo SELECT c.name AS who, o.total AS amount FROM c JOIN o ON o.cid = c.id ORDER BY amount DESC
+qo SELECT c.name FROM c JOIN o ON o.cid = c.id ORDER BY o.total
+
+== c unknown-column-in-order-by-is-an-error
+x CREATE TABLE t (n INTEGER); INSERT INTO t VALUES (1)
+f SELECT n FROM t ORDER BY nope
+f SELECT n FROM t ORDER BY 3
+q SELECT n FROM t
+
+== s nulls-in-the-second-key
+x CREATE TABLE t (id INTEGER, k TEXT, v INTEGER); INSERT INTO t VALUES (1, 'a', 2), (2, 'a', NULL), (3, 'b', NULL), (4, 'b', 1), (5, 'a', 1)
+qo SELECT id FROM t ORDER BY k, v
+qo SELECT id FROM t ORDER BY k DESC, v DESC
+
+== s top-rows-when-some-are-null
+x CREATE TABLE t (name TEXT, score INTEGER); INSERT INTO t VALUES ('a', 5), ('b', NULL), ('c', 9), ('d', NULL), ('e', 7)
+qo SELECT name FROM t ORDER BY score DESC LIMIT 3
+qo SELECT name FROM t ORDER BY score, name LIMIT 3
+qo SELECT name FROM t WHERE score IS NOT NULL ORDER BY score LIMIT 1

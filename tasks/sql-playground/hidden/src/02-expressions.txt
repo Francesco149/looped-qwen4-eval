@@ -1,0 +1,169 @@
+# Arithmetic, precedence, division, ||, text comparison, ABS, ROUND, CASE.
+
+== p add-subtract-multiply
+q SELECT 2 + 3 AS a, 7 - 10 AS b, 4 * 6 AS c
+
+== p multiplication-before-addition
+q SELECT 2 + 3 * 4 AS a, (2 + 3) * 4 AS b, 2 * 3 + 4 * 5 AS c
+
+== p expressions-over-columns
+x CREATE TABLE item (name TEXT, price REAL, qty INTEGER); INSERT INTO item VALUES ('a', 2.5, 4), ('b', 10, 3)
+q SELECT name, price * qty AS total, qty + 1 AS more FROM item
+
+== p comparison-operators
+x CREATE TABLE t (n INTEGER); INSERT INTO t VALUES (1), (2), (3), (4)
+q SELECT n FROM t WHERE n < 2
+q SELECT n FROM t WHERE n >= 3
+q SELECT n FROM t WHERE n <> 2
+q SELECT n FROM t WHERE n != 2 AND n <= 3
+
+== p and-or-not
+x CREATE TABLE t (a INTEGER, b INTEGER); INSERT INTO t VALUES (1, 1), (1, 2), (2, 1), (2, 2)
+q SELECT a, b FROM t WHERE a = 1 AND b = 2
+q SELECT a, b FROM t WHERE a = 2 OR b = 2
+q SELECT a, b FROM t WHERE NOT (a = 1)
+
+== p abs
+q SELECT ABS(-4) AS a, ABS(4) AS b, ABS(-2.5) AS c, ABS(0) AS d
+
+== p round-to-digits
+q SELECT ROUND(3.14159, 2) AS a, ROUND(2.71828, 3) AS b, ROUND(10.4) AS c, ROUND(10.6) AS d
+
+== p case-searched
+x CREATE TABLE t (n INTEGER); INSERT INTO t VALUES (5), (50), (500)
+q SELECT n, CASE WHEN n < 10 THEN 'small' WHEN n < 100 THEN 'medium' ELSE 'large' END AS size FROM t
+
+== p case-simple
+x CREATE TABLE t (code INTEGER); INSERT INTO t VALUES (1), (2), (3)
+q SELECT code, CASE code WHEN 1 THEN 'one' WHEN 2 THEN 'two' ELSE 'many' END AS word FROM t
+
+== c subtraction-and-division-associate-left
+q SELECT 10 - 4 - 3 AS a, 100 / 5 / 2 AS b, 2 - 3 + 4 AS c, 24 / 4 * 2 AS d
+
+== c and-binds-tighter-than-or
+x CREATE TABLE t (id INTEGER, a INTEGER, b INTEGER, c INTEGER); INSERT INTO t VALUES (1, 1, 0, 0), (2, 0, 2, 3), (3, 0, 2, 0), (4, 1, 2, 3)
+q SELECT id FROM t WHERE a = 1 OR b = 2 AND c = 3
+q SELECT id FROM t WHERE (a = 1 OR b = 2) AND c = 3
+
+== c not-applies-to-the-comparison-only
+x CREATE TABLE t (id INTEGER, a INTEGER, b INTEGER); INSERT INTO t VALUES (1, 1, 2), (2, 5, 2), (3, 5, 9), (4, 1, 9)
+q SELECT id FROM t WHERE NOT a = 1 AND b = 2
+q SELECT id FROM t WHERE NOT (a = 1 AND b = 2)
+q SELECT id FROM t WHERE NOT a = 1 OR b = 2
+
+== c arithmetic-before-comparison
+q SELECT 1 + 2 = 3 AS a, 2 * 3 > 5 AS b, 10 - 1 < 2 + 3 AS c
+
+== c unary-minus
+x CREATE TABLE t (a INTEGER, b INTEGER); INSERT INTO t VALUES (3, 4)
+q SELECT -a AS x, -(a + b) AS y, 5 - -3 AS z, -a * -b AS w, a - -b AS v FROM t
+
+== c nested-parentheses
+q SELECT ((1 + 2) * (3 + 4)) - (10 / (2 + 3)) AS a, (((7))) AS b
+
+== c modulo
+q SELECT 7 % 3 AS a, 10 % 5 AS b, 10 + 7 % 3 AS c, 17 % 5 * 2 AS d
+
+== s integer-division-truncates
+q SELECT 7 / 2 AS a, 1 / 2 AS b, 9 / 3 AS c, 99 / 100 AS d
+
+== s integer-division-of-columns-truncates
+x CREATE TABLE t (total INTEGER, n INTEGER); INSERT INTO t VALUES (10, 4), (9, 2)
+q SELECT total / n AS q FROM t
+
+== s negative-integer-division-truncates-toward-zero
+q SELECT -7 / 2 AS a, 7 / -2 AS b, -7 % 3 AS c, 7 % -3 AS d
+
+== c division-with-a-real-operand
+q SELECT 7 / 2.0 AS a, 7.0 / 2 AS b, 1.0 * 7 / 2 AS c, 7 / 2 * 1.0 AS d
+
+== s division-by-zero-is-null
+q SELECT 1 / 0 AS a, 1.0 / 0 AS b, 5 % 0 AS c, 0 / 5 AS d
+
+== c integers-and-reals-mix
+q SELECT 1 + 2.5 AS a, 3 * 0.5 AS b, 0.1 + 0.2 AS c, 1.0 / 3 AS d
+
+== s concatenation
+q SELECT 'a' || 'b' || 'c' AS a, 'x' || '' AS b
+x CREATE TABLE p (given TEXT, family TEXT); INSERT INTO p VALUES ('Ada', 'Lovelace')
+q SELECT given || ' ' || family AS name FROM p
+
+== s concatenation-with-numbers
+q SELECT 'n' || 1 AS a, 1 || 2 AS b, 1.5 || 'x' AS c, 'v' || -3 AS d
+
+== s concatenation-with-null-is-null
+q SELECT 'a' || NULL AS a, NULL || 'b' AS b, 'a' || NULL || 'c' AS c
+
+== s concatenation-of-a-whole-real-keeps-its-point
+x CREATE TABLE t (price REAL); INSERT INTO t VALUES (5), (2.5)
+q SELECT price || ' EUR' AS label FROM t
+q SELECT 2.0 || '' AS a
+
+== c text-equality-is-case-sensitive
+x CREATE TABLE t (name TEXT); INSERT INTO t VALUES ('Ada'), ('ada'), ('ADA')
+q SELECT name FROM t WHERE name = 'ada'
+q SELECT 'abc' = 'ABC' AS a, 'abc' = 'abc' AS b
+
+== s text-compares-in-byte-order
+q SELECT 'B' < 'a' AS a, 'apple' < 'banana' AS b, 'Zoo' < 'apple' AS c, 'abc' < 'abd' AS d, 'ab' < 'abc' AS e
+
+== c text-does-not-compare-as-numbers
+q SELECT '10' < '9' AS a, '10' < '2' AS b, 10 < 9 AS c
+
+== s text-in-arithmetic-counts-as-its-number
+q SELECT '3' + 4 AS a, '2.5' * 2 AS b, 10 - '4' AS c
+
+== s a-comparison-can-be-added-up
+x CREATE TABLE t (score INTEGER); INSERT INTO t VALUES (40), (55), (70), (90)
+q SELECT SUM(score >= 50) AS passed, SUM(score < 50) AS failed FROM t
+q SELECT (2 > 1) + (3 > 1) + (0 > 1) AS n
+
+== s round-gives-a-real
+q SELECT ROUND(7) / 2 AS a, ROUND(7.6) / 2 AS b
+
+== s round-halves-go-away-from-zero
+q SELECT ROUND(2.5) AS a, ROUND(-2.5) AS b, ROUND(0.5) AS c, ROUND(-0.4) AS d, ROUND(1.25, 1) AS e
+
+== c round-of-null-and-negative
+q SELECT ROUND(NULL) AS a, ROUND(-3.7) AS b, ROUND(-3.14159, 2) AS c, ROUND(5, 2) AS d
+
+== c abs-of-null-and-expressions
+x CREATE TABLE t (a INTEGER, b INTEGER); INSERT INTO t VALUES (3, 10), (10, 3), (NULL, 1)
+q SELECT ABS(a - b) AS d FROM t
+
+== c case-without-else-is-null
+x CREATE TABLE t (n INTEGER); INSERT INTO t VALUES (1), (2)
+q SELECT n, CASE WHEN n = 1 THEN 'one' END AS w FROM t
+
+== c case-takes-the-first-match
+q SELECT CASE WHEN 5 > 1 THEN 'first' WHEN 5 > 2 THEN 'second' ELSE 'none' END AS a, CASE 2 WHEN 2 THEN 'x' WHEN 2 THEN 'y' END AS b
+
+== c case-with-null
+x CREATE TABLE t (id INTEGER, v INTEGER); INSERT INTO t VALUES (1, NULL), (2, 0), (3, 7)
+q SELECT id, CASE WHEN v > 0 THEN 'pos' WHEN v = 0 THEN 'zero' ELSE 'other' END AS k FROM t
+q SELECT id, CASE v WHEN NULL THEN 'null' WHEN 0 THEN 'zero' ELSE 'other' END AS k FROM t
+q SELECT id, CASE WHEN v IS NULL THEN 'missing' ELSE 'there' END AS k FROM t
+
+== c case-inside-expressions-and-aggregates
+x CREATE TABLE t (kind TEXT, amount INTEGER); INSERT INTO t VALUES ('in', 10), ('out', 4), ('in', 5), ('out', 1)
+q SELECT SUM(CASE WHEN kind = 'in' THEN amount ELSE -amount END) AS balance, SUM(CASE WHEN kind = 'out' THEN 1 ELSE 0 END) AS outs FROM t
+q SELECT 10 * CASE WHEN 1 = 1 THEN 2 ELSE 3 END + 1 AS a
+
+== c case-results-of-different-types
+x CREATE TABLE t (n INTEGER); INSERT INTO t VALUES (1), (2), (3)
+q SELECT CASE WHEN n = 1 THEN 'one' WHEN n = 2 THEN 2 ELSE 2.5 END AS v FROM t
+
+== c nested-case
+x CREATE TABLE t (a INTEGER, b INTEGER); INSERT INTO t VALUES (1, 1), (1, 2), (2, 1)
+q SELECT a, b, CASE WHEN a = 1 THEN CASE WHEN b = 1 THEN 'aa' ELSE 'ab' END ELSE 'b' END AS k FROM t
+
+== s integer-division-in-where-and-update
+x CREATE TABLE t (id INTEGER, n INTEGER); INSERT INTO t VALUES (1, 2), (2, 3), (3, 5)
+q SELECT id FROM t WHERE n / 2 = 1
+x UPDATE t SET n = n / 2
+qo SELECT n FROM t ORDER BY id
+q SELECT SUM(n) AS s FROM t
+
+== s percentages-need-a-real-operand
+x CREATE TABLE t (done INTEGER, total INTEGER); INSERT INTO t VALUES (1, 4), (3, 4), (4, 4)
+q SELECT done * 100 / total AS pct, done / total * 100 AS wrong, done * 100.0 / total AS exact FROM t

@@ -1,0 +1,1200 @@
+[
+ {
+  "name": "count-star+sum-min-max+avg",
+  "tier": 1,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (n INTEGER); INSERT INTO t VALUES (3), (5), (8)"
+    ],
+    [
+     "q",
+     "SELECT COUNT(*) AS c FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "c"
+       ],
+       "rows": [
+        [
+         3
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ],
+   [
+    [
+     "x",
+     "CREATE TABLE t (n INTEGER); INSERT INTO t VALUES (3), (5), (8)"
+    ],
+    [
+     "q",
+     "SELECT SUM(n) AS s, MIN(n) AS lo, MAX(n) AS hi FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "s",
+        "lo",
+        "hi"
+       ],
+       "rows": [
+        [
+         16,
+         3,
+         8
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ],
+   [
+    [
+     "x",
+     "CREATE TABLE t (n REAL); INSERT INTO t VALUES (1.5), (2.5), (5)"
+    ],
+    [
+     "q",
+     "SELECT AVG(n) AS a FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "a"
+       ],
+       "rows": [
+        [
+         3.0
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "count-with-where+min-max-of-text+aggregates-of-reals",
+  "tier": 1,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (n INTEGER, k TEXT); INSERT INTO t VALUES (3, 'a'), (5, 'b'), (8, 'a')"
+    ],
+    [
+     "q",
+     "SELECT COUNT(*) AS c, SUM(n) AS s FROM t WHERE k = 'a'",
+     false,
+     [
+      {
+       "columns": [
+        "c",
+        "s"
+       ],
+       "rows": [
+        [
+         2,
+         11
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ],
+   [
+    [
+     "x",
+     "CREATE TABLE t (name TEXT); INSERT INTO t VALUES ('pear'), ('apple'), ('zucchini')"
+    ],
+    [
+     "q",
+     "SELECT MIN(name) AS lo, MAX(name) AS hi FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "lo",
+        "hi"
+       ],
+       "rows": [
+        [
+         "apple",
+         "zucchini"
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ],
+   [
+    [
+     "x",
+     "CREATE TABLE t (price REAL); INSERT INTO t VALUES (1.25), (2.5), (0.25)"
+    ],
+    [
+     "q",
+     "SELECT SUM(price) AS s, MIN(price) AS lo, MAX(price) AS hi FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "s",
+        "lo",
+        "hi"
+       ],
+       "rows": [
+        [
+         4.0,
+         0.25,
+         2.5
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "avg-of-integers-is-not-truncated+aggregate-of-an-expression+expression-of-aggregates",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (v INTEGER); INSERT INTO t VALUES (1), (2), (2)"
+    ],
+    [
+     "q",
+     "SELECT AVG(v) AS a FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "a"
+       ],
+       "rows": [
+        [
+         1.6666666666666667
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT AVG(v) * 3 AS b FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "b"
+       ],
+       "rows": [
+        [
+         5.0
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ],
+   [
+    [
+     "x",
+     "CREATE TABLE t (price REAL, qty INTEGER); INSERT INTO t VALUES (2.5, 4), (10, 1), (3, 2)"
+    ],
+    [
+     "q",
+     "SELECT SUM(price * qty) AS total, MAX(price * qty) AS peak, AVG(qty + 1) AS a FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "total",
+        "peak",
+        "a"
+       ],
+       "rows": [
+        [
+         26.0,
+         10.0,
+         3.3333333333333335
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ],
+   [
+    [
+     "x",
+     "CREATE TABLE t (v INTEGER); INSERT INTO t VALUES (2), (4), (9)"
+    ],
+    [
+     "q",
+     "SELECT MAX(v) - MIN(v) AS spread, SUM(v) + COUNT(*) AS x, MAX(v) * 2 AS y, ROUND(AVG(v), 1) AS a FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "spread",
+        "x",
+        "y",
+        "a"
+       ],
+       "rows": [
+        [
+         7,
+         18,
+         18,
+         5.0
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "several-aggregates-and-a-constant+min-max-skip-nulls-and-compare-numbers+min-max-of-text-are-case-sensitive",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (v INTEGER); INSERT INTO t VALUES (2), (4)"
+    ],
+    [
+     "q",
+     "SELECT 'all' AS label, COUNT(*) AS c, 100 AS k, SUM(v) AS s FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "label",
+        "c",
+        "k",
+        "s"
+       ],
+       "rows": [
+        [
+         "all",
+         2,
+         100,
+         6
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ],
+   [
+    [
+     "x",
+     "CREATE TABLE t (v INTEGER); INSERT INTO t VALUES (10), (9), (NULL), (100), (-5)"
+    ],
+    [
+     "q",
+     "SELECT MIN(v) AS lo, MAX(v) AS hi FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "lo",
+        "hi"
+       ],
+       "rows": [
+        [
+         -5,
+         100
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ],
+   [
+    [
+     "x",
+     "CREATE TABLE t (s TEXT); INSERT INTO t VALUES ('banana'), ('Cherry'), ('apple'), ('10'), ('9')"
+    ],
+    [
+     "q",
+     "SELECT MIN(s) AS lo, MAX(s) AS hi FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "lo",
+        "hi"
+       ],
+       "rows": [
+        [
+         "10",
+         "banana"
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "count-star-counts-null-rows+aggregate-over-a-join+aggregate-in-where-is-an-error",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (a INTEGER, b TEXT); INSERT INTO t VALUES (NULL, NULL), (NULL, NULL), (1, 'x')"
+    ],
+    [
+     "q",
+     "SELECT COUNT(*) AS c FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "c"
+       ],
+       "rows": [
+        [
+         3
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT COUNT(*) AS c FROM t WHERE a IS NULL",
+     false,
+     [
+      {
+       "columns": [
+        "c"
+       ],
+       "rows": [
+        [
+         2
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ],
+   [
+    [
+     "x",
+     "CREATE TABLE c (id INTEGER, name TEXT); INSERT INTO c VALUES (1, 'Ada'), (2, 'Ben')"
+    ],
+    [
+     "x",
+     "CREATE TABLE o (cid INTEGER, total INTEGER); INSERT INTO o VALUES (1, 5), (1, 50), (2, 7)"
+    ],
+    [
+     "q",
+     "SELECT COUNT(*) AS n, SUM(o.total) AS s, MAX(c.name) AS latest FROM c JOIN o ON o.cid = c.id",
+     false,
+     [
+      {
+       "columns": [
+        "n",
+        "s",
+        "latest"
+       ],
+       "rows": [
+        [
+         3,
+         62,
+         "Ben"
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ],
+   [
+    [
+     "x",
+     "CREATE TABLE t (v INTEGER); INSERT INTO t VALUES (1), (2)"
+    ],
+    [
+     "f",
+     "SELECT v FROM t WHERE v > AVG(v)"
+    ],
+    [
+     "f",
+     "SELECT v FROM t WHERE COUNT(*) > 1"
+    ],
+    [
+     "q",
+     "SELECT COUNT(*) AS c FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "c"
+       ],
+       "rows": [
+        [
+         2
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "nested-aggregates-are-an-error+aggregate-over-doubled-rows+sum-of-many-reals+aggregate-names-in-any-case",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (v INTEGER); INSERT INTO t VALUES (1), (2)"
+    ],
+    [
+     "f",
+     "SELECT MAX(SUM(v)) FROM t"
+    ],
+    [
+     "q",
+     "SELECT MAX(v) AS m FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "m"
+       ],
+       "rows": [
+        [
+         2
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ],
+   [
+    [
+     "x",
+     "CREATE TABLE t (n INTEGER); INSERT INTO t VALUES (1), (2), (3), (4)"
+    ],
+    [
+     "x",
+     "INSERT INTO t SELECT n + 4 FROM t; INSERT INTO t SELECT n + 8 FROM t; INSERT INTO t SELECT n + 16 FROM t; INSERT INTO t SELECT n + 32 FROM t; INSERT INTO t SELECT n + 64 FROM t; INSERT INTO t SELECT n + 128 FROM t"
+    ],
+    [
+     "q",
+     "SELECT COUNT(*) AS c, SUM(n) AS s, MIN(n) AS lo, MAX(n) AS hi, AVG(n) AS a FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "c",
+        "s",
+        "lo",
+        "hi",
+        "a"
+       ],
+       "rows": [
+        [
+         256,
+         32896,
+         1,
+         256,
+         128.5
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT COUNT(*) AS c FROM t a JOIN t b ON a.n = b.n + 1 WHERE a.n % 2 = 0",
+     false,
+     [
+      {
+       "columns": [
+        "c"
+       ],
+       "rows": [
+        [
+         128
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ],
+   [
+    [
+     "x",
+     "CREATE TABLE t (v REAL); INSERT INTO t VALUES (0.1), (0.2), (0.3), (0.4), (0.5), (0.6), (0.7), (0.8), (0.9)"
+    ],
+    [
+     "q",
+     "SELECT SUM(v) AS s, AVG(v) AS a FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "s",
+        "a"
+       ],
+       "rows": [
+        [
+         4.5,
+         0.5
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ],
+   [
+    [
+     "x",
+     "CREATE TABLE t (v INTEGER); INSERT INTO t VALUES (1), (2)"
+    ],
+    [
+     "q",
+     "SELECT count(*) AS c, Sum(v) AS s, max(v) AS m FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "c",
+        "s",
+        "m"
+       ],
+       "rows": [
+        [
+         2,
+         3,
+         2
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "count-column-skips-nulls",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (id INTEGER, v INTEGER); INSERT INTO t VALUES (1, 10), (2, NULL), (3, 30), (4, NULL)"
+    ],
+    [
+     "q",
+     "SELECT COUNT(*) AS row_count, COUNT(v) AS vals, COUNT(id) AS ids FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "row_count",
+        "vals",
+        "ids"
+       ],
+       "rows": [
+        [
+         4,
+         2,
+         4
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "sum-and-avg-skip-nulls",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (v INTEGER); INSERT INTO t VALUES (10), (NULL), (30), (NULL)"
+    ],
+    [
+     "q",
+     "SELECT SUM(v) AS s, AVG(v) AS a, MIN(v) AS lo, MAX(v) AS hi FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "s",
+        "a",
+        "lo",
+        "hi"
+       ],
+       "rows": [
+        [
+         40,
+         20.0,
+         10,
+         30
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "aggregates-of-an-empty-table",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (v INTEGER)"
+    ],
+    [
+     "q",
+     "SELECT COUNT(*) AS c, COUNT(v) AS cv, SUM(v) AS s, AVG(v) AS a, MIN(v) AS lo, MAX(v) AS hi FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "c",
+        "cv",
+        "s",
+        "a",
+        "lo",
+        "hi"
+       ],
+       "rows": [
+        [
+         0,
+         0,
+         null,
+         null,
+         null,
+         null
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "aggregates-when-where-matches-nothing",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (v INTEGER); INSERT INTO t VALUES (1), (2)"
+    ],
+    [
+     "q",
+     "SELECT COUNT(*) AS c, SUM(v) AS s, MAX(v) AS hi FROM t WHERE v > 100",
+     false,
+     [
+      {
+       "columns": [
+        "c",
+        "s",
+        "hi"
+       ],
+       "rows": [
+        [
+         0,
+         null,
+         null
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "aggregates-of-only-nulls",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (v INTEGER); INSERT INTO t VALUES (NULL), (NULL)"
+    ],
+    [
+     "q",
+     "SELECT COUNT(*) AS c, COUNT(v) AS cv, SUM(v) AS s, AVG(v) AS a, MIN(v) AS lo, MAX(v) AS hi FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "c",
+        "cv",
+        "s",
+        "a",
+        "lo",
+        "hi"
+       ],
+       "rows": [
+        [
+         2,
+         0,
+         null,
+         null,
+         null,
+         null
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "coalesce-around-an-empty-sum",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (v INTEGER)"
+    ],
+    [
+     "q",
+     "SELECT COALESCE(SUM(v), 0) AS s, IFNULL(MAX(v), -1) AS m FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "s",
+        "m"
+       ],
+       "rows": [
+        [
+         0,
+         -1
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "count-distinct",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (city TEXT); INSERT INTO t VALUES ('Leeds'), ('York'), ('Leeds'), (NULL), ('york'), (NULL)"
+    ],
+    [
+     "q",
+     "SELECT COUNT(DISTINCT city) AS d, COUNT(city) AS c, COUNT(*) AS n FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "d",
+        "c",
+        "n"
+       ],
+       "rows": [
+        [
+         3,
+         4,
+         6
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "sum-and-avg-distinct",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (v INTEGER); INSERT INTO t VALUES (1), (1), (2), (4), (4), (NULL)"
+    ],
+    [
+     "q",
+     "SELECT SUM(DISTINCT v) AS s, AVG(DISTINCT v) AS a, COUNT(DISTINCT v) AS c FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "s",
+        "a",
+        "c"
+       ],
+       "rows": [
+        [
+         7,
+         2.3333333333333335,
+         3
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "count-of-a-constant",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (a INTEGER); INSERT INTO t VALUES (NULL), (5), (0)"
+    ],
+    [
+     "q",
+     "SELECT COUNT(1) AS one, COUNT(a) AS col, COUNT(NULL) AS none FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "one",
+        "col",
+        "none"
+       ],
+       "rows": [
+        [
+         3,
+         2,
+         0
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "aggregate-with-wrong-arguments-is-an-error",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (v INTEGER); INSERT INTO t VALUES (1), (2)"
+    ],
+    [
+     "f",
+     "SELECT SUM() FROM t"
+    ],
+    [
+     "f",
+     "SELECT SUM(*) FROM t"
+    ],
+    [
+     "f",
+     "SELECT AVG(v, v) FROM t"
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "min-max-of-text-with-nulls",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (s TEXT); INSERT INTO t VALUES ('pear'), (NULL), ('apple'), (NULL)"
+    ],
+    [
+     "q",
+     "SELECT MIN(s) AS lo, MAX(s) AS hi, COUNT(s) AS c FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "lo",
+        "hi",
+        "c"
+       ],
+       "rows": [
+        [
+         "apple",
+         "pear",
+         2
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "aggregates-with-a-filter-that-leaves-only-nulls",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (k TEXT, v INTEGER); INSERT INTO t VALUES ('a', 1), ('b', NULL), ('b', NULL)"
+    ],
+    [
+     "q",
+     "SELECT COUNT(*) AS n, COUNT(v) AS c, SUM(v) AS s, MAX(v) AS m FROM t WHERE k = 'b'",
+     false,
+     [
+      {
+       "columns": [
+        "n",
+        "c",
+        "s",
+        "m"
+       ],
+       "rows": [
+        [
+         2,
+         0,
+         null,
+         null
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT COUNT(*) AS n, SUM(v) AS s FROM t WHERE k = 'z'",
+     false,
+     [
+      {
+       "columns": [
+        "n",
+        "s"
+       ],
+       "rows": [
+        [
+         0,
+         null
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "sum-of-reals-is-a-real",
+  "tier": 3,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (v REAL); INSERT INTO t VALUES (1), (2), (2)"
+    ],
+    [
+     "q",
+     "SELECT SUM(v) / 2 AS half FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "half"
+       ],
+       "rows": [
+        [
+         2.5
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "x",
+     "CREATE TABLE u (v INTEGER); INSERT INTO u VALUES (1), (2.5), (2)"
+    ],
+    [
+     "q",
+     "SELECT SUM(v) AS s FROM u",
+     false,
+     [
+      {
+       "columns": [
+        "s"
+       ],
+       "rows": [
+        [
+         5.5
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "sum-of-integers-divides-as-an-integer",
+  "tier": 3,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (v INTEGER); INSERT INTO t VALUES (1), (2), (2)"
+    ],
+    [
+     "q",
+     "SELECT SUM(v) / COUNT(*) AS whole, SUM(v) * 1.0 / COUNT(*) AS exact, SUM(v) / 2 AS half FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "whole",
+        "exact",
+        "half"
+       ],
+       "rows": [
+        [
+         1,
+         1.6666666666666667,
+         2
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "bare-column-next-to-max",
+  "tier": 3,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (name TEXT, score INTEGER); INSERT INTO t VALUES ('Ada', 70), ('Ben', 95), ('Cy', 80)"
+    ],
+    [
+     "q",
+     "SELECT name, MAX(score) AS best FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "name",
+        "best"
+       ],
+       "rows": [
+        [
+         "Ben",
+         95
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "bare-column-next-to-min",
+  "tier": 3,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (name TEXT, score INTEGER); INSERT INTO t VALUES ('Ada', 70), ('Ben', 95), ('Cy', 60)"
+    ],
+    [
+     "q",
+     "SELECT name, MIN(score) AS worst FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "name",
+        "worst"
+       ],
+       "rows": [
+        [
+         "Cy",
+         60
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ }
+]

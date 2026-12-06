@@ -1,0 +1,250 @@
+# The exec() call: several statements, results, names, comments, quoting, errors, save / load.
+
+== p several-statements-in-one-call
+x CREATE TABLE t (n INTEGER); INSERT INTO t VALUES (1); INSERT INTO t VALUES (2);
+q SELECT n FROM t
+
+== p two-queries-give-two-results
+x CREATE TABLE t (n INTEGER, s TEXT); INSERT INTO t VALUES (1, 'a'), (2, 'b')
+q SELECT n FROM t; SELECT s FROM t
+
+== p changes-and-queries-mixed
+x CREATE TABLE t (n INTEGER)
+q INSERT INTO t VALUES (1); SELECT COUNT(*) AS c FROM t; INSERT INTO t VALUES (2); SELECT COUNT(*) AS c FROM t
+
+== p unknown-table-is-an-error
+x CREATE TABLE t (n INTEGER)
+f SELECT * FROM nope
+q SELECT COUNT(*) AS c FROM t
+
+== p unknown-column-is-an-error
+x CREATE TABLE t (n INTEGER); INSERT INTO t VALUES (1)
+f SELECT nope FROM t
+q SELECT n FROM t
+
+== p save-and-load-keep-the-rows
+x CREATE TABLE t (n INTEGER, s TEXT); INSERT INTO t VALUES (1, 'a'), (2, 'b')
+r
+q SELECT n, s FROM t
+
+== p keywords-in-lower-case
+x create table t (n integer, s text); insert into t values (1, 'a'), (2, 'b')
+q select n, s from t where n > 1
+
+== p statements-over-several-lines
+x CREATE TABLE t (
+    n INTEGER,
+    s TEXT
+  );
+  INSERT INTO t
+  VALUES (1, 'a'),
+         (2, 'b');
+q SELECT n,
+         s
+    FROM t
+   WHERE n = 2
+
+== p empty-result-still-has-its-columns
+x CREATE TABLE t (n INTEGER, s TEXT)
+q SELECT n, s FROM t
+q SELECT * FROM t
+
+== c table-and-column-names-ignore-case
+x CREATE TABLE People (Id INTEGER, FullName TEXT); INSERT INTO people VALUES (1, 'Ada')
+q SELECT id, fullname FROM PEOPLE WHERE ID = 1
+q SELECT P.FULLNAME AS n FROM people AS p
+x UPDATE PEOPLE SET FULLNAME = 'Bea' WHERE iD = 1
+q SELECT fullName AS n FROM People
+
+== c mixed-case-keywords
+x Create Table t (n Integer Primary Key, s Text Not Null Default 'x'); Insert Into t (n) Values (1), (2)
+qo Select n, s From t Where n Between 1 And 2 Order By n Desc Limit 1
+
+== c line-comments
+x CREATE TABLE t (n INTEGER); -- the table
+  -- a line of its own
+  INSERT INTO t VALUES (1), -- first
+    (2); -- second
+q SELECT n -- the column
+    FROM t -- the table
+    WHERE n > 1 -- only big ones
+
+== c block-comments
+x CREATE TABLE t (n INTEGER); /* setup */ INSERT INTO t /* inline */ VALUES (1), (2);
+  /* a comment
+     over lines; with a semicolon */
+q SELECT n /* col */ FROM t WHERE /* filter */ n = 2
+
+== c semicolon-inside-a-string
+x CREATE TABLE t (s TEXT); INSERT INTO t VALUES ('a;b'); INSERT INTO t VALUES ('c;'), (';')
+q SELECT s FROM t
+q SELECT 'x;y' AS a; SELECT ';' AS b
+
+== c comment-marks-inside-a-string
+x CREATE TABLE t (s TEXT); INSERT INTO t VALUES ('a -- b'), ('c /* d */ e')
+q SELECT s FROM t WHERE s LIKE '%--%'
+q SELECT s FROM t WHERE s LIKE '%*/%'
+
+== c empty-statements-are-skipped
+x CREATE TABLE t (n INTEGER);; INSERT INTO t VALUES (1); ;
+q ; SELECT n FROM t;;
+q SELECT n FROM t ;
+
+== c nothing-to-run-gives-no-results
+x CREATE TABLE t (n INTEGER); INSERT INTO t VALUES (1)
+x -- only a comment
+x /* nothing */ ;
+q SELECT n FROM t
+
+== c quoted-names
+x CREATE TABLE "order" ("select" INTEGER, "my col" TEXT); INSERT INTO "order" VALUES (1, 'a')
+q SELECT "select" AS s, "my col" AS m FROM "order" WHERE "select" = 1
+x CREATE TABLE t (n INTEGER); INSERT INTO t VALUES (5)
+q SELECT "n" FROM "t"
+q SELECT n AS "the n" FROM t
+
+== c column-names-of-plain-columns-and-aliases
+x CREATE TABLE t (n INTEGER, s TEXT); INSERT INTO t VALUES (1, 'a')
+qn SELECT t.n, t.s FROM t
+qn SELECT n AS num, s AS n FROM t
+qn SELECT x.n, x.s AS label FROM t AS x
+
+== c whitespace-does-not-matter
+x CREATE   TABLE	t(n INTEGER,s TEXT);INSERT INTO t VALUES(1,'a'),(2,'b')
+q SELECT n,s FROM t WHERE n=2
+q SELECT   n+1 AS m  FROM  t  WHERE(n>1)AND(s<>'a')
+q SELECT COUNT ( * ) AS c , MAX ( n ) AS m FROM t
+
+== c a-statement-that-stops-early-is-an-error
+x CREATE TABLE t (n INTEGER); INSERT INTO t VALUES (1)
+f SELECT n FROM
+f SELECT n FROM t WHERE
+f SELECT 1 +
+f SELECT n FROM t ORDER BY
+f INSERT INTO t VALUES
+q SELECT n FROM t
+
+== c a-misspelled-or-missing-keyword-is-an-error
+x CREATE TABLE t (n INTEGER); INSERT INTO t VALUES (1)
+f SELEC n FROM t
+f INSERT t VALUES (2)
+f UPDATE t n = 2
+f SELECT n FROM t GROUP n
+f CREATE TABEL u (n INTEGER)
+q SELECT n FROM t
+
+== c unbalanced-brackets-and-quotes-are-errors
+x CREATE TABLE t (n INTEGER); INSERT INTO t VALUES (1)
+f SELECT (n FROM t
+f SELECT n FROM t WHERE n = 'abc
+f INSERT INTO t VALUES (2
+f SELECT n FROM t WHERE (n = 1 OR n = 2
+f SELECT CASE WHEN n = 1 THEN 'a' FROM t
+q SELECT n FROM t
+
+== c leftover-words-are-errors
+x CREATE TABLE t (n INTEGER); INSERT INTO t VALUES (1)
+f SELECT n, FROM t
+f SELECT n FROM t WHERE n = 1 2
+f SELECT n FROM t extra words here
+f INSERT INTO t VALUES (2) (3)
+f CREATE TABLE u ()
+q SELECT n FROM t
+
+== c unknown-function-is-an-error
+x CREATE TABLE t (n INTEGER); INSERT INTO t VALUES (1)
+f SELECT NOSUCHFUNCTION(n) FROM t
+f SELECT ABS(n, n) FROM t
+f SELECT LENGTH() FROM t
+q SELECT ABS(n) AS a FROM t
+
+== c an-error-leaves-the-database-usable
+x CREATE TABLE t (n INTEGER); INSERT INTO t VALUES (1)
+f SELECT * FROM nope
+f SELEC 1
+x INSERT INTO t VALUES (2)
+f INSERT INTO t VALUES (1, 2, 3)
+q SELECT n FROM t
+
+== c two-databases-are-independent
+x CREATE TABLE t (n INTEGER); INSERT INTO t VALUES (1)
+db second
+f SELECT * FROM t
+x CREATE TABLE t (s TEXT); INSERT INTO t VALUES ('two')
+db main
+x INSERT INTO t VALUES (3)
+q SELECT * FROM t
+db second
+q SELECT * FROM t
+
+== c a-loaded-copy-is-independent-of-the-original
+x CREATE TABLE t (n INTEGER); INSERT INTO t VALUES (1)
+copy other
+x INSERT INTO t VALUES (2); CREATE TABLE only_here (x INTEGER)
+db other
+q SELECT n FROM t
+f SELECT * FROM only_here
+x INSERT INTO t VALUES (9)
+db main
+q SELECT n FROM t
+
+== c save-and-load-keep-types-and-nulls
+x CREATE TABLE t (i INTEGER, r REAL, s TEXT); INSERT INTO t VALUES (1, 2.5, 'a'), (NULL, NULL, NULL), (-7, 1e3, ''), (12, 0.1, '12'), (0, -0.5, 'it''s "q"; -- x')
+r
+q SELECT i, r, s FROM t
+q SELECT i FROM t WHERE s = '12'
+q SELECT COUNT(*) AS c FROM t WHERE s IS NULL
+q SELECT s || 1 AS e, i / 5 AS d, r * 2 AS m FROM t WHERE i = 12
+
+== c save-and-load-keep-several-tables-and-column-order
+x CREATE TABLE b (z TEXT, a INTEGER, m REAL); CREATE TABLE a (x INTEGER); CREATE TABLE empty (k TEXT, j INTEGER)
+x INSERT INTO b VALUES ('q', 1, 1.5); INSERT INTO a VALUES (5), (6)
+r
+q SELECT * FROM b
+q SELECT * FROM empty
+q SELECT SUM(x) AS s FROM a
+x INSERT INTO b VALUES ('r', 2, 2.5)
+q SELECT COUNT(*) AS c FROM b
+
+== c save-and-load-keep-the-constraints
+x CREATE TABLE t (id INTEGER PRIMARY KEY, email TEXT NOT NULL UNIQUE, n INTEGER DEFAULT 7); INSERT INTO t (id, email) VALUES (1, 'a@x')
+r
+f INSERT INTO t (id, email) VALUES (1, 'b@x')
+f INSERT INTO t (id, email) VALUES (2, 'a@x')
+f INSERT INTO t (id) VALUES (2)
+x INSERT INTO t (email) VALUES ('c@x')
+qo SELECT id, email, n FROM t ORDER BY id
+
+== s save-and-load-keep-the-column-types
+x CREATE TABLE t (n INTEGER, s TEXT, r REAL)
+r
+x INSERT INTO t VALUES ('12', 34, 5)
+q SELECT n + 1 AS a, s || '!' AS b, r / 2 AS c FROM t
+
+== c save-twice-and-load-twice
+x CREATE TABLE t (n INTEGER); INSERT INTO t VALUES (1)
+r
+r
+x INSERT INTO t VALUES (2)
+r
+q SELECT n FROM t
+
+== c a-select-star-after-the-table-changed
+x CREATE TABLE t (a INTEGER); INSERT INTO t VALUES (1)
+q SELECT * FROM t
+x DROP TABLE t; CREATE TABLE t (x TEXT, y TEXT); INSERT INTO t VALUES ('p', 'q')
+q SELECT * FROM t
+
+== c many-statements-in-one-call
+x CREATE TABLE t (n INTEGER); INSERT INTO t VALUES (1); INSERT INTO t VALUES (2); UPDATE t SET n = n * 10; DELETE FROM t WHERE n = 10; INSERT INTO t SELECT n + 1 FROM t; CREATE TABLE u (n INTEGER); INSERT INTO u SELECT n FROM t; DROP TABLE t
+q SELECT n FROM u; SELECT COUNT(*) AS c FROM u; SELECT MAX(n) AS m FROM u
+
+== c a-script-with-comments-blank-lines-and-a-final-comment
+x -- schema
+  CREATE TABLE t (n INTEGER, s TEXT);
+
+  -- data
+  INSERT INTO t VALUES (1, 'a');
+  INSERT INTO t VALUES (2, 'b'); -- the last one
+  -- end of script
+q SELECT n, s FROM t

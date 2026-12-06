@@ -1,0 +1,310 @@
+# Undo and redo.
+
+== 1 undo-an-edit+undo-and-redo-report-what-they-did+redo-an-edit
+set A1 1
+set A1 2
+do undo
+val A1 1
+do undo
+val A1 null
+new p2
+ret undo => false
+ret redo => false
+set A1 1
+ret undo => true
+ret undo => false
+ret redo => true
+ret redo => false
+val A1 1
+new p3
+set A1 1
+set A1 2
+do undo
+do redo
+val A1 2
+
+== 1 redo-is-dropped-by-a-new-edit+undo-brings-back-a-formula+undo-recalculates-dependents
+set A1 1
+set A1 2
+do undo
+set B1 9
+ret redo => false
+val A1 1
+val B1 9
+new p2
+set B1 10
+set A1 =B1+1
+set A1 5
+do undo
+inp A1 =B1+1
+val A1 11
+set B1 20
+val A1 21
+new p3
+set A1 5
+set B1 =A1*2
+set A1 7
+do undo
+val B1 10
+do redo
+val B1 14
+
+== 1 undo-thirty-steps+copy-is-not-an-undo-step+undo-insert-row
+for r 1 30
+set A{r} {r}
+end
+for r 1 30
+do undo
+end
+val A1 null
+val A30 null
+ret undo => false
+for r 1 30
+do redo
+end
+val A1 1
+val A30 30
+ret redo => false
+new p2
+set A1 1
+set A2 2
+do copy A1
+do undo
+val A2 null
+val A1 1
+new p3
+set A1 1
+set A2 2
+set B1 =SUM(A1:A2)
+do insertRows 2
+do undo
+vals A1:A3 [1, 2, null]
+inp B1 =SUM(A1:A2)
+val B1 3
+
+== 1 undo-delete-row-brings-the-cells-back+undo-insert-column+undo-delete-column-repairs-references
+set A1 1
+set A2 2
+set B2 two
+set A3 3
+do deleteRows 2
+do undo
+vals A1:A3 [1, 2, 3]
+val B2 "two"
+new p2
+set A1 1
+set B1 2
+set C1 =A1+B1
+do insertCols B
+do undo
+vals A1:C1 [1, 2, 3]
+inp C1 =A1+B1
+val D1 null
+new p3
+set A1 1
+set B1 2
+set C1 3
+set A2 =B1*10
+set A3 =SUM(A1:C1)
+do deleteCols B
+do undo
+val A2 20
+inp A2 =B1*10
+val A3 6
+inp A3 =SUM(A1:C1)
+vals A1:C1 [1, 2, 3]
+
+== 1 undo-several-rows-inserted-at-once+undo-a-paste-in-one-step+redo-a-paste
+set A1 1
+set A2 2
+do insertRows 2 3
+do undo
+vals A1:A2 [1, 2]
+val A5 null
+ret undo => true
+val A2 null
+new p2
+set A1 1
+set B1 2
+set A2 3
+set B2 4
+set D1 old
+set E2 older
+do copy A1:B2
+do paste D1
+do undo
+vals D1:E2 ["old", null, null, "older"]
+vals A1:B2 [1, 2, 3, 4]
+new p3
+set A1 1
+set A2 =A1+1
+do copy A1:A2
+do paste C1
+do undo
+do redo
+vals C1:C2 [1, 2]
+inp C2 =C1+1
+
+== 1 undo-a-paste-into-a-selected-range+undo-cut-and-paste+undo-a-sort
+set A1 7
+set B2 keep
+do copy A1
+do paste B1:B3
+do undo
+vals B1:B3 [null, "keep", null]
+new p2
+set A1 5
+set B1 =A1*2
+set Z1 1
+set Z2 2
+do cut A1
+do paste A5
+do undo
+do undo
+val A1 5
+val A5 null
+val B1 10
+inp B1 =A1*2
+new p3
+set A1 3
+set B1 c
+set A2 1
+set B2 a
+set A3 2
+set B3 b
+do sort A1:B3 A
+do undo
+vals A1:B3 [3, "c", 1, "a", 2, "b"]
+do redo
+vals A1:B3 [1, "a", 2, "b", 3, "c"]
+
+== 1 undo-a-sort-with-formulas+redo-a-structural-edit+redo-a-delete-and-a-sort
+set A1 2
+set B1 =A1*10
+set A2 1
+set B2 =A2*10
+do sort A1:B2 A
+do undo
+vals A1:B2 [2, 20, 1, 10]
+inp B1 =A1*10
+inp B2 =A2*10
+new p2
+set A1 1
+set A2 2
+set B1 =SUM(A1:A2)
+do insertRows 2
+do undo
+do redo
+vals A1:A3 [1, null, 2]
+inp B1 =SUM(A1:A3)
+set A2 10
+val B1 13
+new p3
+set A1 3
+set A2 1
+set A3 2
+do sort A1:A3 A
+do deleteRows 1
+do undo
+do undo
+do redo
+do redo
+vals A1:A3 [2, 3, null]
+
+== 1 undo-a-structural-edit-then-edit+undo-and-redo-a-mixed-history+partial-undo-then-edit-drops-the-rest
+set A1 1
+set B1 =A1*2
+do insertRows 1
+do undo
+set A1 5
+val B1 10
+val B2 null
+new p2
+set A1 1
+do insertRows 1
+set A1 top
+do deleteCols A
+do undo
+do undo
+do undo
+do undo
+val A1 null
+val A2 null
+ret undo => false
+do redo
+do redo
+vals A1:A2 [null, 1]
+do redo
+do redo
+vals A1:A2 [null, null]
+ret redo => false
+new p3
+set A1 1
+set A2 2
+set A3 3
+do undo
+do undo
+set B1 x
+ret redo => false
+vals A1:A3 [1, null, null]
+do undo
+val B1 null
+ret redo => true
+val B1 "x"
+
+== 1 two-sheets-have-separate-histories+undo-after-a-long-session
+set A1 one
+new t
+set A1 two
+use s
+set A2 more
+use t
+do undo
+val A1 null
+ret undo => false
+use s
+vals A1:A2 ["one", "more"]
+new p2
+budget 10
+for r 1 5000
+set A{r} {r}
+end
+for r 1 50
+do undo
+end
+val A5000 null
+val A4951 null
+val A4950 4950
+for r 1 50
+do redo
+end
+val A5000 5000
+ret redo => false
+
+== 2 undo-delete-row-repairs-references
+set A1 1
+set A2 2
+set A3 3
+set B1 =A2*10
+set C1 =SUM(A1:A3)
+do deleteRows 2
+val B1 "#REF!"
+do undo
+val B1 20
+inp B1 =A2*10
+val C1 6
+inp C1 =SUM(A1:A3)
+
+== 2 undo-a-csv-import
+set A1 1
+set B1 =A1+1
+set D4 far
+import "x,y\nz\n"
+val A1 "x"
+do undo
+val A1 1
+val B1 2
+inp B1 =A1+1
+val D4 "far"
+val A2 null
+

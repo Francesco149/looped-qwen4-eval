@@ -1,0 +1,397 @@
+# Copy, cut, paste.
+
+== 1 copy-paste-a-value+copy-paste-text-and-boolean+copy-paste-a-relative-formula
+set A1 5
+do copy A1
+do paste B2
+val B2 5
+val A1 5
+new p2
+set A1 hi
+set A2 TRUE
+do copy A1:A2
+do paste C1
+val C1 "hi"
+val C2 true
+val A1 "hi"
+new p3
+set A1 1
+set B1 2
+set A2 10
+set B2 20
+set C1 =A1+B1
+do copy C1
+do paste C2
+val C2 30
+inp C2 =A2+B2
+inp C1 =A1+B1
+
+== 1 copy-paste-an-absolute-reference+copy-paste-mixed-references+copy-paste-column-locked-and-row-locked
+set A1 10
+set B1 1
+set B2 2
+set B3 3
+set C1 =$A$1*B1
+do copy C1
+do paste C2
+do copy C1
+do paste C3
+vals C1:C3 [10, 20, 30]
+inp C3 =$A$1*B3
+new p2
+set A2 2
+set A3 3
+set B1 10
+set C1 100
+set C2 =$A2*B$1
+do copy C2
+do paste D3
+val C2 20
+val D3 300
+inp D3 =$A3*C$1
+new p3
+set A1 1
+set A2 2
+set B1 =$A1*10
+set B5 =A$1+1
+do copy B1
+do paste C2
+do copy B5
+do paste C7
+val C2 20
+inp C2 =$A2*10
+val C7 11
+inp C7 =B$1+1
+
+== 1 copy-paste-a-block+copy-paste-a-block-with-inner-references+paste-overwrites-with-blanks
+set A1 1
+set B1 2
+set A2 3
+set B2 4
+do copy A1:B2
+do paste D5
+vals D5:E6 [1, 2, 3, 4]
+vals A1:B2 [1, 2, 3, 4]
+new p2
+set A1 3
+set B1 =A1*2
+do copy A1:B1
+do paste A5
+set A5 10
+val B5 20
+inp B5 =A5*2
+val B1 6
+new p3
+set A1 1
+set C1 3
+set A5 x
+set B5 y
+set C5 z
+do copy A1:C1
+do paste A5
+vals A5:C5 [1, null, 3]
+
+== 1 paste-a-block-over-a-block+paste-twice-from-one-copy+pasted-formula-is-live
+set A1 1
+set B1 2
+set C1 3
+set A2 4
+set B2 5
+set C2 6
+set A3 7
+set B3 8
+set C3 9
+set E1 a
+set F1 b
+set E2 c
+set F2 d
+do copy E1:F2
+do paste B2
+vals A1:C3 [1, 2, 3, 4, "a", "b", 7, "c", "d"]
+new p2
+set A1 =B1+1
+do copy A1
+do paste A2
+do paste A3
+set B2 10
+set B3 20
+vals A2:A3 [11, 21]
+new p3
+set A1 1
+set B1 =A1+1
+do copy B1
+do paste B2
+val B2 1
+set A2 9
+val B2 10
+
+== 1 paste-shifts-a-range+running-total+paste-onto-part-of-the-source
+set A1 1
+set A2 2
+set A3 3
+set B1 10
+set B2 20
+set B3 30
+set A4 =SUM(A1:A3)
+do copy A4
+do paste B4
+val B4 60
+inp B4 =SUM(B1:B3)
+new p2
+set A1 1
+set A2 2
+set A3 3
+set A4 4
+set B1 =SUM($A$1:A1)
+do copy B1
+do paste B2
+do paste B3
+do paste B4
+vals B1:B4 [1, 3, 6, 10]
+inp B4 =SUM($A$1:A4)
+new p3
+set A1 1
+set A2 2
+set A3 3
+do copy A1:A3
+do paste A2
+vals A1:A4 [1, 1, 2, 3]
+
+== 1 copy-paste-across-z+cut-paste-moves-a-value+cut-paste-keeps-the-formula-as-written
+set Y1 1
+set Z1 =Y1+1
+do copy Z1
+do paste AA1
+val AA1 3
+inp AA1 =Z1+1
+do copy AA1
+do paste AB1
+val AB1 4
+inp AB1 =AA1+1
+new p2
+set A1 5
+set A2 keep
+do cut A1
+do paste C3
+val C3 5
+val A1 null
+val A2 "keep"
+new p3
+set A1 1
+set B1 2
+set C1 =A1+B1
+do cut C1
+do paste D5
+val D5 3
+inp D5 =A1+B1
+val C1 null
+
+== 1 cut-paste-onto-part-of-the-source+copy-paste-a-column-of-formulas
+set A1 1
+set A2 2
+set A3 3
+do cut A1:A3
+do paste A2
+vals A1:A4 [null, 1, 2, 3]
+new p2
+set A1 1
+set A2 2
+set A3 3
+set B1 =A1*A1
+set B2 =A2*A2
+set B3 =A3*A3
+set D1 4
+set D2 5
+set D3 6
+do copy B1:B3
+do paste E1
+vals E1:E3 [16, 25, 36]
+inp E3 =D3*D3
+
+== 2 paste-pushes-a-reference-off-the-top
+set B1 5
+set B2 =B1+1
+do copy B2
+do paste C1
+val C1 "#REF!"
+val B2 6
+
+== 2 paste-pushes-a-reference-off-the-left
+set A1 5
+set B1 =A1*2
+do copy B1
+do paste A2
+val A2 "#REF!"
+
+== 2 paste-pushes-a-range-off-the-sheet
+set A1 1
+set A2 2
+set A3 =SUM(A1:A2)
+do copy A3
+do paste B2
+val B2 "#REF!"
+
+== 3 paste-one-cell-into-a-selected-range
+set A1 7
+do copy A1
+do paste B1:B4
+vals B1:B5 [7, 7, 7, 7, null]
+
+== 3 paste-one-formula-into-a-selected-range
+set B1 1
+set B2 2
+set B3 3
+set B4 4
+set C1 =B1*10
+do copy C1
+do paste C2:C4
+vals C1:C4 [10, 20, 30, 40]
+
+== 2 copied-string-that-looks-like-a-reference
+set A1 x
+set A2 y
+set B1 ="A1="&A1
+do copy B1
+do paste B2
+val B2 "A1=y"
+
+== 3 copy-keeps-forced-text
+set A1 '007
+do copy A1
+do paste B1
+val B1 "007"
+
+== 3 cut-paste-other-formulas-follow
+set A1 5
+set B1 =A1*2
+do cut A1
+do paste A5
+val B1 10
+inp B1 =A5*2
+set A5 7
+val B1 14
+
+== 3 cut-paste-a-block-keeps-its-inner-references
+set A1 1
+set B1 =A1+1
+do cut A1:B1
+do paste A3
+val B3 2
+inp B3 =A3+1
+set A3 10
+val B3 11
+val A1 null
+val B1 null
+
+== 3 cut-paste-a-summed-range
+set A1 1
+set A2 2
+set A3 3
+set C1 =SUM(A1:A3)
+do cut A1:A3
+do paste B5
+val C1 6
+inp C1 =SUM(B5:B7)
+set B6 20
+val C1 24
+
+== 3 cut-paste-absolute-references-follow
+set A1 5
+set B1 =$A$1+1
+do cut A1
+do paste C4
+val B1 6
+inp B1 =$C$4+1
+
+== 2 copy-a-busy-formula
+set A2 10
+set A3 20
+set A4 30
+set A5 40
+set B4 2
+set B6 4
+set C4 =IF($B4>0,SUM(A$2:A4)/$B4,"n/a")&"|"&COUNT($A$2:$A$5)
+set F2 =A2+1E3
+do copy C4
+do paste D6
+do copy F2
+do paste F3
+val D6 "1.5|4"
+inp D6 =IF($B6>0,SUM(B$2:B6)/$B6,"n/a")&"|"&COUNT($A$2:$A$5)
+val F3 1020
+
+== 3 paste-a-row-into-a-taller-selection
+solo
+set A1 1
+set B1 =A1*2
+set C2 5
+set C3 6
+do copy A1:B1
+do paste C1:D3
+vals C1:D3 [1, 2, 1, 2, 1, 2]
+inp D3 =C3*2
+do undo
+vals C1:D3 [null, null, 5, null, 6, null]
+
+== 3 fill-a-formula-down-5000-rows
+budget 10
+for r 1 5000
+set A{r} {r}
+end
+set B1 =A1*2
+do copy B1
+do paste B2:B5000
+val B5000 10000
+inp B5000 =A5000*2
+val B2500 5000
+do undo
+val B2 null
+val B1 2
+
+== 3 cut-paste-then-undo-and-redo
+set A1 5
+set B1 =A1*2
+set Z1 1
+set Z2 2
+do cut A1
+do paste A5
+do undo
+do undo
+do redo
+do redo
+val A5 5
+val A1 null
+val B1 10
+inp B1 =A5*2
+
+== 3 cut-paste-a-formula-that-is-read-and-reads
+set A1 2
+set B1 =A1*10
+set C1 =B1+1
+do cut B1
+do paste B5
+val B5 20
+inp B5 =A1*10
+val C1 21
+inp C1 =B5+1
+val B1 null
+set A1 3
+val C1 31
+
+== 3 cut-paste-to-a-two-letter-column
+set A1 7
+set B1 =A1+1
+do cut A1
+do paste AB3
+val B1 8
+inp B1 =AB3+1
+val AB3 7
+
+== 3 cut-paste-moves-the-blanks-too
+set A1 1
+set C1 x
+set C2 y
+do cut A1:A2
+do paste C1
+vals C1:C2 [1, null]
+val A1 null

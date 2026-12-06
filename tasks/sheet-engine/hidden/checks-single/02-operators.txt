@@ -1,0 +1,240 @@
+# Operators, precedence, coercion, and how formulas are written.
+
+== 1 basic-precedence
+set A1 =1+2*3
+set A2 =(1+2)*3
+set A3 =10/4
+set A4 =7-10
+vals A1:A4 [7, 9, 2.5, -3]
+
+== 1 left-associative
+set A1 =10-4-3
+set A2 =100/10/5
+set A3 =2+3*4^2/8-1
+vals A1:A3 [3, 2, 7]
+
+== 1 power
+set A1 =2^10
+set A2 =2*3^2
+set A3 =2^-1
+vals A1:A3 [1024, 18, 0.5]
+
+== 3 power-is-left-associative
+set A1 =2^3^2
+val A1 64
+
+== 1 unary-minus
+set A1 5
+set B1 =-A1
+set B2 =-5+3
+set B3 =3*-2
+vals B1:B3 [-5, -2, -6]
+
+== 2 double-negation-and-unary-plus
+set A1 =--4
+set A2 =3--2
+set A3 =+5
+set A4 =3-+2
+vals A1:A4 [4, 5, 5, 1]
+
+== 2 parenthesised-negation
+set A1 =-(2+3)*2
+set A2 =2-(-3)
+set A3 =-(-(4))
+vals A1:A3 [-10, 5, 4]
+
+== 3 percent-operator
+set A1 25
+set B1 =50%
+set B2 =200*10%
+set B3 =A1%
+vals B1:B3 [0.5, 20, 0.25]
+
+== 1 concatenation
+set A1 foo
+set B1 ="a"&"b"
+set B2 =A1&"-"&A1
+val B1 "ab"
+val B2 "foo-foo"
+
+== 2 concatenating-numbers
+set A1 =1&2
+set A2 ="x"&1+2
+set A3 =1.5&""
+set A4 =10/4&"kg"
+set A5 =-3&""
+vals A1:A5 ["12", "x3", "1.5", "2.5kg", "-3"]
+
+== 1 comparisons
+set A1 =1<2
+set A2 =2<=2
+set A3 =3>4
+set A4 =1<>1
+set A5 =1=1
+set A6 =5>=6
+vals A1:A6 [true, true, false, false, true, false]
+
+== 1 comparing-cells
+set A1 5
+set A2 8
+set B1 =A1<A2
+set B2 =A1=A2
+set B3 =A1+3=A2
+vals B1:B3 [true, false, true]
+
+== 1 comparing-text
+set A1 ="apple"<"banana"
+set A2 ="b">"a"
+set A3 ="abc"="abd"
+vals A1:A3 [true, true, false]
+
+== 2 text-comparison-ignores-case
+set A1 ="apple"="APPLE"
+set A2 ="a"<"B"
+set A3 ="abc"<>"ABC"
+vals A1:A3 [true, true, false]
+
+== 2 comparison-binds-loosest
+set A1 =1+1=2
+set A2 ="a"&"b"="ab"
+set A3 =2*3>5
+vals A1:A3 [true, true, true]
+
+== 1 empty-cell-is-zero
+set B1 =A1+5
+set B2 =A1*5
+set B3 =10-A1
+vals B1:B3 [5, 0, 10]
+
+== 2 empty-cell-is-empty-text
+set B1 =A1&"x"
+set B2 ="["&A1&"]"
+val B1 "x"
+val B2 "[]"
+
+== 3 empty-cell-equals-zero-and-empty-text
+set B1 =A1=0
+set B2 =A1=""
+val B1 true
+val B2 true
+
+== 2 numeric-text-in-arithmetic
+set A1 '12
+set B1 ="3"+4
+set B2 ="2"*"5"
+set B3 =A1+1
+vals B1:B3 [7, 10, 13]
+
+== 1 text-in-arithmetic-is-an-error
+set A1 abc
+set B1 ="abc"+1
+set B2 =A1*2
+val B1 "#VALUE!"
+val B2 "#VALUE!"
+
+== 2 boolean-arithmetic
+set A1 =TRUE+TRUE
+set A2 =FALSE*5
+set A3 =(2>1)+(3>1)
+vals A1:A3 [2, 0, 2]
+
+== 1 division-by-zero
+set B1 =1/0
+set B2 =5/A1
+val B1 "#DIV/0!"
+val B2 "#DIV/0!"
+
+== 2 blanks-in-a-formula
+set A1 4
+set B1 6
+setj C1 "=  1 +  2 "
+setj C2 "= A1 * 2"
+setj C3 "=SUM( A1 , B1 )"
+vals C1:C3 [3, 8, 10]
+
+== 2 lowercase-references-and-functions
+set A1 4
+set B1 6
+set C1 =a1+b1
+set C2 =sum(a1:b1)
+set C3 =Sum(A1:b1)*2
+vals C1:C3 [10, 10, 20]
+
+== 1 absolute-references
+set A1 7
+set B1 =$A$1+A$1+$A1
+val B1 21
+
+== 2 two-letter-columns
+set Y1 1
+set Z1 2
+set AA1 3
+set AB1 4
+set AC1 =SUM(Y1:AB1)
+set AD1 =AA1*AB1
+val AC1 10
+val AD1 12
+
+== 2 last-cell-of-the-sheet
+set ZZ10000 8
+set A1 =ZZ10000+1
+set A2 =SUM(ZY9999:ZZ10000)
+val A1 9
+val A2 8
+
+== 3 range-written-backwards
+set A1 1
+set B1 2
+set A2 3
+set B2 4
+set D1 =SUM(B2:A1)
+set D2 =SUM(A2:B1)
+set D3 =SUM(B1:A2)
+vals D1:D3 [10, 10, 10]
+
+== 1 nested-calls-and-parentheses
+set A1 3
+set A2 9
+set B1 =((1+2)*(3+4))/7
+set B2 =SUM(1,MAX(2,3),ABS(-4))
+set B3 =IF(SUM(A1:A2)>MAX(A1:A2),"more","same")
+val B1 3
+val B2 8
+val B3 "more"
+
+== 2 deep-nesting
+set A1 =((((((((((1+1))))))))))
+set A2 =IF(1=1,IF(2=2,IF(3=3,IF(4=4,"deep","x"),"x"),"x"),"x")
+val A1 2
+val A2 "deep"
+
+== 2 arguments-are-expressions
+set A1 2
+set A2 3
+set B1 =SUM(A1*2,A2^2,-A1,(A1+A2)/5)
+val B1 12
+
+== 3 doubled-quote-in-a-string
+set A1 ="say ""hi"""
+set A2 =LEN(A1)
+val A1 "say \"hi\""
+val A2 8
+
+== 2 punctuation-inside-strings
+set A1 5
+set B1 ="a,b"
+set B2 =LEN("(x)")
+set B3 ="A1+A1"
+set B4 =CONCATENATE("=",")")
+set B5 ="1+1"&"=2"
+val B1 "a,b"
+val B2 3
+val B3 "A1+A1"
+val B4 "=)"
+val B5 "1+1=2"
+
+== 2 number-literal-forms
+set A1 =.5+.5
+set A2 =1e2+1
+set A3 =1.5E1
+vals A1:A3 [1, 101, 15]

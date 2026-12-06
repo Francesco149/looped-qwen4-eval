@@ -1,0 +1,1690 @@
+[
+ {
+  "name": "upper-lower-length+substr-with-start-and-length+trim-blanks",
+  "tier": 1,
+  "parts": [
+   [
+    [
+     "q",
+     "SELECT UPPER('Hello') AS a, LOWER('Hello') AS b, LENGTH('Hello') AS c",
+     false,
+     [
+      {
+       "columns": [
+        "a",
+        "b",
+        "c"
+       ],
+       "rows": [
+        [
+         "HELLO",
+         "hello",
+         5
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ],
+   [
+    [
+     "q",
+     "SELECT SUBSTR('playground', 1, 4) AS a, SUBSTR('playground', 5, 3) AS b",
+     false,
+     [
+      {
+       "columns": [
+        "a",
+        "b"
+       ],
+       "rows": [
+        [
+         "play",
+         "gro"
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ],
+   [
+    [
+     "q",
+     "SELECT TRIM('  hi  ') AS a, LTRIM('  hi  ') AS b, RTRIM('  hi  ') AS c",
+     false,
+     [
+      {
+       "columns": [
+        "a",
+        "b",
+        "c"
+       ],
+       "rows": [
+        [
+         "hi",
+         "hi  ",
+         "  hi"
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "replace+like-with-percent+functions-over-columns",
+  "tier": 1,
+  "parts": [
+   [
+    [
+     "q",
+     "SELECT REPLACE('a-b-c', '-', '+') AS a, REPLACE('hello', 'l', 'L') AS b",
+     false,
+     [
+      {
+       "columns": [
+        "a",
+        "b"
+       ],
+       "rows": [
+        [
+         "a+b+c",
+         "heLLo"
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ],
+   [
+    [
+     "x",
+     "CREATE TABLE t (name TEXT); INSERT INTO t VALUES ('apple'), ('apricot'), ('banana'), ('grape')"
+    ],
+    [
+     "q",
+     "SELECT name FROM t WHERE name LIKE 'ap%'",
+     false,
+     [
+      {
+       "columns": [
+        "name"
+       ],
+       "rows": [
+        [
+         "apple"
+        ],
+        [
+         "apricot"
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT name FROM t WHERE name LIKE '%e'",
+     false,
+     [
+      {
+       "columns": [
+        "name"
+       ],
+       "rows": [
+        [
+         "apple"
+        ],
+        [
+         "grape"
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT name FROM t WHERE name LIKE '%an%'",
+     false,
+     [
+      {
+       "columns": [
+        "name"
+       ],
+       "rows": [
+        [
+         "banana"
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ],
+   [
+    [
+     "x",
+     "CREATE TABLE t (name TEXT); INSERT INTO t VALUES ('ada'), ('Grace')"
+    ],
+    [
+     "q",
+     "SELECT UPPER(name) AS u, LENGTH(name) AS l, SUBSTR(name, 1, 1) AS i FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "u",
+        "l",
+        "i"
+       ],
+       "rows": [
+        [
+         "ADA",
+         3,
+         "a"
+        ],
+        [
+         "GRACE",
+         5,
+         "G"
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "double-quotes-inside-a-string-are-plain-characters+strings-keep-their-blanks-and-case+like-underscore",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "q",
+     "SELECT 'say \"hi\"' AS a, LENGTH('\"') AS b",
+     false,
+     [
+      {
+       "columns": [
+        "a",
+        "b"
+       ],
+       "rows": [
+        [
+         "say \"hi\"",
+         1
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ],
+   [
+    [
+     "q",
+     "SELECT '  two  spaces ' AS a, 'MiXed' AS b, LENGTH('  x ') AS c",
+     false,
+     [
+      {
+       "columns": [
+        "a",
+        "b",
+        "c"
+       ],
+       "rows": [
+        [
+         "  two  spaces ",
+         "MiXed",
+         4
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ],
+   [
+    [
+     "x",
+     "CREATE TABLE t (code TEXT); INSERT INTO t VALUES ('a1'), ('a22'), ('b1'), ('a')"
+    ],
+    [
+     "q",
+     "SELECT code FROM t WHERE code LIKE 'a_'",
+     false,
+     [
+      {
+       "columns": [
+        "code"
+       ],
+       "rows": [
+        [
+         "a1"
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT code FROM t WHERE code LIKE '_1'",
+     false,
+     [
+      {
+       "columns": [
+        "code"
+       ],
+       "rows": [
+        [
+         "a1"
+        ],
+        [
+         "b1"
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT code FROM t WHERE code LIKE 'a__'",
+     false,
+     [
+      {
+       "columns": [
+        "code"
+       ],
+       "rows": [
+        [
+         "a22"
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT code FROM t WHERE code LIKE '_%'",
+     false,
+     [
+      {
+       "columns": [
+        "code"
+       ],
+       "rows": [
+        [
+         "a1"
+        ],
+        [
+         "a22"
+        ],
+        [
+         "b1"
+        ],
+        [
+         "a"
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "like-without-wildcards-matches-the-whole-text+not-like+like-empty-and-percent-only",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (name TEXT); INSERT INTO t VALUES ('ann'), ('anna'), ('joann')"
+    ],
+    [
+     "q",
+     "SELECT name FROM t WHERE name LIKE 'ann'",
+     false,
+     [
+      {
+       "columns": [
+        "name"
+       ],
+       "rows": [
+        [
+         "ann"
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT name FROM t WHERE name LIKE 'ann%'",
+     false,
+     [
+      {
+       "columns": [
+        "name"
+       ],
+       "rows": [
+        [
+         "ann"
+        ],
+        [
+         "anna"
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT name FROM t WHERE name LIKE '%ann'",
+     false,
+     [
+      {
+       "columns": [
+        "name"
+       ],
+       "rows": [
+        [
+         "ann"
+        ],
+        [
+         "joann"
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ],
+   [
+    [
+     "x",
+     "CREATE TABLE t (name TEXT); INSERT INTO t VALUES ('apple'), ('banana'), ('avocado')"
+    ],
+    [
+     "q",
+     "SELECT name FROM t WHERE name NOT LIKE 'a%'",
+     false,
+     [
+      {
+       "columns": [
+        "name"
+       ],
+       "rows": [
+        [
+         "banana"
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT name FROM t WHERE NOT name LIKE '%a'",
+     false,
+     [
+      {
+       "columns": [
+        "name"
+       ],
+       "rows": [
+        [
+         "apple"
+        ],
+        [
+         "avocado"
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ],
+   [
+    [
+     "q",
+     "SELECT '' LIKE '%' AS a, '' LIKE '' AS b, 'x' LIKE '' AS c, 'abc' LIKE '%%' AS d, '' LIKE '_' AS e",
+     false,
+     [
+      {
+       "columns": [
+        "a",
+        "b",
+        "c",
+        "d",
+        "e"
+       ],
+       "rows": [
+        [
+         1,
+         1,
+         0,
+         1,
+         0
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "like-across-several-wildcards+length-counts-characters+substr-without-a-length",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "q",
+     "SELECT 'mississippi' LIKE 'm%ss%pp_' AS a, 'mississippi' LIKE '%ss%ss%ss%' AS b, 'abc' LIKE 'a%b%c%' AS c, 'ac' LIKE 'a_c' AS d, 'aXbXc' LIKE '%b_c' AS e",
+     false,
+     [
+      {
+       "columns": [
+        "a",
+        "b",
+        "c",
+        "d",
+        "e"
+       ],
+       "rows": [
+        [
+         1,
+         0,
+         1,
+         0,
+         1
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ],
+   [
+    [
+     "q",
+     "SELECT LENGTH('héllo') AS a, LENGTH('日本語') AS b, LENGTH(' ') AS c, LENGTH('') AS d",
+     false,
+     [
+      {
+       "columns": [
+        "a",
+        "b",
+        "c",
+        "d"
+       ],
+       "rows": [
+        [
+         5,
+         3,
+         1,
+         0
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ],
+   [
+    [
+     "q",
+     "SELECT SUBSTR('playground', 5) AS a, SUBSTR('abc', 1) AS b, SUBSTR('abc', 3) AS c",
+     false,
+     [
+      {
+       "columns": [
+        "a",
+        "b",
+        "c"
+       ],
+       "rows": [
+        [
+         "ground",
+         "abc",
+         "c"
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "substr-past-the-end+substr-of-unicode+trim-leaves-inner-blanks",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "q",
+     "SELECT SUBSTR('abc', 2, 100) AS a, SUBSTR('abc', 4) AS b, SUBSTR('abc', 10, 2) AS c, SUBSTR('abc', 1, 0) AS d",
+     false,
+     [
+      {
+       "columns": [
+        "a",
+        "b",
+        "c",
+        "d"
+       ],
+       "rows": [
+        [
+         "bc",
+         "",
+         "",
+         ""
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ],
+   [
+    [
+     "q",
+     "SELECT SUBSTR('héllo wörld', 2, 4) AS a, SUBSTR('日本語', 2) AS b",
+     false,
+     [
+      {
+       "columns": [
+        "a",
+        "b"
+       ],
+       "rows": [
+        [
+         "éllo",
+         "本語"
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ],
+   [
+    [
+     "q",
+     "SELECT TRIM('  a  b  ') AS a, LENGTH(TRIM('   ')) AS b, TRIM('x') AS c",
+     false,
+     [
+      {
+       "columns": [
+        "a",
+        "b",
+        "c"
+       ],
+       "rows": [
+        [
+         "a  b",
+         0,
+         "x"
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "replace-all-occurrences+replace-is-case-sensitive-and-not-a-pattern+instr",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "q",
+     "SELECT REPLACE('aaa', 'a', 'bb') AS a, REPLACE('banana', 'an', '') AS b, REPLACE('abc', 'x', 'y') AS c, REPLACE('a.b.c', '.', '') AS d",
+     false,
+     [
+      {
+       "columns": [
+        "a",
+        "b",
+        "c",
+        "d"
+       ],
+       "rows": [
+        [
+         "bbbbbb",
+         "ba",
+         "abc",
+         "abc"
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ],
+   [
+    [
+     "q",
+     "SELECT REPLACE('Hello hello', 'hello', 'bye') AS a, REPLACE('a.b', '.', '-') AS b, REPLACE('a%b', '%', ' percent ') AS c, REPLACE('1+1', '+', '$&') AS d",
+     false,
+     [
+      {
+       "columns": [
+        "a",
+        "b",
+        "c",
+        "d"
+       ],
+       "rows": [
+        [
+         "Hello bye",
+         "a-b",
+         "a percent b",
+         "1$&1"
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ],
+   [
+    [
+     "q",
+     "SELECT INSTR('playground', 'ground') AS a, INSTR('playground', 'x') AS b, INSTR('banana', 'an') AS c, INSTR('abc', 'a') AS d, INSTR('abc', '') AS e",
+     false,
+     [
+      {
+       "columns": [
+        "a",
+        "b",
+        "c",
+        "d",
+        "e"
+       ],
+       "rows": [
+        [
+         5,
+         0,
+         2,
+         1,
+         1
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "instr-is-case-sensitive+upper-lower-leave-other-characters+functions-nest",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "q",
+     "SELECT INSTR('Hello', 'h') AS a, INSTR('Hello', 'H') AS b, INSTR('a.b', '.') AS c",
+     false,
+     [
+      {
+       "columns": [
+        "a",
+        "b",
+        "c"
+       ],
+       "rows": [
+        [
+         0,
+         1,
+         2
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ],
+   [
+    [
+     "q",
+     "SELECT UPPER('abc-123 x_y') AS a, LOWER('ABC-123 X_Y') AS b",
+     false,
+     [
+      {
+       "columns": [
+        "a",
+        "b"
+       ],
+       "rows": [
+        [
+         "ABC-123 X_Y",
+         "abc-123 x_y"
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ],
+   [
+    [
+     "q",
+     "SELECT UPPER(SUBSTR('playground', 1, 1)) || LOWER(SUBSTR('PLAYGROUND', 2)) AS a, LENGTH(TRIM('  ab ') || 'c') AS b, SUBSTR('a,b', 1, INSTR('a,b', ',') - 1) AS c",
+     false,
+     [
+      {
+       "columns": [
+        "a",
+        "b",
+        "c"
+       ],
+       "rows": [
+        [
+         "Playground",
+         3,
+         "a"
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "function-names-in-any-case+text-in-where-with-functions",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "q",
+     "SELECT upper('a') AS a, Length('abc') AS b, coalesce(NULL, 'x') AS c, Substr('abc', 2) AS d",
+     false,
+     [
+      {
+       "columns": [
+        "a",
+        "b",
+        "c",
+        "d"
+       ],
+       "rows": [
+        [
+         "A",
+         3,
+         "x",
+         "bc"
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ],
+   [
+    [
+     "x",
+     "CREATE TABLE t (name TEXT); INSERT INTO t VALUES ('  Ada '), ('BOB'), ('cy')"
+    ],
+    [
+     "q",
+     "SELECT TRIM(name) AS n FROM t WHERE LENGTH(TRIM(name)) = 3",
+     false,
+     [
+      {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         "Ada"
+        ],
+        [
+         "BOB"
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT name FROM t WHERE LOWER(name) = 'bob'",
+     false,
+     [
+      {
+       "columns": [
+        "name"
+       ],
+       "rows": [
+        [
+         "BOB"
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT name FROM t WHERE UPPER(name) LIKE 'C%'",
+     false,
+     [
+      {
+       "columns": [
+        "name"
+       ],
+       "rows": [
+        [
+         "cy"
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "doubled-quote-inside-a-string",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (s TEXT); INSERT INTO t VALUES ('it''s'), ('say ''hi'''), ('''')"
+    ],
+    [
+     "q",
+     "SELECT s, LENGTH(s) AS l FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "s",
+        "l"
+       ],
+       "rows": [
+        [
+         "it's",
+         4
+        ],
+        [
+         "say 'hi'",
+         8
+        ],
+        [
+         "'",
+         1
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT s FROM t WHERE s = 'it''s'",
+     false,
+     [
+      {
+       "columns": [
+        "s"
+       ],
+       "rows": [
+        [
+         "it's"
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT 'a''b' || '''' AS a",
+     false,
+     [
+      {
+       "columns": [
+        "a"
+       ],
+       "rows": [
+        [
+         "a'b'"
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "strings-may-hold-sql",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "q",
+     "SELECT 'SELECT * FROM t; -- not a comment' AS a, 'a /* b */ c' AS b",
+     false,
+     [
+      {
+       "columns": [
+        "a",
+        "b"
+       ],
+       "rows": [
+        [
+         "SELECT * FROM t; -- not a comment",
+         "a /* b */ c"
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "like-treats-other-characters-literally",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (s TEXT); INSERT INTO t VALUES ('a.c'), ('abc'), ('a*c'), ('(x)'), ('a+c'), ('[a]c')"
+    ],
+    [
+     "q",
+     "SELECT s FROM t WHERE s LIKE 'a.c'",
+     false,
+     [
+      {
+       "columns": [
+        "s"
+       ],
+       "rows": [
+        [
+         "a.c"
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT s FROM t WHERE s LIKE '(%)'",
+     false,
+     [
+      {
+       "columns": [
+        "s"
+       ],
+       "rows": [
+        [
+         "(x)"
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT s FROM t WHERE s LIKE 'a*c'",
+     false,
+     [
+      {
+       "columns": [
+        "s"
+       ],
+       "rows": [
+        [
+         "a*c"
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT s FROM t WHERE s LIKE '[a]%'",
+     false,
+     [
+      {
+       "columns": [
+        "s"
+       ],
+       "rows": [
+        [
+         "[a]c"
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT s FROM t WHERE s LIKE 'a+c'",
+     false,
+     [
+      {
+       "columns": [
+        "s"
+       ],
+       "rows": [
+        [
+         "a+c"
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "quotes-in-update-where-and-like",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (id INTEGER, s TEXT); INSERT INTO t VALUES (1, 'plain'), (2, 'O''Brien')"
+    ],
+    [
+     "x",
+     "UPDATE t SET s = 'it''s' WHERE id = 1"
+    ],
+    [
+     "q",
+     "SELECT id FROM t WHERE s LIKE '%''%'",
+     false,
+     [
+      {
+       "columns": [
+        "id"
+       ],
+       "rows": [
+        [
+         1
+        ],
+        [
+         2
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT id FROM t WHERE s = 'O''Brien'",
+     false,
+     [
+      {
+       "columns": [
+        "id"
+       ],
+       "rows": [
+        [
+         2
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT s || '''s' AS p FROM t WHERE id = 2",
+     false,
+     [
+      {
+       "columns": [
+        "p"
+       ],
+       "rows": [
+        [
+         "O'Brien's"
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "x",
+     "DELETE FROM t WHERE s = 'it''s'"
+    ],
+    [
+     "q",
+     "SELECT COUNT(*) AS c FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "c"
+       ],
+       "rows": [
+        [
+         1
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "like-with-regex-characters-in-the-data",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (s TEXT); INSERT INTO t VALUES ('50%'), ('a.b'), ('axb'), ('c++'), ('(1)'), ('x^2'), ('a|b'), ('path\\file'), ('$5')"
+    ],
+    [
+     "q",
+     "SELECT s FROM t WHERE s LIKE 'c++'",
+     false,
+     [
+      {
+       "columns": [
+        "s"
+       ],
+       "rows": [
+        [
+         "c++"
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT s FROM t WHERE s LIKE '%^%'",
+     false,
+     [
+      {
+       "columns": [
+        "s"
+       ],
+       "rows": [
+        [
+         "x^2"
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT s FROM t WHERE s LIKE 'a|b'",
+     false,
+     [
+      {
+       "columns": [
+        "s"
+       ],
+       "rows": [
+        [
+         "a|b"
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT s FROM t WHERE s LIKE '$_'",
+     false,
+     [
+      {
+       "columns": [
+        "s"
+       ],
+       "rows": [
+        [
+         "$5"
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT s FROM t WHERE s LIKE '%\\%'",
+     false,
+     [
+      {
+       "columns": [
+        "s"
+       ],
+       "rows": [
+        [
+         "path\\file"
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT s FROM t WHERE s LIKE 'a.b'",
+     false,
+     [
+      {
+       "columns": [
+        "s"
+       ],
+       "rows": [
+        [
+         "a.b"
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "like-on-a-number+length-of-a-number+substr-of-a-number",
+  "tier": 3,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (n INTEGER); INSERT INTO t VALUES (120), (125), (312)"
+    ],
+    [
+     "q",
+     "SELECT n FROM t WHERE n LIKE '12%'",
+     false,
+     [
+      {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         120
+        ],
+        [
+         125
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT n FROM t WHERE n LIKE '%12'",
+     false,
+     [
+      {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         312
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ],
+   [
+    [
+     "q",
+     "SELECT LENGTH(12345) AS a, LENGTH(-7) AS b, LENGTH(2.5) AS c",
+     false,
+     [
+      {
+       "columns": [
+        "a",
+        "b",
+        "c"
+       ],
+       "rows": [
+        [
+         5,
+         2,
+         3
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ],
+   [
+    [
+     "q",
+     "SELECT SUBSTR(20261110, 1, 4) AS y, SUBSTR(20261110, 5, 2) AS m",
+     false,
+     [
+      {
+       "columns": [
+        "y",
+        "m"
+       ],
+       "rows": [
+        [
+         "2026",
+         "11"
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "like-ignores-ascii-case",
+  "tier": 3,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (name TEXT); INSERT INTO t VALUES ('Apple'), ('APRICOT'), ('banana')"
+    ],
+    [
+     "q",
+     "SELECT name FROM t WHERE name LIKE 'ap%'",
+     false,
+     [
+      {
+       "columns": [
+        "name"
+       ],
+       "rows": [
+        [
+         "Apple"
+        ],
+        [
+         "APRICOT"
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT name FROM t WHERE name LIKE '%A'",
+     false,
+     [
+      {
+       "columns": [
+        "name"
+       ],
+       "rows": [
+        [
+         "banana"
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT 'ABC' LIKE 'abc' AS a, 'abc' LIKE 'A_C' AS b",
+     false,
+     [
+      {
+       "columns": [
+        "a",
+        "b"
+       ],
+       "rows": [
+        [
+         1,
+         1
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "substr-from-the-end",
+  "tier": 3,
+  "parts": [
+   [
+    [
+     "q",
+     "SELECT SUBSTR('playground', -6) AS a, SUBSTR('playground', -6, 2) AS b, SUBSTR('abc', -1) AS c",
+     false,
+     [
+      {
+       "columns": [
+        "a",
+        "b",
+        "c"
+       ],
+       "rows": [
+        [
+         "ground",
+         "gr",
+         "c"
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "substr-start-zero",
+  "tier": 3,
+  "parts": [
+   [
+    [
+     "q",
+     "SELECT SUBSTR('hello', 0, 3) AS a, SUBSTR('hello', 0) AS b",
+     false,
+     [
+      {
+       "columns": [
+        "a",
+        "b"
+       ],
+       "rows": [
+        [
+         "he",
+         "hello"
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "trim-with-characters",
+  "tier": 3,
+  "parts": [
+   [
+    [
+     "q",
+     "SELECT TRIM('xxhixx', 'x') AS a, LTRIM('007', '0') AS b, RTRIM('1.500', '0') AS c, TRIM('--a-b--', '-') AS d, TRIM('abcba', 'ab') AS e",
+     false,
+     [
+      {
+       "columns": [
+        "a",
+        "b",
+        "c",
+        "d",
+        "e"
+       ],
+       "rows": [
+        [
+         "hi",
+         "7",
+         "1.5",
+         "a-b",
+         "c"
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "replace-with-an-empty-search-changes-nothing",
+  "tier": 3,
+  "parts": [
+   [
+    [
+     "q",
+     "SELECT REPLACE('abc', '', 'x') AS a",
+     false,
+     [
+      {
+       "columns": [
+        "a"
+       ],
+       "rows": [
+        [
+         "abc"
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "like-case-and-equality-case-side-by-side",
+  "tier": 3,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (name TEXT); INSERT INTO t VALUES ('Ada'), ('ADA'), ('ada'), ('adam')"
+    ],
+    [
+     "q",
+     "SELECT name FROM t WHERE name LIKE 'ada'",
+     false,
+     [
+      {
+       "columns": [
+        "name"
+       ],
+       "rows": [
+        [
+         "Ada"
+        ],
+        [
+         "ADA"
+        ],
+        [
+         "ada"
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT name FROM t WHERE name = 'ada'",
+     false,
+     [
+      {
+       "columns": [
+        "name"
+       ],
+       "rows": [
+        [
+         "ada"
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT COUNT(*) AS c FROM t WHERE name LIKE 'A%' AND name <> 'ADA'",
+     false,
+     [
+      {
+       "columns": [
+        "c"
+       ],
+       "rows": [
+        [
+         3
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ }
+]

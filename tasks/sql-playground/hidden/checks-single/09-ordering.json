@@ -1,0 +1,2017 @@
+[
+ {
+  "name": "order-by-a-number",
+  "tier": 1,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (n INTEGER); INSERT INTO t VALUES (3), (1), (2)"
+    ],
+    [
+     "q",
+     "SELECT n FROM t ORDER BY n",
+     true,
+     [
+      {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         1
+        ],
+        [
+         2
+        ],
+        [
+         3
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "order-by-desc",
+  "tier": 1,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (n INTEGER); INSERT INTO t VALUES (3), (1), (2)"
+    ],
+    [
+     "q",
+     "SELECT n FROM t ORDER BY n DESC",
+     true,
+     [
+      {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         3
+        ],
+        [
+         2
+        ],
+        [
+         1
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "order-by-text",
+  "tier": 1,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (name TEXT); INSERT INTO t VALUES ('pear'), ('apple'), ('fig')"
+    ],
+    [
+     "q",
+     "SELECT name FROM t ORDER BY name",
+     true,
+     [
+      {
+       "columns": [
+        "name"
+       ],
+       "rows": [
+        [
+         "apple"
+        ],
+        [
+         "fig"
+        ],
+        [
+         "pear"
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "limit",
+  "tier": 1,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (n INTEGER); INSERT INTO t VALUES (5), (3), (9), (1)"
+    ],
+    [
+     "q",
+     "SELECT n FROM t ORDER BY n LIMIT 2",
+     true,
+     [
+      {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         1
+        ],
+        [
+         3
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "limit-with-offset",
+  "tier": 1,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (n INTEGER); INSERT INTO t VALUES (5), (3), (9), (1)"
+    ],
+    [
+     "q",
+     "SELECT n FROM t ORDER BY n LIMIT 2 OFFSET 1",
+     true,
+     [
+      {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         3
+        ],
+        [
+         5
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "distinct",
+  "tier": 1,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (city TEXT); INSERT INTO t VALUES ('Leeds'), ('York'), ('Leeds')"
+    ],
+    [
+     "q",
+     "SELECT DISTINCT city FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "city"
+       ],
+       "rows": [
+        [
+         "Leeds"
+        ],
+        [
+         "York"
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "order-by-asc-keyword-and-two-keys",
+  "tier": 1,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (a TEXT, b INTEGER); INSERT INTO t VALUES ('x', 2), ('y', 1), ('x', 1)"
+    ],
+    [
+     "q",
+     "SELECT a, b FROM t ORDER BY a ASC, b ASC",
+     true,
+     [
+      {
+       "columns": [
+        "a",
+        "b"
+       ],
+       "rows": [
+        [
+         "x",
+         1
+        ],
+        [
+         "x",
+         2
+        ],
+        [
+         "y",
+         1
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "order-by-with-where",
+  "tier": 1,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (n INTEGER, k TEXT); INSERT INTO t VALUES (5, 'a'), (3, 'b'), (9, 'a'), (1, 'a')"
+    ],
+    [
+     "q",
+     "SELECT n FROM t WHERE k = 'a' ORDER BY n DESC",
+     true,
+     [
+      {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         9
+        ],
+        [
+         5
+        ],
+        [
+         1
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "order-by-reals",
+  "tier": 1,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (price REAL); INSERT INTO t VALUES (2.5), (10), (0.75)"
+    ],
+    [
+     "q",
+     "SELECT price FROM t ORDER BY price",
+     true,
+     [
+      {
+       "columns": [
+        "price"
+       ],
+       "rows": [
+        [
+         0.75
+        ],
+        [
+         2.5
+        ],
+        [
+         10.0
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "numbers-order-by-value-not-by-text",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (n INTEGER); INSERT INTO t VALUES (10), (9), (100), (-5), (1)"
+    ],
+    [
+     "q",
+     "SELECT n FROM t ORDER BY n",
+     true,
+     [
+      {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         -5
+        ],
+        [
+         1
+        ],
+        [
+         9
+        ],
+        [
+         10
+        ],
+        [
+         100
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT n FROM t ORDER BY n DESC",
+     true,
+     [
+      {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         100
+        ],
+        [
+         10
+        ],
+        [
+         9
+        ],
+        [
+         1
+        ],
+        [
+         -5
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "integers-and-reals-order-together",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (v REAL); INSERT INTO t VALUES (2), (1.5), (10), (2.25), (-0.5)"
+    ],
+    [
+     "q",
+     "SELECT v FROM t ORDER BY v",
+     true,
+     [
+      {
+       "columns": [
+        "v"
+       ],
+       "rows": [
+        [
+         -0.5
+        ],
+        [
+         1.5
+        ],
+        [
+         2.0
+        ],
+        [
+         2.25
+        ],
+        [
+         10.0
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "two-keys-with-mixed-direction",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (city TEXT, age INTEGER, name TEXT); INSERT INTO t VALUES ('York', 30, 'a'), ('Leeds', 20, 'b'), ('York', 50, 'c'), ('Leeds', 40, 'd'), ('Hull', 10, 'e')"
+    ],
+    [
+     "q",
+     "SELECT name FROM t ORDER BY city, age DESC",
+     true,
+     [
+      {
+       "columns": [
+        "name"
+       ],
+       "rows": [
+        [
+         "e"
+        ],
+        [
+         "d"
+        ],
+        [
+         "b"
+        ],
+        [
+         "c"
+        ],
+        [
+         "a"
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT name FROM t ORDER BY city DESC, age",
+     true,
+     [
+      {
+       "columns": [
+        "name"
+       ],
+       "rows": [
+        [
+         "a"
+        ],
+        [
+         "c"
+        ],
+        [
+         "b"
+        ],
+        [
+         "d"
+        ],
+        [
+         "e"
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT name FROM t ORDER BY city DESC, age DESC",
+     true,
+     [
+      {
+       "columns": [
+        "name"
+       ],
+       "rows": [
+        [
+         "c"
+        ],
+        [
+         "a"
+        ],
+        [
+         "d"
+        ],
+        [
+         "b"
+        ],
+        [
+         "e"
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "three-keys",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (a INTEGER, b INTEGER, c INTEGER); INSERT INTO t VALUES (1, 2, 3), (1, 2, 1), (1, 1, 9), (0, 5, 5), (1, 1, 2)"
+    ],
+    [
+     "q",
+     "SELECT a, b, c FROM t ORDER BY a, b DESC, c",
+     true,
+     [
+      {
+       "columns": [
+        "a",
+        "b",
+        "c"
+       ],
+       "rows": [
+        [
+         0,
+         5,
+         5
+        ],
+        [
+         1,
+         2,
+         1
+        ],
+        [
+         1,
+         2,
+         3
+        ],
+        [
+         1,
+         1,
+         2
+        ],
+        [
+         1,
+         1,
+         9
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "nulls-sort-first-ascending",
+  "tier": 3,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (id INTEGER, v INTEGER); INSERT INTO t VALUES (1, 5), (2, NULL), (3, 1), (4, NULL)"
+    ],
+    [
+     "q",
+     "SELECT v FROM t ORDER BY v",
+     true,
+     [
+      {
+       "columns": [
+        "v"
+       ],
+       "rows": [
+        [
+         null
+        ],
+        [
+         null
+        ],
+        [
+         1
+        ],
+        [
+         5
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT id FROM t ORDER BY v, id",
+     true,
+     [
+      {
+       "columns": [
+        "id"
+       ],
+       "rows": [
+        [
+         2
+        ],
+        [
+         4
+        ],
+        [
+         3
+        ],
+        [
+         1
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "nulls-sort-last-descending",
+  "tier": 3,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (id INTEGER, v INTEGER); INSERT INTO t VALUES (1, 5), (2, NULL), (3, 1)"
+    ],
+    [
+     "q",
+     "SELECT id FROM t ORDER BY v DESC",
+     true,
+     [
+      {
+       "columns": [
+        "id"
+       ],
+       "rows": [
+        [
+         1
+        ],
+        [
+         3
+        ],
+        [
+         2
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "null-text-sorts-first",
+  "tier": 3,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (id INTEGER, s TEXT); INSERT INTO t VALUES (1, 'b'), (2, NULL), (3, ''), (4, 'a')"
+    ],
+    [
+     "q",
+     "SELECT id FROM t ORDER BY s",
+     true,
+     [
+      {
+       "columns": [
+        "id"
+       ],
+       "rows": [
+        [
+         2
+        ],
+        [
+         3
+        ],
+        [
+         4
+        ],
+        [
+         1
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "text-orders-uppercase-before-lowercase",
+  "tier": 3,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (s TEXT); INSERT INTO t VALUES ('banana'), ('Cherry'), ('apple'), ('Apple'), ('cherry')"
+    ],
+    [
+     "q",
+     "SELECT s FROM t ORDER BY s",
+     true,
+     [
+      {
+       "columns": [
+        "s"
+       ],
+       "rows": [
+        [
+         "Apple"
+        ],
+        [
+         "Cherry"
+        ],
+        [
+         "apple"
+        ],
+        [
+         "banana"
+        ],
+        [
+         "cherry"
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "order-by-an-expression",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (name TEXT, price REAL, qty INTEGER); INSERT INTO t VALUES ('a', 2.5, 4), ('b', 10, 2), ('c', 3, 1)"
+    ],
+    [
+     "q",
+     "SELECT name FROM t ORDER BY price * qty DESC",
+     true,
+     [
+      {
+       "columns": [
+        "name"
+       ],
+       "rows": [
+        [
+         "b"
+        ],
+        [
+         "a"
+        ],
+        [
+         "c"
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT name FROM t ORDER BY -qty",
+     true,
+     [
+      {
+       "columns": [
+        "name"
+       ],
+       "rows": [
+        [
+         "a"
+        ],
+        [
+         "b"
+        ],
+        [
+         "c"
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT name FROM t ORDER BY LENGTH(name) + qty, name",
+     true,
+     [
+      {
+       "columns": [
+        "name"
+       ],
+       "rows": [
+        [
+         "c"
+        ],
+        [
+         "b"
+        ],
+        [
+         "a"
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "order-by-a-column-alias",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (name TEXT, price REAL, qty INTEGER); INSERT INTO t VALUES ('a', 2.5, 4), ('b', 10, 2), ('c', 3, 1)"
+    ],
+    [
+     "q",
+     "SELECT name, price * qty AS total FROM t ORDER BY total",
+     true,
+     [
+      {
+       "columns": [
+        "name",
+        "total"
+       ],
+       "rows": [
+        [
+         "c",
+         3.0
+        ],
+        [
+         "a",
+         10.0
+        ],
+        [
+         "b",
+         20.0
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT name AS n, qty AS q FROM t ORDER BY q DESC",
+     true,
+     [
+      {
+       "columns": [
+        "n",
+        "q"
+       ],
+       "rows": [
+        [
+         "a",
+         4
+        ],
+        [
+         "b",
+         2
+        ],
+        [
+         "c",
+         1
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "order-by-column-position",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (name TEXT, qty INTEGER); INSERT INTO t VALUES ('a', 4), ('b', 2), ('c', 9)"
+    ],
+    [
+     "q",
+     "SELECT name, qty FROM t ORDER BY 2",
+     true,
+     [
+      {
+       "columns": [
+        "name",
+        "qty"
+       ],
+       "rows": [
+        [
+         "b",
+         2
+        ],
+        [
+         "a",
+         4
+        ],
+        [
+         "c",
+         9
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT name, qty FROM t ORDER BY 2 DESC, 1",
+     true,
+     [
+      {
+       "columns": [
+        "name",
+        "qty"
+       ],
+       "rows": [
+        [
+         "c",
+         9
+        ],
+        [
+         "a",
+         4
+        ],
+        [
+         "b",
+         2
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "order-by-a-column-that-is-not-selected",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (name TEXT, qty INTEGER); INSERT INTO t VALUES ('a', 4), ('b', 2), ('c', 9)"
+    ],
+    [
+     "q",
+     "SELECT name FROM t ORDER BY qty",
+     true,
+     [
+      {
+       "columns": [
+        "name"
+       ],
+       "rows": [
+        [
+         "b"
+        ],
+        [
+         "a"
+        ],
+        [
+         "c"
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT UPPER(name) AS u FROM t ORDER BY qty DESC",
+     true,
+     [
+      {
+       "columns": [
+        "u"
+       ],
+       "rows": [
+        [
+         "C"
+        ],
+        [
+         "A"
+        ],
+        [
+         "B"
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "order-by-lower-for-case-insensitive-order",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (s TEXT); INSERT INTO t VALUES ('banana'), ('Cherry'), ('apple')"
+    ],
+    [
+     "q",
+     "SELECT s FROM t ORDER BY LOWER(s)",
+     true,
+     [
+      {
+       "columns": [
+        "s"
+       ],
+       "rows": [
+        [
+         "apple"
+        ],
+        [
+         "banana"
+        ],
+        [
+         "Cherry"
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "order-by-a-case",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (name TEXT, level TEXT); INSERT INTO t VALUES ('a', 'low'), ('b', 'high'), ('c', 'mid'), ('d', 'high')"
+    ],
+    [
+     "q",
+     "SELECT name FROM t ORDER BY CASE level WHEN 'high' THEN 1 WHEN 'mid' THEN 2 ELSE 3 END, name DESC",
+     true,
+     [
+      {
+       "columns": [
+        "name"
+       ],
+       "rows": [
+        [
+         "d"
+        ],
+        [
+         "b"
+        ],
+        [
+         "c"
+        ],
+        [
+         "a"
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "limit-larger-than-the-result",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (n INTEGER); INSERT INTO t VALUES (2), (1)"
+    ],
+    [
+     "q",
+     "SELECT n FROM t ORDER BY n LIMIT 10",
+     true,
+     [
+      {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         1
+        ],
+        [
+         2
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "limit-zero",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (n INTEGER); INSERT INTO t VALUES (2), (1)"
+    ],
+    [
+     "q",
+     "SELECT n FROM t LIMIT 0",
+     false,
+     [
+      {
+       "columns": [
+        "n"
+       ],
+       "rows": []
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "offset-past-the-end",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (n INTEGER); INSERT INTO t VALUES (2), (1), (3)"
+    ],
+    [
+     "q",
+     "SELECT n FROM t ORDER BY n LIMIT 5 OFFSET 3",
+     true,
+     [
+      {
+       "columns": [
+        "n"
+       ],
+       "rows": []
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT n FROM t ORDER BY n LIMIT 5 OFFSET 10",
+     true,
+     [
+      {
+       "columns": [
+        "n"
+       ],
+       "rows": []
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT n FROM t ORDER BY n LIMIT 5 OFFSET 2",
+     true,
+     [
+      {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         3
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "limit-applies-after-order-by",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (n INTEGER); INSERT INTO t VALUES (5), (3), (9), (1), (7)"
+    ],
+    [
+     "q",
+     "SELECT n FROM t ORDER BY n DESC LIMIT 2",
+     true,
+     [
+      {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         9
+        ],
+        [
+         7
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT n FROM t WHERE n > 2 ORDER BY n LIMIT 2",
+     true,
+     [
+      {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         3
+        ],
+        [
+         5
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT n * 2 AS d FROM t ORDER BY n LIMIT 1 OFFSET 4",
+     true,
+     [
+      {
+       "columns": [
+        "d"
+       ],
+       "rows": [
+        [
+         18
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "limit-with-an-expression",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (n INTEGER); INSERT INTO t VALUES (5), (3), (9), (1), (7)"
+    ],
+    [
+     "q",
+     "SELECT n FROM t ORDER BY n LIMIT 1 + 1 OFFSET 2 * 1",
+     true,
+     [
+      {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         5
+        ],
+        [
+         7
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "distinct-on-several-columns",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (a TEXT, b INTEGER); INSERT INTO t VALUES ('x', 1), ('x', 1), ('x', 2), ('y', 1), ('y', 1)"
+    ],
+    [
+     "q",
+     "SELECT DISTINCT a, b FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "a",
+        "b"
+       ],
+       "rows": [
+        [
+         "x",
+         1
+        ],
+        [
+         "x",
+         2
+        ],
+        [
+         "y",
+         1
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT DISTINCT a FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "a"
+       ],
+       "rows": [
+        [
+         "x"
+        ],
+        [
+         "y"
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT DISTINCT b FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "b"
+       ],
+       "rows": [
+        [
+         1
+        ],
+        [
+         2
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "distinct-treats-nulls-as-one",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (a TEXT, b INTEGER); INSERT INTO t VALUES (NULL, 1), (NULL, 1), (NULL, NULL), ('x', NULL), (NULL, NULL)"
+    ],
+    [
+     "q",
+     "SELECT DISTINCT a, b FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "a",
+        "b"
+       ],
+       "rows": [
+        [
+         null,
+         1
+        ],
+        [
+         null,
+         null
+        ],
+        [
+         "x",
+         null
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT DISTINCT a FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "a"
+       ],
+       "rows": [
+        [
+         null
+        ],
+        [
+         "x"
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "distinct-is-case-sensitive",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (s TEXT); INSERT INTO t VALUES ('a'), ('A'), ('a'), ('a ')"
+    ],
+    [
+     "q",
+     "SELECT DISTINCT s FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "s"
+       ],
+       "rows": [
+        [
+         "a"
+        ],
+        [
+         "A"
+        ],
+        [
+         "a "
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "distinct-on-an-expression",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (n INTEGER); INSERT INTO t VALUES (1), (2), (3), (4), (5), (6)"
+    ],
+    [
+     "q",
+     "SELECT DISTINCT n % 3 AS r FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "r"
+       ],
+       "rows": [
+        [
+         1
+        ],
+        [
+         2
+        ],
+        [
+         0
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT DISTINCT n > 3 AS big FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "big"
+       ],
+       "rows": [
+        [
+         0
+        ],
+        [
+         1
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "distinct-with-order-and-limit",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (city TEXT); INSERT INTO t VALUES ('York'), ('Leeds'), ('York'), ('Hull'), ('Leeds'), ('Bath')"
+    ],
+    [
+     "q",
+     "SELECT DISTINCT city FROM t ORDER BY city",
+     true,
+     [
+      {
+       "columns": [
+        "city"
+       ],
+       "rows": [
+        [
+         "Bath"
+        ],
+        [
+         "Hull"
+        ],
+        [
+         "Leeds"
+        ],
+        [
+         "York"
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT DISTINCT city FROM t ORDER BY city DESC LIMIT 2",
+     true,
+     [
+      {
+       "columns": [
+        "city"
+       ],
+       "rows": [
+        [
+         "York"
+        ],
+        [
+         "Leeds"
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT DISTINCT city FROM t ORDER BY city LIMIT 2 OFFSET 2",
+     true,
+     [
+      {
+       "columns": [
+        "city"
+       ],
+       "rows": [
+        [
+         "Leeds"
+        ],
+        [
+         "York"
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "distinct-star",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (a INTEGER, b TEXT); INSERT INTO t VALUES (1, 'x'), (1, 'x'), (2, 'x')"
+    ],
+    [
+     "q",
+     "SELECT DISTINCT * FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "a",
+        "b"
+       ],
+       "rows": [
+        [
+         1,
+         "x"
+        ],
+        [
+         2,
+         "x"
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "distinct-compares-text-exactly",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (v TEXT, w INTEGER); INSERT INTO t VALUES ('1', 1), ('1', 1), ('01', 1)"
+    ],
+    [
+     "q",
+     "SELECT DISTINCT v FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "v"
+       ],
+       "rows": [
+        [
+         "1"
+        ],
+        [
+         "01"
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT DISTINCT v, w FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "v",
+        "w"
+       ],
+       "rows": [
+        [
+         "1",
+         1
+        ],
+        [
+         "01",
+         1
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "order-by-over-a-join-and-alias-names",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE c (id INTEGER, name TEXT); INSERT INTO c VALUES (1, 'Ben'), (2, 'Ada'), (3, 'Cy')"
+    ],
+    [
+     "x",
+     "CREATE TABLE o (cid INTEGER, total INTEGER); INSERT INTO o VALUES (1, 5), (2, 50), (3, 7)"
+    ],
+    [
+     "q",
+     "SELECT c.name AS who, o.total AS amount FROM c JOIN o ON o.cid = c.id ORDER BY amount DESC",
+     true,
+     [
+      {
+       "columns": [
+        "who",
+        "amount"
+       ],
+       "rows": [
+        [
+         "Ada",
+         50
+        ],
+        [
+         "Cy",
+         7
+        ],
+        [
+         "Ben",
+         5
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT c.name FROM c JOIN o ON o.cid = c.id ORDER BY o.total",
+     true,
+     [
+      {
+       "columns": [
+        "name"
+       ],
+       "rows": [
+        [
+         "Ben"
+        ],
+        [
+         "Cy"
+        ],
+        [
+         "Ada"
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "unknown-column-in-order-by-is-an-error",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (n INTEGER); INSERT INTO t VALUES (1)"
+    ],
+    [
+     "f",
+     "SELECT n FROM t ORDER BY nope"
+    ],
+    [
+     "f",
+     "SELECT n FROM t ORDER BY 3"
+    ],
+    [
+     "q",
+     "SELECT n FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         1
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "nulls-in-the-second-key",
+  "tier": 3,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (id INTEGER, k TEXT, v INTEGER); INSERT INTO t VALUES (1, 'a', 2), (2, 'a', NULL), (3, 'b', NULL), (4, 'b', 1), (5, 'a', 1)"
+    ],
+    [
+     "q",
+     "SELECT id FROM t ORDER BY k, v",
+     true,
+     [
+      {
+       "columns": [
+        "id"
+       ],
+       "rows": [
+        [
+         2
+        ],
+        [
+         5
+        ],
+        [
+         1
+        ],
+        [
+         3
+        ],
+        [
+         4
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT id FROM t ORDER BY k DESC, v DESC",
+     true,
+     [
+      {
+       "columns": [
+        "id"
+       ],
+       "rows": [
+        [
+         4
+        ],
+        [
+         3
+        ],
+        [
+         1
+        ],
+        [
+         5
+        ],
+        [
+         2
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "top-rows-when-some-are-null",
+  "tier": 3,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (name TEXT, score INTEGER); INSERT INTO t VALUES ('a', 5), ('b', NULL), ('c', 9), ('d', NULL), ('e', 7)"
+    ],
+    [
+     "q",
+     "SELECT name FROM t ORDER BY score DESC LIMIT 3",
+     true,
+     [
+      {
+       "columns": [
+        "name"
+       ],
+       "rows": [
+        [
+         "c"
+        ],
+        [
+         "e"
+        ],
+        [
+         "a"
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT name FROM t ORDER BY score, name LIMIT 3",
+     true,
+     [
+      {
+       "columns": [
+        "name"
+       ],
+       "rows": [
+        [
+         "b"
+        ],
+        [
+         "d"
+        ],
+        [
+         "a"
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT name FROM t WHERE score IS NOT NULL ORDER BY score LIMIT 1",
+     true,
+     [
+      {
+       "columns": [
+        "name"
+       ],
+       "rows": [
+        [
+         "a"
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ }
+]

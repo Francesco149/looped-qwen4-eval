@@ -1,0 +1,1764 @@
+[
+ {
+  "name": "group-by-one-column",
+  "tier": 1,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (city TEXT, n INTEGER); INSERT INTO t VALUES ('Leeds', 1), ('York', 2), ('Leeds', 3)"
+    ],
+    [
+     "q",
+     "SELECT city, COUNT(*) AS c FROM t GROUP BY city",
+     false,
+     [
+      {
+       "columns": [
+        "city",
+        "c"
+       ],
+       "rows": [
+        [
+         "Leeds",
+         2
+        ],
+        [
+         "York",
+         1
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "group-by-with-sum",
+  "tier": 1,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (city TEXT, n INTEGER); INSERT INTO t VALUES ('Leeds', 1), ('York', 2), ('Leeds', 3)"
+    ],
+    [
+     "q",
+     "SELECT city, SUM(n) AS s, MAX(n) AS m FROM t GROUP BY city",
+     false,
+     [
+      {
+       "columns": [
+        "city",
+        "s",
+        "m"
+       ],
+       "rows": [
+        [
+         "Leeds",
+         4,
+         3
+        ],
+        [
+         "York",
+         2,
+         2
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "having-on-count",
+  "tier": 1,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (city TEXT, n INTEGER); INSERT INTO t VALUES ('Leeds', 1), ('York', 2), ('Leeds', 3), ('Hull', 4)"
+    ],
+    [
+     "q",
+     "SELECT city, COUNT(*) AS c FROM t GROUP BY city HAVING COUNT(*) > 1",
+     false,
+     [
+      {
+       "columns": [
+        "city",
+        "c"
+       ],
+       "rows": [
+        [
+         "Leeds",
+         2
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "group-by-with-where",
+  "tier": 1,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (city TEXT, n INTEGER); INSERT INTO t VALUES ('Leeds', 1), ('York', 2), ('Leeds', 3), ('York', 9)"
+    ],
+    [
+     "q",
+     "SELECT city, SUM(n) AS s FROM t WHERE n > 1 GROUP BY city",
+     false,
+     [
+      {
+       "columns": [
+        "city",
+        "s"
+       ],
+       "rows": [
+        [
+         "Leeds",
+         3
+        ],
+        [
+         "York",
+         11
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "group-by-with-order-by",
+  "tier": 1,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (city TEXT, n INTEGER); INSERT INTO t VALUES ('Leeds', 1), ('York', 2), ('Leeds', 3), ('Hull', 9)"
+    ],
+    [
+     "q",
+     "SELECT city, SUM(n) AS s FROM t GROUP BY city ORDER BY city",
+     true,
+     [
+      {
+       "columns": [
+        "city",
+        "s"
+       ],
+       "rows": [
+        [
+         "Hull",
+         9
+        ],
+        [
+         "Leeds",
+         4
+        ],
+        [
+         "York",
+         2
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "group-by-an-integer",
+  "tier": 1,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (year INTEGER, amount REAL); INSERT INTO t VALUES (2024, 1.5), (2025, 2), (2024, 3.5)"
+    ],
+    [
+     "q",
+     "SELECT year, SUM(amount) AS s, AVG(amount) AS a FROM t GROUP BY year",
+     false,
+     [
+      {
+       "columns": [
+        "year",
+        "s",
+        "a"
+       ],
+       "rows": [
+        [
+         2024,
+         5.0,
+         2.5
+        ],
+        [
+         2025,
+         2.0,
+         2.0
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "group-by-two-columns",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (city TEXT, kind TEXT, n INTEGER); INSERT INTO t VALUES ('Leeds', 'a', 1), ('Leeds', 'b', 2), ('Leeds', 'a', 3), ('York', 'a', 4), ('York', 'a', 5)"
+    ],
+    [
+     "q",
+     "SELECT city, kind, COUNT(*) AS c, SUM(n) AS s FROM t GROUP BY city, kind",
+     false,
+     [
+      {
+       "columns": [
+        "city",
+        "kind",
+        "c",
+        "s"
+       ],
+       "rows": [
+        [
+         "Leeds",
+         "a",
+         2,
+         4
+        ],
+        [
+         "Leeds",
+         "b",
+         1,
+         2
+        ],
+        [
+         "York",
+         "a",
+         2,
+         9
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "nulls-form-one-group",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (city TEXT, n INTEGER); INSERT INTO t VALUES ('Leeds', 1), (NULL, 2), (NULL, 3), ('Leeds', 4)"
+    ],
+    [
+     "q",
+     "SELECT city, COUNT(*) AS c, SUM(n) AS s FROM t GROUP BY city",
+     false,
+     [
+      {
+       "columns": [
+        "city",
+        "c",
+        "s"
+       ],
+       "rows": [
+        [
+         null,
+         2,
+         5
+        ],
+        [
+         "Leeds",
+         2,
+         5
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "groups-are-case-sensitive",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (city TEXT); INSERT INTO t VALUES ('Leeds'), ('leeds'), ('LEEDS'), ('Leeds')"
+    ],
+    [
+     "q",
+     "SELECT city, COUNT(*) AS c FROM t GROUP BY city",
+     false,
+     [
+      {
+       "columns": [
+        "city",
+        "c"
+       ],
+       "rows": [
+        [
+         "LEEDS",
+         1
+        ],
+        [
+         "Leeds",
+         2
+        ],
+        [
+         "leeds",
+         1
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "group-by-an-expression",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (name TEXT, age INTEGER); INSERT INTO t VALUES ('a', 21), ('b', 29), ('c', 35), ('d', 30), ('e', 48)"
+    ],
+    [
+     "q",
+     "SELECT age / 10 * 10 AS decade, COUNT(*) AS c FROM t GROUP BY age / 10",
+     false,
+     [
+      {
+       "columns": [
+        "decade",
+        "c"
+       ],
+       "rows": [
+        [
+         20,
+         2
+        ],
+        [
+         30,
+         2
+        ],
+        [
+         40,
+         1
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT LENGTH(name) AS l, MAX(age) AS oldest FROM t GROUP BY LENGTH(name)",
+     false,
+     [
+      {
+       "columns": [
+        "l",
+        "oldest"
+       ],
+       "rows": [
+        [
+         1,
+         48
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "group-by-a-function-of-text",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (name TEXT); INSERT INTO t VALUES ('Ada'), ('alan'), ('Bea'), ('bob'), ('Al')"
+    ],
+    [
+     "q",
+     "SELECT UPPER(SUBSTR(name, 1, 1)) AS initial, COUNT(*) AS c FROM t GROUP BY UPPER(SUBSTR(name, 1, 1))",
+     false,
+     [
+      {
+       "columns": [
+        "initial",
+        "c"
+       ],
+       "rows": [
+        [
+         "A",
+         3
+        ],
+        [
+         "B",
+         2
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "group-by-a-case",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (score INTEGER); INSERT INTO t VALUES (10), (55), (70), (40), (90)"
+    ],
+    [
+     "q",
+     "SELECT CASE WHEN score >= 50 THEN 'pass' ELSE 'fail' END AS result, COUNT(*) AS c, AVG(score) AS a FROM t GROUP BY CASE WHEN score >= 50 THEN 'pass' ELSE 'fail' END",
+     false,
+     [
+      {
+       "columns": [
+        "result",
+        "c",
+        "a"
+       ],
+       "rows": [
+        [
+         "fail",
+         2,
+         25.0
+        ],
+        [
+         "pass",
+         3,
+         71.66666666666667
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "group-by-a-select-alias",
+  "tier": 3,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (score INTEGER); INSERT INTO t VALUES (10), (55), (70), (40), (90)"
+    ],
+    [
+     "q",
+     "SELECT CASE WHEN score >= 50 THEN 'pass' ELSE 'fail' END AS result, COUNT(*) AS c FROM t GROUP BY result",
+     false,
+     [
+      {
+       "columns": [
+        "result",
+        "c"
+       ],
+       "rows": [
+        [
+         "fail",
+         2
+        ],
+        [
+         "pass",
+         3
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT score / 50 AS half, SUM(score) AS s FROM t GROUP BY half",
+     false,
+     [
+      {
+       "columns": [
+        "half",
+        "s"
+       ],
+       "rows": [
+        [
+         0,
+         50
+        ],
+        [
+         1,
+         215
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "group-by-a-column-that-is-not-selected",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (city TEXT, n INTEGER); INSERT INTO t VALUES ('Leeds', 1), ('York', 2), ('Leeds', 3)"
+    ],
+    [
+     "q",
+     "SELECT SUM(n) AS s FROM t GROUP BY city",
+     false,
+     [
+      {
+       "columns": [
+        "s"
+       ],
+       "rows": [
+        [
+         4
+        ],
+        [
+         2
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT COUNT(*) AS c FROM t GROUP BY city",
+     false,
+     [
+      {
+       "columns": [
+        "c"
+       ],
+       "rows": [
+        [
+         2
+        ],
+        [
+         1
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "group-by-on-an-empty-table-gives-no-rows",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (city TEXT, n INTEGER)"
+    ],
+    [
+     "q",
+     "SELECT city, COUNT(*) AS c FROM t GROUP BY city",
+     false,
+     [
+      {
+       "columns": [
+        "city",
+        "c"
+       ],
+       "rows": []
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT COUNT(*) AS c FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "c"
+       ],
+       "rows": [
+        [
+         0
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "x",
+     "INSERT INTO t VALUES ('Leeds', 1)"
+    ],
+    [
+     "q",
+     "SELECT city, SUM(n) AS s FROM t WHERE n > 5 GROUP BY city",
+     false,
+     [
+      {
+       "columns": [
+        "city",
+        "s"
+       ],
+       "rows": []
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "aggregates-per-group-skip-nulls",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (k TEXT, v INTEGER); INSERT INTO t VALUES ('a', 1), ('a', NULL), ('b', NULL), ('b', NULL), ('c', 5), ('c', 7)"
+    ],
+    [
+     "q",
+     "SELECT k, COUNT(*) AS n, COUNT(v) AS c, SUM(v) AS s, AVG(v) AS a, MIN(v) AS lo FROM t GROUP BY k",
+     false,
+     [
+      {
+       "columns": [
+        "k",
+        "n",
+        "c",
+        "s",
+        "a",
+        "lo"
+       ],
+       "rows": [
+        [
+         "a",
+         2,
+         1,
+         1,
+         1.0,
+         1
+        ],
+        [
+         "b",
+         2,
+         0,
+         null,
+         null,
+         null
+        ],
+        [
+         "c",
+         2,
+         2,
+         12,
+         6.0,
+         5
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "having-on-an-aggregate-that-is-not-selected",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (k TEXT, v INTEGER); INSERT INTO t VALUES ('a', 1), ('a', 2), ('b', 10), ('c', 3), ('c', 3)"
+    ],
+    [
+     "q",
+     "SELECT k FROM t GROUP BY k HAVING SUM(v) > 4",
+     false,
+     [
+      {
+       "columns": [
+        "k"
+       ],
+       "rows": [
+        [
+         "b"
+        ],
+        [
+         "c"
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT k, COUNT(*) AS c FROM t GROUP BY k HAVING MAX(v) < 5 AND COUNT(*) = 2",
+     false,
+     [
+      {
+       "columns": [
+        "k",
+        "c"
+       ],
+       "rows": [
+        [
+         "a",
+         2
+        ],
+        [
+         "c",
+         2
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "having-on-the-group-column",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (k TEXT, v INTEGER); INSERT INTO t VALUES ('a', 1), ('a', 2), ('b', 10), ('c', 3)"
+    ],
+    [
+     "q",
+     "SELECT k, SUM(v) AS s FROM t GROUP BY k HAVING k <> 'a'",
+     false,
+     [
+      {
+       "columns": [
+        "k",
+        "s"
+       ],
+       "rows": [
+        [
+         "b",
+         10
+        ],
+        [
+         "c",
+         3
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT k, SUM(v) AS s FROM t GROUP BY k HAVING k IN ('a', 'c') AND SUM(v) >= 3",
+     false,
+     [
+      {
+       "columns": [
+        "k",
+        "s"
+       ],
+       "rows": [
+        [
+         "a",
+         3
+        ],
+        [
+         "c",
+         3
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "where-filters-rows-having-filters-groups",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (k TEXT, v INTEGER); INSERT INTO t VALUES ('a', 1), ('a', 20), ('b', 10), ('b', 30), ('c', 3)"
+    ],
+    [
+     "q",
+     "SELECT k, COUNT(*) AS c FROM t WHERE v >= 10 GROUP BY k HAVING COUNT(*) >= 2",
+     false,
+     [
+      {
+       "columns": [
+        "k",
+        "c"
+       ],
+       "rows": [
+        [
+         "b",
+         2
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT k, SUM(v) AS s FROM t WHERE v < 25 GROUP BY k HAVING SUM(v) > 5",
+     false,
+     [
+      {
+       "columns": [
+        "k",
+        "s"
+       ],
+       "rows": [
+        [
+         "a",
+         21
+        ],
+        [
+         "b",
+         10
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "having-sees-a-select-alias",
+  "tier": 3,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (k TEXT, v INTEGER); INSERT INTO t VALUES ('a', 1), ('a', 20), ('b', 10), ('c', 3)"
+    ],
+    [
+     "q",
+     "SELECT k, SUM(v) AS total FROM t GROUP BY k HAVING total > 5",
+     false,
+     [
+      {
+       "columns": [
+        "k",
+        "total"
+       ],
+       "rows": [
+        [
+         "a",
+         21
+        ],
+        [
+         "b",
+         10
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "having-without-group-by",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (v INTEGER); INSERT INTO t VALUES (1), (2), (3)"
+    ],
+    [
+     "q",
+     "SELECT SUM(v) AS s FROM t HAVING SUM(v) > 5",
+     false,
+     [
+      {
+       "columns": [
+        "s"
+       ],
+       "rows": [
+        [
+         6
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT SUM(v) AS s FROM t HAVING SUM(v) > 50",
+     false,
+     [
+      {
+       "columns": [
+        "s"
+       ],
+       "rows": []
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT COUNT(*) AS c FROM t HAVING COUNT(*) = 3",
+     false,
+     [
+      {
+       "columns": [
+        "c"
+       ],
+       "rows": [
+        [
+         3
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "order-by-an-aggregate",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (k TEXT, v INTEGER); INSERT INTO t VALUES ('a', 1), ('a', 2), ('b', 10), ('c', 3), ('c', 4)"
+    ],
+    [
+     "q",
+     "SELECT k, SUM(v) AS s FROM t GROUP BY k ORDER BY SUM(v) DESC",
+     true,
+     [
+      {
+       "columns": [
+        "k",
+        "s"
+       ],
+       "rows": [
+        [
+         "b",
+         10
+        ],
+        [
+         "c",
+         7
+        ],
+        [
+         "a",
+         3
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT k FROM t GROUP BY k ORDER BY MAX(v)",
+     true,
+     [
+      {
+       "columns": [
+        "k"
+       ],
+       "rows": [
+        [
+         "a"
+        ],
+        [
+         "c"
+        ],
+        [
+         "b"
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT k, SUM(v) AS s FROM t GROUP BY k ORDER BY s",
+     true,
+     [
+      {
+       "columns": [
+        "k",
+        "s"
+       ],
+       "rows": [
+        [
+         "a",
+         3
+        ],
+        [
+         "c",
+         7
+        ],
+        [
+         "b",
+         10
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "order-by-count-then-name",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (k TEXT); INSERT INTO t VALUES ('b'), ('a'), ('c'), ('a'), ('b'), ('d')"
+    ],
+    [
+     "q",
+     "SELECT k, COUNT(*) AS c FROM t GROUP BY k ORDER BY c DESC, k",
+     true,
+     [
+      {
+       "columns": [
+        "k",
+        "c"
+       ],
+       "rows": [
+        [
+         "a",
+         2
+        ],
+        [
+         "b",
+         2
+        ],
+        [
+         "c",
+         1
+        ],
+        [
+         "d",
+         1
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT k, COUNT(*) AS c FROM t GROUP BY k ORDER BY COUNT(*), k DESC",
+     true,
+     [
+      {
+       "columns": [
+        "k",
+        "c"
+       ],
+       "rows": [
+        [
+         "d",
+         1
+        ],
+        [
+         "c",
+         1
+        ],
+        [
+         "b",
+         2
+        ],
+        [
+         "a",
+         2
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "group-by-with-limit",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (k TEXT, v INTEGER); INSERT INTO t VALUES ('a', 1), ('a', 2), ('b', 10), ('c', 3), ('c', 4), ('d', 0)"
+    ],
+    [
+     "q",
+     "SELECT k, SUM(v) AS s FROM t GROUP BY k ORDER BY s DESC LIMIT 2",
+     true,
+     [
+      {
+       "columns": [
+        "k",
+        "s"
+       ],
+       "rows": [
+        [
+         "b",
+         10
+        ],
+        [
+         "c",
+         7
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT k, SUM(v) AS s FROM t GROUP BY k HAVING SUM(v) < 10 ORDER BY k LIMIT 2 OFFSET 1",
+     true,
+     [
+      {
+       "columns": [
+        "k",
+        "s"
+       ],
+       "rows": [
+        [
+         "c",
+         7
+        ],
+        [
+         "d",
+         0
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "expression-of-aggregates-per-group",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (k TEXT, v INTEGER); INSERT INTO t VALUES ('a', 1), ('a', 4), ('b', 10), ('b', 20), ('b', 60)"
+    ],
+    [
+     "q",
+     "SELECT k, MAX(v) - MIN(v) AS spread, SUM(v) / COUNT(*) AS whole, ROUND(AVG(v), 2) AS mean FROM t GROUP BY k",
+     false,
+     [
+      {
+       "columns": [
+        "k",
+        "spread",
+        "whole",
+        "mean"
+       ],
+       "rows": [
+        [
+         "a",
+         3,
+         2,
+         2.5
+        ],
+        [
+         "b",
+         50,
+         30,
+         30.0
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT k || ':' || COUNT(*) AS label FROM t GROUP BY k",
+     false,
+     [
+      {
+       "columns": [
+        "label"
+       ],
+       "rows": [
+        [
+         "a:2"
+        ],
+        [
+         "b:3"
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "group-over-a-join",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE c (id INTEGER, name TEXT); INSERT INTO c VALUES (1, 'Ada'), (2, 'Ben'), (3, 'Cy')"
+    ],
+    [
+     "x",
+     "CREATE TABLE o (cid INTEGER, total INTEGER); INSERT INTO o VALUES (1, 5), (1, 50), (2, 7)"
+    ],
+    [
+     "q",
+     "SELECT c.name, COUNT(o.total) AS n, COALESCE(SUM(o.total), 0) AS s FROM c LEFT JOIN o ON o.cid = c.id GROUP BY c.name",
+     false,
+     [
+      {
+       "columns": [
+        "name",
+        "n",
+        "s"
+       ],
+       "rows": [
+        [
+         "Ada",
+         2,
+         55
+        ],
+        [
+         "Ben",
+         1,
+         7
+        ],
+        [
+         "Cy",
+         0,
+         0
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT c.name FROM c LEFT JOIN o ON o.cid = c.id GROUP BY c.name HAVING COUNT(o.cid) = 0",
+     false,
+     [
+      {
+       "columns": [
+        "name"
+       ],
+       "rows": [
+        [
+         "Cy"
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "count-distinct-per-group",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (k TEXT, v INTEGER); INSERT INTO t VALUES ('a', 1), ('a', 1), ('a', 2), ('b', 5), ('b', NULL)"
+    ],
+    [
+     "q",
+     "SELECT k, COUNT(DISTINCT v) AS d, COUNT(v) AS c FROM t GROUP BY k",
+     false,
+     [
+      {
+       "columns": [
+        "k",
+        "d",
+        "c"
+       ],
+       "rows": [
+        [
+         "a",
+         2,
+         3
+        ],
+        [
+         "b",
+         1,
+         1
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "group-by-without-aggregates-removes-duplicates",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (k TEXT, v INTEGER); INSERT INTO t VALUES ('a', 1), ('a', 1), ('a', 2), ('b', 5)"
+    ],
+    [
+     "q",
+     "SELECT k, v FROM t GROUP BY k, v",
+     false,
+     [
+      {
+       "columns": [
+        "k",
+        "v"
+       ],
+       "rows": [
+        [
+         "a",
+         1
+        ],
+        [
+         "a",
+         2
+        ],
+        [
+         "b",
+         5
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT k FROM t GROUP BY k",
+     false,
+     [
+      {
+       "columns": [
+        "k"
+       ],
+       "rows": [
+        [
+         "a"
+        ],
+        [
+         "b"
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "bare-column-with-max-per-group",
+  "tier": 3,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (team TEXT, name TEXT, score INTEGER); INSERT INTO t VALUES ('x', 'Ada', 70), ('x', 'Ben', 95), ('y', 'Cy', 80), ('y', 'Di', 60), ('x', 'Eve', 20)"
+    ],
+    [
+     "q",
+     "SELECT team, name, MAX(score) AS best FROM t GROUP BY team",
+     false,
+     [
+      {
+       "columns": [
+        "team",
+        "name",
+        "best"
+       ],
+       "rows": [
+        [
+         "x",
+         "Ben",
+         95
+        ],
+        [
+         "y",
+         "Cy",
+         80
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT team, name, MIN(score) AS worst FROM t GROUP BY team",
+     false,
+     [
+      {
+       "columns": [
+        "team",
+        "name",
+        "worst"
+       ],
+       "rows": [
+        [
+         "x",
+         "Eve",
+         20
+        ],
+        [
+         "y",
+         "Di",
+         60
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "group-by-integer-and-real-of-the-same-value",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (v REAL, w INTEGER); INSERT INTO t VALUES (1, 1), (1.0, 2), (1.5, 3), (2, 4), (2.0, 5)"
+    ],
+    [
+     "q",
+     "SELECT v, SUM(w) AS s FROM t GROUP BY v",
+     false,
+     [
+      {
+       "columns": [
+        "v",
+        "s"
+       ],
+       "rows": [
+        [
+         1.0,
+         3
+        ],
+        [
+         1.5,
+         3
+        ],
+        [
+         2.0,
+         9
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "distinct-and-group-by-together",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (k TEXT, v INTEGER); INSERT INTO t VALUES ('a', 1), ('a', 2), ('b', 1), ('b', 2), ('c', 5)"
+    ],
+    [
+     "q",
+     "SELECT DISTINCT COUNT(*) AS c FROM t GROUP BY k",
+     false,
+     [
+      {
+       "columns": [
+        "c"
+       ],
+       "rows": [
+        [
+         2
+        ],
+        [
+         1
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT DISTINCT SUM(v) AS s FROM t GROUP BY k",
+     false,
+     [
+      {
+       "columns": [
+        "s"
+       ],
+       "rows": [
+        [
+         3
+        ],
+        [
+         5
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "unknown-column-in-group-by-or-having-is-an-error",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (k TEXT, v INTEGER); INSERT INTO t VALUES ('a', 1)"
+    ],
+    [
+     "f",
+     "SELECT k, COUNT(*) FROM t GROUP BY nope"
+    ],
+    [
+     "f",
+     "SELECT k, COUNT(*) FROM t GROUP BY k HAVING nope > 1"
+    ],
+    [
+     "q",
+     "SELECT k, COUNT(*) AS c FROM t GROUP BY k",
+     false,
+     [
+      {
+       "columns": [
+        "k",
+        "c"
+       ],
+       "rows": [
+        [
+         "a",
+         1
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "having-with-null-aggregates",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (k TEXT, v INTEGER); INSERT INTO t VALUES ('a', 1), ('a', 2), ('b', NULL), ('c', NULL), ('c', 5)"
+    ],
+    [
+     "q",
+     "SELECT k FROM t GROUP BY k HAVING SUM(v) > 0",
+     false,
+     [
+      {
+       "columns": [
+        "k"
+       ],
+       "rows": [
+        [
+         "a"
+        ],
+        [
+         "c"
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT k FROM t GROUP BY k HAVING SUM(v) IS NULL",
+     false,
+     [
+      {
+       "columns": [
+        "k"
+       ],
+       "rows": [
+        [
+         "b"
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT k FROM t GROUP BY k HAVING COUNT(v) < COUNT(*)",
+     false,
+     [
+      {
+       "columns": [
+        "k"
+       ],
+       "rows": [
+        [
+         "b"
+        ],
+        [
+         "c"
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "group-by-integer-division",
+  "tier": 3,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (minutes INTEGER); INSERT INTO t VALUES (5), (59), (60), (119), (125), (190)"
+    ],
+    [
+     "q",
+     "SELECT minutes / 60 AS hours, COUNT(*) AS c FROM t GROUP BY minutes / 60 ORDER BY hours",
+     true,
+     [
+      {
+       "columns": [
+        "hours",
+        "c"
+       ],
+       "rows": [
+        [
+         0,
+         2
+        ],
+        [
+         1,
+         2
+        ],
+        [
+         2,
+         1
+        ],
+        [
+         3,
+         1
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ }
+]

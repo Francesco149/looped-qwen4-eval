@@ -1,0 +1,162 @@
+# GROUP BY and HAVING.
+
+== p group-by-one-column
+x CREATE TABLE t (city TEXT, n INTEGER); INSERT INTO t VALUES ('Leeds', 1), ('York', 2), ('Leeds', 3)
+q SELECT city, COUNT(*) AS c FROM t GROUP BY city
+
+== p group-by-with-sum
+x CREATE TABLE t (city TEXT, n INTEGER); INSERT INTO t VALUES ('Leeds', 1), ('York', 2), ('Leeds', 3)
+q SELECT city, SUM(n) AS s, MAX(n) AS m FROM t GROUP BY city
+
+== p having-on-count
+x CREATE TABLE t (city TEXT, n INTEGER); INSERT INTO t VALUES ('Leeds', 1), ('York', 2), ('Leeds', 3), ('Hull', 4)
+q SELECT city, COUNT(*) AS c FROM t GROUP BY city HAVING COUNT(*) > 1
+
+== p group-by-with-where
+x CREATE TABLE t (city TEXT, n INTEGER); INSERT INTO t VALUES ('Leeds', 1), ('York', 2), ('Leeds', 3), ('York', 9)
+q SELECT city, SUM(n) AS s FROM t WHERE n > 1 GROUP BY city
+
+== p group-by-with-order-by
+x CREATE TABLE t (city TEXT, n INTEGER); INSERT INTO t VALUES ('Leeds', 1), ('York', 2), ('Leeds', 3), ('Hull', 9)
+qo SELECT city, SUM(n) AS s FROM t GROUP BY city ORDER BY city
+
+== p group-by-an-integer
+x CREATE TABLE t (year INTEGER, amount REAL); INSERT INTO t VALUES (2024, 1.5), (2025, 2), (2024, 3.5)
+q SELECT year, SUM(amount) AS s, AVG(amount) AS a FROM t GROUP BY year
+
+== c group-by-two-columns
+x CREATE TABLE t (city TEXT, kind TEXT, n INTEGER); INSERT INTO t VALUES ('Leeds', 'a', 1), ('Leeds', 'b', 2), ('Leeds', 'a', 3), ('York', 'a', 4), ('York', 'a', 5)
+q SELECT city, kind, COUNT(*) AS c, SUM(n) AS s FROM t GROUP BY city, kind
+
+== c nulls-form-one-group
+x CREATE TABLE t (city TEXT, n INTEGER); INSERT INTO t VALUES ('Leeds', 1), (NULL, 2), (NULL, 3), ('Leeds', 4)
+q SELECT city, COUNT(*) AS c, SUM(n) AS s FROM t GROUP BY city
+
+== c groups-are-case-sensitive
+x CREATE TABLE t (city TEXT); INSERT INTO t VALUES ('Leeds'), ('leeds'), ('LEEDS'), ('Leeds')
+q SELECT city, COUNT(*) AS c FROM t GROUP BY city
+
+== c group-by-an-expression
+x CREATE TABLE t (name TEXT, age INTEGER); INSERT INTO t VALUES ('a', 21), ('b', 29), ('c', 35), ('d', 30), ('e', 48)
+q SELECT age / 10 * 10 AS decade, COUNT(*) AS c FROM t GROUP BY age / 10
+q SELECT LENGTH(name) AS l, MAX(age) AS oldest FROM t GROUP BY LENGTH(name)
+
+== c group-by-a-function-of-text
+x CREATE TABLE t (name TEXT); INSERT INTO t VALUES ('Ada'), ('alan'), ('Bea'), ('bob'), ('Al')
+q SELECT UPPER(SUBSTR(name, 1, 1)) AS initial, COUNT(*) AS c FROM t GROUP BY UPPER(SUBSTR(name, 1, 1))
+
+== c group-by-a-case
+x CREATE TABLE t (score INTEGER); INSERT INTO t VALUES (10), (55), (70), (40), (90)
+q SELECT CASE WHEN score >= 50 THEN 'pass' ELSE 'fail' END AS result, COUNT(*) AS c, AVG(score) AS a FROM t GROUP BY CASE WHEN score >= 50 THEN 'pass' ELSE 'fail' END
+
+== s group-by-a-select-alias
+x CREATE TABLE t (score INTEGER); INSERT INTO t VALUES (10), (55), (70), (40), (90)
+q SELECT CASE WHEN score >= 50 THEN 'pass' ELSE 'fail' END AS result, COUNT(*) AS c FROM t GROUP BY result
+q SELECT score / 50 AS half, SUM(score) AS s FROM t GROUP BY half
+
+== c group-by-a-column-that-is-not-selected
+x CREATE TABLE t (city TEXT, n INTEGER); INSERT INTO t VALUES ('Leeds', 1), ('York', 2), ('Leeds', 3)
+q SELECT SUM(n) AS s FROM t GROUP BY city
+q SELECT COUNT(*) AS c FROM t GROUP BY city
+
+== c group-by-on-an-empty-table-gives-no-rows
+x CREATE TABLE t (city TEXT, n INTEGER)
+q SELECT city, COUNT(*) AS c FROM t GROUP BY city
+q SELECT COUNT(*) AS c FROM t
+x INSERT INTO t VALUES ('Leeds', 1)
+q SELECT city, SUM(n) AS s FROM t WHERE n > 5 GROUP BY city
+
+== c aggregates-per-group-skip-nulls
+x CREATE TABLE t (k TEXT, v INTEGER); INSERT INTO t VALUES ('a', 1), ('a', NULL), ('b', NULL), ('b', NULL), ('c', 5), ('c', 7)
+q SELECT k, COUNT(*) AS n, COUNT(v) AS c, SUM(v) AS s, AVG(v) AS a, MIN(v) AS lo FROM t GROUP BY k
+
+== c having-on-an-aggregate-that-is-not-selected
+x CREATE TABLE t (k TEXT, v INTEGER); INSERT INTO t VALUES ('a', 1), ('a', 2), ('b', 10), ('c', 3), ('c', 3)
+q SELECT k FROM t GROUP BY k HAVING SUM(v) > 4
+q SELECT k, COUNT(*) AS c FROM t GROUP BY k HAVING MAX(v) < 5 AND COUNT(*) = 2
+
+== c having-on-the-group-column
+x CREATE TABLE t (k TEXT, v INTEGER); INSERT INTO t VALUES ('a', 1), ('a', 2), ('b', 10), ('c', 3)
+q SELECT k, SUM(v) AS s FROM t GROUP BY k HAVING k <> 'a'
+q SELECT k, SUM(v) AS s FROM t GROUP BY k HAVING k IN ('a', 'c') AND SUM(v) >= 3
+
+== c where-filters-rows-having-filters-groups
+x CREATE TABLE t (k TEXT, v INTEGER); INSERT INTO t VALUES ('a', 1), ('a', 20), ('b', 10), ('b', 30), ('c', 3)
+q SELECT k, COUNT(*) AS c FROM t WHERE v >= 10 GROUP BY k HAVING COUNT(*) >= 2
+q SELECT k, SUM(v) AS s FROM t WHERE v < 25 GROUP BY k HAVING SUM(v) > 5
+
+== s having-sees-a-select-alias
+x CREATE TABLE t (k TEXT, v INTEGER); INSERT INTO t VALUES ('a', 1), ('a', 20), ('b', 10), ('c', 3)
+q SELECT k, SUM(v) AS total FROM t GROUP BY k HAVING total > 5
+
+== c having-without-group-by
+x CREATE TABLE t (v INTEGER); INSERT INTO t VALUES (1), (2), (3)
+q SELECT SUM(v) AS s FROM t HAVING SUM(v) > 5
+q SELECT SUM(v) AS s FROM t HAVING SUM(v) > 50
+q SELECT COUNT(*) AS c FROM t HAVING COUNT(*) = 3
+
+== c order-by-an-aggregate
+x CREATE TABLE t (k TEXT, v INTEGER); INSERT INTO t VALUES ('a', 1), ('a', 2), ('b', 10), ('c', 3), ('c', 4)
+qo SELECT k, SUM(v) AS s FROM t GROUP BY k ORDER BY SUM(v) DESC
+qo SELECT k FROM t GROUP BY k ORDER BY MAX(v)
+qo SELECT k, SUM(v) AS s FROM t GROUP BY k ORDER BY s
+
+== c order-by-count-then-name
+x CREATE TABLE t (k TEXT); INSERT INTO t VALUES ('b'), ('a'), ('c'), ('a'), ('b'), ('d')
+qo SELECT k, COUNT(*) AS c FROM t GROUP BY k ORDER BY c DESC, k
+qo SELECT k, COUNT(*) AS c FROM t GROUP BY k ORDER BY COUNT(*), k DESC
+
+== c group-by-with-limit
+x CREATE TABLE t (k TEXT, v INTEGER); INSERT INTO t VALUES ('a', 1), ('a', 2), ('b', 10), ('c', 3), ('c', 4), ('d', 0)
+qo SELECT k, SUM(v) AS s FROM t GROUP BY k ORDER BY s DESC LIMIT 2
+qo SELECT k, SUM(v) AS s FROM t GROUP BY k HAVING SUM(v) < 10 ORDER BY k LIMIT 2 OFFSET 1
+
+== c expression-of-aggregates-per-group
+x CREATE TABLE t (k TEXT, v INTEGER); INSERT INTO t VALUES ('a', 1), ('a', 4), ('b', 10), ('b', 20), ('b', 60)
+q SELECT k, MAX(v) - MIN(v) AS spread, SUM(v) / COUNT(*) AS whole, ROUND(AVG(v), 2) AS mean FROM t GROUP BY k
+q SELECT k || ':' || COUNT(*) AS label FROM t GROUP BY k
+
+== c group-over-a-join
+x CREATE TABLE c (id INTEGER, name TEXT); INSERT INTO c VALUES (1, 'Ada'), (2, 'Ben'), (3, 'Cy')
+x CREATE TABLE o (cid INTEGER, total INTEGER); INSERT INTO o VALUES (1, 5), (1, 50), (2, 7)
+q SELECT c.name, COUNT(o.total) AS n, COALESCE(SUM(o.total), 0) AS s FROM c LEFT JOIN o ON o.cid = c.id GROUP BY c.name
+q SELECT c.name FROM c LEFT JOIN o ON o.cid = c.id GROUP BY c.name HAVING COUNT(o.cid) = 0
+
+== c count-distinct-per-group
+x CREATE TABLE t (k TEXT, v INTEGER); INSERT INTO t VALUES ('a', 1), ('a', 1), ('a', 2), ('b', 5), ('b', NULL)
+q SELECT k, COUNT(DISTINCT v) AS d, COUNT(v) AS c FROM t GROUP BY k
+
+== c group-by-without-aggregates-removes-duplicates
+x CREATE TABLE t (k TEXT, v INTEGER); INSERT INTO t VALUES ('a', 1), ('a', 1), ('a', 2), ('b', 5)
+q SELECT k, v FROM t GROUP BY k, v
+q SELECT k FROM t GROUP BY k
+
+== s bare-column-with-max-per-group
+x CREATE TABLE t (team TEXT, name TEXT, score INTEGER); INSERT INTO t VALUES ('x', 'Ada', 70), ('x', 'Ben', 95), ('y', 'Cy', 80), ('y', 'Di', 60), ('x', 'Eve', 20)
+q SELECT team, name, MAX(score) AS best FROM t GROUP BY team
+q SELECT team, name, MIN(score) AS worst FROM t GROUP BY team
+
+== c group-by-integer-and-real-of-the-same-value
+x CREATE TABLE t (v REAL, w INTEGER); INSERT INTO t VALUES (1, 1), (1.0, 2), (1.5, 3), (2, 4), (2.0, 5)
+q SELECT v, SUM(w) AS s FROM t GROUP BY v
+
+== c distinct-and-group-by-together
+x CREATE TABLE t (k TEXT, v INTEGER); INSERT INTO t VALUES ('a', 1), ('a', 2), ('b', 1), ('b', 2), ('c', 5)
+q SELECT DISTINCT COUNT(*) AS c FROM t GROUP BY k
+q SELECT DISTINCT SUM(v) AS s FROM t GROUP BY k
+
+== c unknown-column-in-group-by-or-having-is-an-error
+x CREATE TABLE t (k TEXT, v INTEGER); INSERT INTO t VALUES ('a', 1)
+f SELECT k, COUNT(*) FROM t GROUP BY nope
+f SELECT k, COUNT(*) FROM t GROUP BY k HAVING nope > 1
+q SELECT k, COUNT(*) AS c FROM t GROUP BY k
+
+== c having-with-null-aggregates
+x CREATE TABLE t (k TEXT, v INTEGER); INSERT INTO t VALUES ('a', 1), ('a', 2), ('b', NULL), ('c', NULL), ('c', 5)
+q SELECT k FROM t GROUP BY k HAVING SUM(v) > 0
+q SELECT k FROM t GROUP BY k HAVING SUM(v) IS NULL
+q SELECT k FROM t GROUP BY k HAVING COUNT(v) < COUNT(*)
+
+== s group-by-integer-division
+x CREATE TABLE t (minutes INTEGER); INSERT INTO t VALUES (5), (59), (60), (119), (125), (190)
+qo SELECT minutes / 60 AS hours, COUNT(*) AS c FROM t GROUP BY minutes / 60 ORDER BY hours

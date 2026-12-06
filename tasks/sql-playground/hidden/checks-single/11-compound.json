@@ -1,0 +1,1129 @@
+[
+ {
+  "name": "union-all-keeps-everything",
+  "tier": 1,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE a (n INTEGER); INSERT INTO a VALUES (1), (2)"
+    ],
+    [
+     "x",
+     "CREATE TABLE b (n INTEGER); INSERT INTO b VALUES (2), (3)"
+    ],
+    [
+     "q",
+     "SELECT n FROM a UNION ALL SELECT n FROM b",
+     false,
+     [
+      {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         1
+        ],
+        [
+         2
+        ],
+        [
+         2
+        ],
+        [
+         3
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "union-removes-duplicates",
+  "tier": 1,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE a (n INTEGER); INSERT INTO a VALUES (1), (2)"
+    ],
+    [
+     "x",
+     "CREATE TABLE b (n INTEGER); INSERT INTO b VALUES (2), (3)"
+    ],
+    [
+     "q",
+     "SELECT n FROM a UNION SELECT n FROM b",
+     false,
+     [
+      {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         1
+        ],
+        [
+         2
+        ],
+        [
+         3
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "union-of-text-columns",
+  "tier": 1,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE a (name TEXT); INSERT INTO a VALUES ('x'), ('y')"
+    ],
+    [
+     "x",
+     "CREATE TABLE b (title TEXT); INSERT INTO b VALUES ('z')"
+    ],
+    [
+     "q",
+     "SELECT name FROM a UNION ALL SELECT title FROM b",
+     false,
+     [
+      {
+       "columns": [
+        "name"
+       ],
+       "rows": [
+        [
+         "x"
+        ],
+        [
+         "y"
+        ],
+        [
+         "z"
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "union-of-constants",
+  "tier": 1,
+  "parts": [
+   [
+    [
+     "q",
+     "SELECT 1 AS n UNION ALL SELECT 2 UNION ALL SELECT 3",
+     false,
+     [
+      {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         1
+        ],
+        [
+         2
+        ],
+        [
+         3
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "union-with-where-in-each-part",
+  "tier": 1,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE a (n INTEGER); INSERT INTO a VALUES (1), (2), (3)"
+    ],
+    [
+     "x",
+     "CREATE TABLE b (n INTEGER); INSERT INTO b VALUES (10), (20), (30)"
+    ],
+    [
+     "q",
+     "SELECT n FROM a WHERE n > 1 UNION ALL SELECT n FROM b WHERE n < 30",
+     false,
+     [
+      {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         2
+        ],
+        [
+         3
+        ],
+        [
+         10
+        ],
+        [
+         20
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "union-of-two-columns",
+  "tier": 1,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE a (n INTEGER, s TEXT); INSERT INTO a VALUES (1, 'x'), (2, 'y')"
+    ],
+    [
+     "x",
+     "CREATE TABLE b (n INTEGER, s TEXT); INSERT INTO b VALUES (3, 'z')"
+    ],
+    [
+     "q",
+     "SELECT n, s FROM a UNION ALL SELECT n, s FROM b",
+     false,
+     [
+      {
+       "columns": [
+        "n",
+        "s"
+       ],
+       "rows": [
+        [
+         1,
+         "x"
+        ],
+        [
+         2,
+         "y"
+        ],
+        [
+         3,
+         "z"
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "union-removes-duplicates-within-one-side-too",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE a (n INTEGER); INSERT INTO a VALUES (1), (1), (2)"
+    ],
+    [
+     "x",
+     "CREATE TABLE b (n INTEGER); INSERT INTO b VALUES (5), (5)"
+    ],
+    [
+     "q",
+     "SELECT n FROM a UNION SELECT n FROM b",
+     false,
+     [
+      {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         1
+        ],
+        [
+         2
+        ],
+        [
+         5
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT n FROM a UNION ALL SELECT n FROM b",
+     false,
+     [
+      {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         1
+        ],
+        [
+         1
+        ],
+        [
+         2
+        ],
+        [
+         5
+        ],
+        [
+         5
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "union-compares-whole-rows",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE a (n INTEGER, s TEXT); INSERT INTO a VALUES (1, 'x'), (1, 'y')"
+    ],
+    [
+     "x",
+     "CREATE TABLE b (n INTEGER, s TEXT); INSERT INTO b VALUES (1, 'x'), (2, 'x'), (1, 'X')"
+    ],
+    [
+     "q",
+     "SELECT n, s FROM a UNION SELECT n, s FROM b",
+     false,
+     [
+      {
+       "columns": [
+        "n",
+        "s"
+       ],
+       "rows": [
+        [
+         1,
+         "X"
+        ],
+        [
+         1,
+         "x"
+        ],
+        [
+         1,
+         "y"
+        ],
+        [
+         2,
+         "x"
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "union-treats-nulls-as-equal",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE a (n INTEGER, s TEXT); INSERT INTO a VALUES (NULL, 'x'), (NULL, NULL), (1, NULL)"
+    ],
+    [
+     "x",
+     "CREATE TABLE b (n INTEGER, s TEXT); INSERT INTO b VALUES (NULL, 'x'), (NULL, NULL), (NULL, NULL)"
+    ],
+    [
+     "q",
+     "SELECT n, s FROM a UNION SELECT n, s FROM b",
+     false,
+     [
+      {
+       "columns": [
+        "n",
+        "s"
+       ],
+       "rows": [
+        [
+         null,
+         null
+        ],
+        [
+         null,
+         "x"
+        ],
+        [
+         1,
+         null
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "column-names-come-from-the-first-part",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE a (n INTEGER, s TEXT); INSERT INTO a VALUES (1, 'x')"
+    ],
+    [
+     "x",
+     "CREATE TABLE b (m INTEGER, t TEXT); INSERT INTO b VALUES (2, 'y')"
+    ],
+    [
+     "q",
+     "SELECT n AS num, s FROM a UNION ALL SELECT m, t AS other FROM b",
+     false,
+     [
+      {
+       "columns": [
+        "num",
+        "s"
+       ],
+       "rows": [
+        [
+         1,
+         "x"
+        ],
+        [
+         2,
+         "y"
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "order-by-sorts-the-whole-union",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE a (n INTEGER); INSERT INTO a VALUES (5), (1)"
+    ],
+    [
+     "x",
+     "CREATE TABLE b (n INTEGER); INSERT INTO b VALUES (4), (2), (9)"
+    ],
+    [
+     "q",
+     "SELECT n FROM a UNION ALL SELECT n FROM b ORDER BY n",
+     true,
+     [
+      {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         1
+        ],
+        [
+         2
+        ],
+        [
+         4
+        ],
+        [
+         5
+        ],
+        [
+         9
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT n FROM a UNION SELECT n FROM b ORDER BY n DESC",
+     true,
+     [
+      {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         9
+        ],
+        [
+         5
+        ],
+        [
+         4
+        ],
+        [
+         2
+        ],
+        [
+         1
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT n AS v FROM a UNION ALL SELECT n FROM b ORDER BY v",
+     true,
+     [
+      {
+       "columns": [
+        "v"
+       ],
+       "rows": [
+        [
+         1
+        ],
+        [
+         2
+        ],
+        [
+         4
+        ],
+        [
+         5
+        ],
+        [
+         9
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT n, 'a' AS src FROM a UNION ALL SELECT n, 'b' FROM b ORDER BY 2 DESC, 1",
+     true,
+     [
+      {
+       "columns": [
+        "n",
+        "src"
+       ],
+       "rows": [
+        [
+         2,
+         "b"
+        ],
+        [
+         4,
+         "b"
+        ],
+        [
+         9,
+         "b"
+        ],
+        [
+         1,
+         "a"
+        ],
+        [
+         5,
+         "a"
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "limit-applies-to-the-whole-union",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE a (n INTEGER); INSERT INTO a VALUES (5), (1)"
+    ],
+    [
+     "x",
+     "CREATE TABLE b (n INTEGER); INSERT INTO b VALUES (4), (2), (9)"
+    ],
+    [
+     "q",
+     "SELECT n FROM a UNION ALL SELECT n FROM b ORDER BY n LIMIT 3",
+     true,
+     [
+      {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         1
+        ],
+        [
+         2
+        ],
+        [
+         4
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT n FROM a UNION ALL SELECT n FROM b ORDER BY n LIMIT 2 OFFSET 3",
+     true,
+     [
+      {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         5
+        ],
+        [
+         9
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT COUNT(*) AS c FROM a WHERE n IN (SELECT n FROM a UNION ALL SELECT n FROM b ORDER BY n LIMIT 1)",
+     false,
+     [
+      {
+       "columns": [
+        "c"
+       ],
+       "rows": [
+        [
+         1
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "three-parts-mixing-union-and-union-all",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE a (n INTEGER); INSERT INTO a VALUES (1), (1)"
+    ],
+    [
+     "x",
+     "CREATE TABLE b (n INTEGER); INSERT INTO b VALUES (1), (2)"
+    ],
+    [
+     "x",
+     "CREATE TABLE c (n INTEGER); INSERT INTO c VALUES (2), (2)"
+    ],
+    [
+     "q",
+     "SELECT n FROM a UNION ALL SELECT n FROM b UNION SELECT n FROM c",
+     false,
+     [
+      {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         1
+        ],
+        [
+         2
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT n FROM a UNION SELECT n FROM b UNION ALL SELECT n FROM c",
+     false,
+     [
+      {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         1
+        ],
+        [
+         2
+        ],
+        [
+         2
+        ],
+        [
+         2
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT n FROM a UNION ALL SELECT n FROM b UNION ALL SELECT n FROM c",
+     false,
+     [
+      {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         1
+        ],
+        [
+         1
+        ],
+        [
+         1
+        ],
+        [
+         2
+        ],
+        [
+         2
+        ],
+        [
+         2
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "different-column-counts-are-an-error",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE a (n INTEGER, s TEXT); INSERT INTO a VALUES (1, 'x')"
+    ],
+    [
+     "f",
+     "SELECT n, s FROM a UNION SELECT n FROM a"
+    ],
+    [
+     "f",
+     "SELECT n FROM a UNION ALL SELECT n, s FROM a"
+    ],
+    [
+     "q",
+     "SELECT n FROM a UNION ALL SELECT n FROM a",
+     false,
+     [
+      {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         1
+        ],
+        [
+         1
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "union-of-a-table-with-itself",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (n INTEGER, k TEXT); INSERT INTO t VALUES (1, 'a'), (2, 'b'), (3, 'a')"
+    ],
+    [
+     "q",
+     "SELECT n FROM t WHERE k = 'a' UNION SELECT n FROM t WHERE n > 1",
+     false,
+     [
+      {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         1
+        ],
+        [
+         2
+        ],
+        [
+         3
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT k FROM t UNION SELECT k FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "k"
+       ],
+       "rows": [
+        [
+         "a"
+        ],
+        [
+         "b"
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "union-with-aggregates-and-group-by",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (k TEXT, v INTEGER); INSERT INTO t VALUES ('a', 1), ('a', 2), ('b', 10)"
+    ],
+    [
+     "q",
+     "SELECT k, SUM(v) AS s FROM t GROUP BY k UNION ALL SELECT 'total', SUM(v) FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "k",
+        "s"
+       ],
+       "rows": [
+        [
+         "a",
+         3
+        ],
+        [
+         "b",
+         10
+        ],
+        [
+         "total",
+         13
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT COUNT(*) AS c FROM t UNION SELECT MAX(v) FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "c"
+       ],
+       "rows": [
+        [
+         3
+        ],
+        [
+         10
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "union-integer-and-real-of-the-same-value-are-one",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "q",
+     "SELECT 1 AS v UNION SELECT 1.0 UNION SELECT 2",
+     false,
+     [
+      {
+       "columns": [
+        "v"
+       ],
+       "rows": [
+        [
+         1.0
+        ],
+        [
+         2
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT 'a' AS v UNION SELECT 'A' UNION SELECT 'a'",
+     false,
+     [
+      {
+       "columns": [
+        "v"
+       ],
+       "rows": [
+        [
+         "A"
+        ],
+        [
+         "a"
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "union-of-a-number-and-its-text-keeps-both",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "q",
+     "SELECT 1 AS v UNION SELECT '1'",
+     false,
+     [
+      {
+       "columns": [
+        "v"
+       ],
+       "rows": [
+        [
+         1
+        ],
+        [
+         "1"
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "union-with-distinct-in-a-part",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (n INTEGER); INSERT INTO t VALUES (1), (1), (2)"
+    ],
+    [
+     "q",
+     "SELECT DISTINCT n FROM t UNION ALL SELECT n FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         1
+        ],
+        [
+         2
+        ],
+        [
+         1
+        ],
+        [
+         1
+        ],
+        [
+         2
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "insert-from-a-union",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE a (n INTEGER); INSERT INTO a VALUES (1), (2)"
+    ],
+    [
+     "x",
+     "CREATE TABLE b (n INTEGER); INSERT INTO b VALUES (2), (3)"
+    ],
+    [
+     "x",
+     "CREATE TABLE u (n INTEGER); INSERT INTO u SELECT n FROM a UNION SELECT n FROM b"
+    ],
+    [
+     "q",
+     "SELECT n FROM u ORDER BY n",
+     true,
+     [
+      {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         1
+        ],
+        [
+         2
+        ],
+        [
+         3
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "order-by-unknown-column-of-a-union-is-an-error",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE a (n INTEGER, m INTEGER); INSERT INTO a VALUES (1, 2)"
+    ],
+    [
+     "f",
+     "SELECT n FROM a UNION SELECT n FROM a ORDER BY m"
+    ],
+    [
+     "q",
+     "SELECT n FROM a UNION SELECT m FROM a ORDER BY n",
+     true,
+     [
+      {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         1
+        ],
+        [
+         2
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ }
+]

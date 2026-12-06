@@ -1,0 +1,1262 @@
+[
+ {
+  "name": "where-on-a-number+where-on-text+in-list",
+  "tier": 1,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (name TEXT, age INTEGER); INSERT INTO t VALUES ('a', 20), ('b', 35), ('c', 50)"
+    ],
+    [
+     "q",
+     "SELECT name FROM t WHERE age > 30",
+     false,
+     [
+      {
+       "columns": [
+        "name"
+       ],
+       "rows": [
+        [
+         "b"
+        ],
+        [
+         "c"
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT name FROM t WHERE age = 20",
+     false,
+     [
+      {
+       "columns": [
+        "name"
+       ],
+       "rows": [
+        [
+         "a"
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ],
+   [
+    [
+     "x",
+     "CREATE TABLE t (name TEXT, city TEXT); INSERT INTO t VALUES ('a', 'Leeds'), ('b', 'York'), ('c', 'Leeds')"
+    ],
+    [
+     "q",
+     "SELECT name FROM t WHERE city = 'Leeds'",
+     false,
+     [
+      {
+       "columns": [
+        "name"
+       ],
+       "rows": [
+        [
+         "a"
+        ],
+        [
+         "c"
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT name FROM t WHERE city <> 'Leeds'",
+     false,
+     [
+      {
+       "columns": [
+        "name"
+       ],
+       "rows": [
+        [
+         "b"
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ],
+   [
+    [
+     "x",
+     "CREATE TABLE t (name TEXT, n INTEGER); INSERT INTO t VALUES ('a', 1), ('b', 2), ('c', 3), ('d', 4)"
+    ],
+    [
+     "q",
+     "SELECT name FROM t WHERE n IN (1, 3)",
+     false,
+     [
+      {
+       "columns": [
+        "name"
+       ],
+       "rows": [
+        [
+         "a"
+        ],
+        [
+         "c"
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT name FROM t WHERE name IN ('b', 'd', 'z')",
+     false,
+     [
+      {
+       "columns": [
+        "name"
+       ],
+       "rows": [
+        [
+         "b"
+        ],
+        [
+         "d"
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "between+where-matching-nothing+select-star",
+  "tier": 1,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (n INTEGER); INSERT INTO t VALUES (1), (5), (10), (15)"
+    ],
+    [
+     "q",
+     "SELECT n FROM t WHERE n BETWEEN 5 AND 10",
+     false,
+     [
+      {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         5
+        ],
+        [
+         10
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ],
+   [
+    [
+     "x",
+     "CREATE TABLE t (n INTEGER, s TEXT); INSERT INTO t VALUES (1, 'a')"
+    ],
+    [
+     "q",
+     "SELECT n, s FROM t WHERE n > 100",
+     false,
+     [
+      {
+       "columns": [
+        "n",
+        "s"
+       ],
+       "rows": []
+      }
+     ],
+     false
+    ]
+   ],
+   [
+    [
+     "x",
+     "CREATE TABLE t (id INTEGER, name TEXT, score REAL); INSERT INTO t VALUES (1, 'a', 1.5), (2, 'b', 2.5)"
+    ],
+    [
+     "q",
+     "SELECT * FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "id",
+        "name",
+        "score"
+       ],
+       "rows": [
+        [
+         1,
+         "a",
+         1.5
+        ],
+        [
+         2,
+         "b",
+         2.5
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT * FROM t WHERE id = 2",
+     false,
+     [
+      {
+       "columns": [
+        "id",
+        "name",
+        "score"
+       ],
+       "rows": [
+        [
+         2,
+         "b",
+         2.5
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "between-is-inclusive-and-ordered+not-between+between-and-then-and",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (n INTEGER); INSERT INTO t VALUES (1), (5), (7), (10), (11)"
+    ],
+    [
+     "q",
+     "SELECT n FROM t WHERE n BETWEEN 5 AND 10",
+     false,
+     [
+      {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         5
+        ],
+        [
+         7
+        ],
+        [
+         10
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT n FROM t WHERE n BETWEEN 10 AND 5",
+     false,
+     [
+      {
+       "columns": [
+        "n"
+       ],
+       "rows": []
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT n FROM t WHERE n BETWEEN 7 AND 7",
+     false,
+     [
+      {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         7
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ],
+   [
+    [
+     "x",
+     "CREATE TABLE t (n INTEGER); INSERT INTO t VALUES (1), (5), (7), (10), (11)"
+    ],
+    [
+     "q",
+     "SELECT n FROM t WHERE n NOT BETWEEN 5 AND 10",
+     false,
+     [
+      {
+       "columns": [
+        "n"
+       ],
+       "rows": [
+        [
+         1
+        ],
+        [
+         11
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ],
+   [
+    [
+     "x",
+     "CREATE TABLE t (id INTEGER, n INTEGER, k TEXT); INSERT INTO t VALUES (1, 3, 'x'), (2, 3, 'y'), (3, 9, 'x'), (4, 5, 'x')"
+    ],
+    [
+     "q",
+     "SELECT id FROM t WHERE n BETWEEN 1 AND 5 AND k = 'x'",
+     false,
+     [
+      {
+       "columns": [
+        "id"
+       ],
+       "rows": [
+        [
+         1
+        ],
+        [
+         4
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT id FROM t WHERE k = 'x' AND n BETWEEN 4 AND 9 OR id = 2",
+     false,
+     [
+      {
+       "columns": [
+        "id"
+       ],
+       "rows": [
+        [
+         2
+        ],
+        [
+         3
+        ],
+        [
+         4
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT id FROM t WHERE n BETWEEN 1 + 1 AND 2 * 2",
+     false,
+     [
+      {
+       "columns": [
+        "id"
+       ],
+       "rows": [
+        [
+         1
+        ],
+        [
+         2
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "between-on-text+between-on-reals+not-in-list",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (name TEXT); INSERT INTO t VALUES ('adam'), ('bea'), ('carl'), ('dora'), ('c')"
+    ],
+    [
+     "q",
+     "SELECT name FROM t WHERE name BETWEEN 'b' AND 'd'",
+     false,
+     [
+      {
+       "columns": [
+        "name"
+       ],
+       "rows": [
+        [
+         "bea"
+        ],
+        [
+         "carl"
+        ],
+        [
+         "c"
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ],
+   [
+    [
+     "x",
+     "CREATE TABLE t (id INTEGER, price REAL); INSERT INTO t VALUES (1, 9.99), (2, 10), (3, 10.01), (4, 20), (5, 20.5)"
+    ],
+    [
+     "q",
+     "SELECT id FROM t WHERE price BETWEEN 10 AND 20",
+     false,
+     [
+      {
+       "columns": [
+        "id"
+       ],
+       "rows": [
+        [
+         2
+        ],
+        [
+         3
+        ],
+        [
+         4
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ],
+   [
+    [
+     "x",
+     "CREATE TABLE t (name TEXT, n INTEGER); INSERT INTO t VALUES ('a', 1), ('b', 2), ('c', 3)"
+    ],
+    [
+     "q",
+     "SELECT name FROM t WHERE n NOT IN (1, 3)",
+     false,
+     [
+      {
+       "columns": [
+        "name"
+       ],
+       "rows": [
+        [
+         "b"
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT name FROM t WHERE NOT n IN (2)",
+     false,
+     [
+      {
+       "columns": [
+        "name"
+       ],
+       "rows": [
+        [
+         "a"
+        ],
+        [
+         "c"
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "in-list-of-expressions+in-is-case-sensitive-for-text+where-on-an-expression",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (a INTEGER, b INTEGER); INSERT INTO t VALUES (1, 2), (2, 2), (3, 9), (4, 5)"
+    ],
+    [
+     "q",
+     "SELECT a FROM t WHERE a IN (b, b - 1)",
+     false,
+     [
+      {
+       "columns": [
+        "a"
+       ],
+       "rows": [
+        [
+         1
+        ],
+        [
+         2
+        ],
+        [
+         4
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT a FROM t WHERE a + 1 IN (2, 5)",
+     false,
+     [
+      {
+       "columns": [
+        "a"
+       ],
+       "rows": [
+        [
+         1
+        ],
+        [
+         4
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT a FROM t WHERE a IN (1 + 1, 2 * 2)",
+     false,
+     [
+      {
+       "columns": [
+        "a"
+       ],
+       "rows": [
+        [
+         2
+        ],
+        [
+         4
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ],
+   [
+    [
+     "x",
+     "CREATE TABLE t (name TEXT); INSERT INTO t VALUES ('Ada'), ('ada'), ('Bob')"
+    ],
+    [
+     "q",
+     "SELECT name FROM t WHERE name IN ('ada', 'bob')",
+     false,
+     [
+      {
+       "columns": [
+        "name"
+       ],
+       "rows": [
+        [
+         "ada"
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ],
+   [
+    [
+     "x",
+     "CREATE TABLE t (id INTEGER, price REAL, qty INTEGER); INSERT INTO t VALUES (1, 2.5, 4), (2, 10, 1), (3, 3, 3)"
+    ],
+    [
+     "q",
+     "SELECT id FROM t WHERE price * qty >= 10",
+     false,
+     [
+      {
+       "columns": [
+        "id"
+       ],
+       "rows": [
+        [
+         1
+        ],
+        [
+         2
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT id FROM t WHERE qty % 2 = 1",
+     false,
+     [
+      {
+       "columns": [
+        "id"
+       ],
+       "rows": [
+        [
+         2
+        ],
+        [
+         3
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT id FROM t WHERE price - qty < 0",
+     false,
+     [
+      {
+       "columns": [
+        "id"
+       ],
+       "rows": [
+        [
+         1
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "where-compares-two-columns+mixed-conditions-with-parentheses+where-on-a-column-that-is-not-selected",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (id INTEGER, low INTEGER, high INTEGER); INSERT INTO t VALUES (1, 1, 5), (2, 7, 3), (3, 4, 4)"
+    ],
+    [
+     "q",
+     "SELECT id FROM t WHERE low < high",
+     false,
+     [
+      {
+       "columns": [
+        "id"
+       ],
+       "rows": [
+        [
+         1
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT id FROM t WHERE low >= high",
+     false,
+     [
+      {
+       "columns": [
+        "id"
+       ],
+       "rows": [
+        [
+         2
+        ],
+        [
+         3
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ],
+   [
+    [
+     "x",
+     "CREATE TABLE t (id INTEGER, city TEXT, age INTEGER, active INTEGER); INSERT INTO t VALUES (1, 'Leeds', 20, 1), (2, 'York', 30, 0), (3, 'Leeds', 40, 0), (4, 'Hull', 50, 1), (5, 'York', 60, 1)"
+    ],
+    [
+     "q",
+     "SELECT id FROM t WHERE (city = 'Leeds' OR city = 'York') AND active = 1",
+     false,
+     [
+      {
+       "columns": [
+        "id"
+       ],
+       "rows": [
+        [
+         1
+        ],
+        [
+         5
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT id FROM t WHERE city = 'Leeds' OR city = 'York' AND active = 1",
+     false,
+     [
+      {
+       "columns": [
+        "id"
+       ],
+       "rows": [
+        [
+         1
+        ],
+        [
+         3
+        ],
+        [
+         5
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT id FROM t WHERE NOT (city = 'Leeds' OR age > 45)",
+     false,
+     [
+      {
+       "columns": [
+        "id"
+       ],
+       "rows": [
+        [
+         2
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT id FROM t WHERE city IN ('Leeds', 'Hull') AND age BETWEEN 30 AND 50 AND NOT active = 1",
+     false,
+     [
+      {
+       "columns": [
+        "id"
+       ],
+       "rows": [
+        [
+         3
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ],
+   [
+    [
+     "x",
+     "CREATE TABLE t (name TEXT, hidden INTEGER); INSERT INTO t VALUES ('a', 1), ('b', 2)"
+    ],
+    [
+     "q",
+     "SELECT name FROM t WHERE hidden = 2",
+     false,
+     [
+      {
+       "columns": [
+        "name"
+       ],
+       "rows": [
+        [
+         "b"
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT 'row' AS k FROM t WHERE hidden > 0",
+     false,
+     [
+      {
+       "columns": [
+        "k"
+       ],
+       "rows": [
+        [
+         "row"
+        ],
+        [
+         "row"
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "select-star-with-more+select-a-column-twice+alias-without-as",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "x",
+     "CREATE TABLE t (a INTEGER, b TEXT); INSERT INTO t VALUES (1, 'x')"
+    ],
+    [
+     "q",
+     "SELECT *, a + 1 AS c FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "a",
+        "b",
+        "c"
+       ],
+       "rows": [
+        [
+         1,
+         "x",
+         2
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT b, * FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "b",
+        "a",
+        "b"
+       ],
+       "rows": [
+        [
+         "x",
+         1,
+         "x"
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT t.*, 'k' AS k FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "a",
+        "b",
+        "k"
+       ],
+       "rows": [
+        [
+         1,
+         "x",
+         "k"
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ],
+   [
+    [
+     "x",
+     "CREATE TABLE t (a INTEGER, b TEXT); INSERT INTO t VALUES (1, 'x'), (2, 'y')"
+    ],
+    [
+     "q",
+     "SELECT a, a, b FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "a",
+        "a",
+        "b"
+       ],
+       "rows": [
+        [
+         1,
+         1,
+         "x"
+        ],
+        [
+         2,
+         2,
+         "y"
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT a AS one, a AS two FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "one",
+        "two"
+       ],
+       "rows": [
+        [
+         1,
+         1
+        ],
+        [
+         2,
+         2
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ],
+   [
+    [
+     "x",
+     "CREATE TABLE t (a INTEGER, b TEXT); INSERT INTO t VALUES (1, 'x')"
+    ],
+    [
+     "q",
+     "SELECT a num, b txt, a + 1 more FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "num",
+        "txt",
+        "more"
+       ],
+       "rows": [
+        [
+         1,
+         "x",
+         2
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT x.a, x.b FROM t x WHERE x.a = 1",
+     false,
+     [
+      {
+       "columns": [
+        "a",
+        "b"
+       ],
+       "rows": [
+        [
+         1,
+         "x"
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT y.a FROM t AS y",
+     false,
+     [
+      {
+       "columns": [
+        "a"
+       ],
+       "rows": [
+        [
+         1
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ },
+ {
+  "name": "select-without-from+same-row-twice-is-two-rows+text-column-compared-with-quoted-number",
+  "tier": 2,
+  "parts": [
+   [
+    [
+     "q",
+     "SELECT 1 AS a",
+     false,
+     [
+      {
+       "columns": [
+        "a"
+       ],
+       "rows": [
+        [
+         1
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT 1 + 1 AS two, 'x' AS s, NULL AS n",
+     false,
+     [
+      {
+       "columns": [
+        "two",
+        "s",
+        "n"
+       ],
+       "rows": [
+        [
+         2,
+         "x",
+         null
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT 5 AS v WHERE 1 = 0",
+     false,
+     [
+      {
+       "columns": [
+        "v"
+       ],
+       "rows": []
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT 5 AS v WHERE 1 = 1",
+     false,
+     [
+      {
+       "columns": [
+        "v"
+       ],
+       "rows": [
+        [
+         5
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ],
+   [
+    [
+     "x",
+     "CREATE TABLE t (a INTEGER, b TEXT); INSERT INTO t VALUES (1, 'x'), (1, 'x'), (2, 'y')"
+    ],
+    [
+     "q",
+     "SELECT a, b FROM t",
+     false,
+     [
+      {
+       "columns": [
+        "a",
+        "b"
+       ],
+       "rows": [
+        [
+         1,
+         "x"
+        ],
+        [
+         1,
+         "x"
+        ],
+        [
+         2,
+         "y"
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT a FROM t WHERE b = 'x'",
+     false,
+     [
+      {
+       "columns": [
+        "a"
+       ],
+       "rows": [
+        [
+         1
+        ],
+        [
+         1
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ],
+   [
+    [
+     "x",
+     "CREATE TABLE t (zip TEXT, city TEXT); INSERT INTO t VALUES ('01234', 'A'), ('1234', 'B')"
+    ],
+    [
+     "q",
+     "SELECT city FROM t WHERE zip = '01234'",
+     false,
+     [
+      {
+       "columns": [
+        "city"
+       ],
+       "rows": [
+        [
+         "A"
+        ]
+       ]
+      }
+     ],
+     false
+    ],
+    [
+     "q",
+     "SELECT zip FROM t WHERE zip LIKE '0%'",
+     false,
+     [
+      {
+       "columns": [
+        "zip"
+       ],
+       "rows": [
+        [
+         "01234"
+        ]
+       ]
+      }
+     ],
+     false
+    ]
+   ]
+  ]
+ }
+]

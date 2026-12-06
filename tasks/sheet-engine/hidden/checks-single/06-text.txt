@@ -1,0 +1,166 @@
+# CONCATENATE, LEN, LEFT, RIGHT, MID, UPPER, LOWER, TRIM, FIND, SUBSTITUTE.
+
+== 1 len
+set A1 hello
+set B1 =LEN(A1)
+set B2 =LEN("")
+set B3 =LEN(A2)
+set B4 =LEN(" a ")
+vals B1:B4 [5, 0, 0, 3]
+
+== 2 len-of-a-number
+set A1 =LEN(12345)
+set A2 =LEN(1.5)
+set A3 =LEN(-20)
+vals A1:A3 [5, 3, 3]
+
+== 1 left-right
+set A1 =LEFT("spreadsheet",6)
+set A2 =RIGHT("spreadsheet",5)
+val A1 "spread"
+val A2 "sheet"
+
+== 2 left-right-default-to-one-character
+set A1 =LEFT("abc")
+set A2 =RIGHT("abc")
+val A1 "a"
+val A2 "c"
+
+== 2 left-right-longer-than-the-text
+set A1 =LEFT("abc",10)
+set A2 =RIGHT("abc",10)
+val A1 "abc"
+val A2 "abc"
+
+== 3 left-right-zero-characters
+set A1 =LEFT("abc",0)
+set A2 =RIGHT("abc",0)
+val A1 ""
+val A2 ""
+
+== 3 left-with-a-negative-count
+set A1 =LEFT("abc",-1)
+set A2 =RIGHT("abc",-2)
+err A1
+err A2
+
+== 1 mid
+set A1 =MID("abcdef",2,3)
+set A2 =MID("abcdef",1,1)
+val A1 "bcd"
+val A2 "a"
+
+== 2 mid-past-the-end
+set A1 =MID("abcdef",5,10)
+set A2 =MID("abc",10,2)
+val A1 "ef"
+val A2 ""
+
+== 3 mid-with-a-bad-start
+set A1 =MID("abc",0,1)
+err A1
+
+== 1 upper-lower
+set A1 Hello World
+set B1 =UPPER(A1)
+set B2 =LOWER(A1)
+val B1 "HELLO WORLD"
+val B2 "hello world"
+
+== 1 trim
+set A1 =TRIM("  hi  ")
+set A2 =LEN(TRIM("  hi  "))
+val A1 "hi"
+val A2 2
+
+== 2 trim-collapses-inner-blanks
+set A1 =TRIM("  a   b  c ")
+val A1 "a b c"
+
+== 1 concatenate
+set A1 x
+set B1 =CONCATENATE("a","b","c")
+set B2 =CONCATENATE(A1,"-",A1)
+val B1 "abc"
+val B2 "x-x"
+
+== 2 concatenate-numbers-and-empty-cells
+set A1 1.5
+set B1 =CONCATENATE("x",1,2)
+set B2 =CONCATENATE("a",A9,"b")
+set B3 =CONCATENATE(A1,"kg")
+vals B1:B3 ["x12", "ab", "1.5kg"]
+
+== 1 find
+set A1 =FIND("s","glasses")
+set A2 =FIND("lo","hello")
+val A1 4
+val A2 4
+
+== 2 find-is-case-sensitive
+set A1 =FIND("B","abcABC")
+val A1 5
+
+== 2 find-nothing-is-an-error
+set A1 =FIND("z","abc")
+val A1 "#VALUE!"
+
+== 2 find-from-a-position
+set A1 =FIND("a","banana",3)
+set A2 =FIND("a","banana",5)
+val A1 4
+val A2 6
+
+== 1 find-feeds-mid
+set A1 key=value
+set B1 =MID(A1,FIND("=",A1)+1,100)
+set B2 =LEFT(A1,FIND("=",A1)-1)
+val B1 "value"
+val B2 "key"
+
+== 1 substitute
+set A1 =SUBSTITUTE("hello world","world","there")
+set A2 =SUBSTITUTE("abc","x","y")
+set A3 =SUBSTITUTE("a b c"," ","")
+vals A1:A3 ["hello there", "abc", "abc"]
+
+== 2 substitute-replaces-every-occurrence
+set A1 =SUBSTITUTE("a-b-c","-","+")
+val A1 "a+b+c"
+
+== 2 substitute-is-case-sensitive
+set A1 =SUBSTITUTE("aAaA","a","x")
+val A1 "xAxA"
+
+== 3 substitute-one-occurrence
+set A1 =SUBSTITUTE("a-b-c-d","-","+",2)
+val A1 "a-b+c-d"
+
+== 3 substitute-with-pattern-characters
+set A1 =SUBSTITUTE("1.5.2",".",",")
+set A2 =SUBSTITUTE("a$b","$","USD")
+set A3 =SUBSTITUTE("abc","b","$&")
+set A4 =SUBSTITUTE("a+b+c","+","*")
+vals A1:A4 ["1,5,2", "aUSDb", "a$&c", "a*b*c"]
+
+== 2 text-functions-on-a-number-cell
+set A1 2024
+set B1 =LEFT(A1,2)
+set B2 =RIGHT(A1,2)+1
+set B3 =MID(A1,2,2)
+set B4 =UPPER(A1)
+val B1 "20"
+val B2 25
+val B3 "02"
+val B4 "2024"
+
+== 3 find-in-a-number
+set A1 =FIND(3,12345)
+val A1 3
+
+== 1 nested-text-functions
+set A1 hELLO
+set B1 =UPPER(LEFT(A1,1))&LOWER(MID(A1,2,10))
+set B2 =LEN(TRIM("  two words  "))
+val B1 "Hello"
+val B2 9
